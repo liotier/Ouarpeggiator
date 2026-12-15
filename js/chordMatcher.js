@@ -10,11 +10,24 @@ import { appState } from './appState.js';
 
 export function toggleChordMatcher() {
     const matcher = document.getElementById('chordMatcher');
-    matcher.classList.toggle('expanded');
+    const expanded = matcher.classList.toggle('expanded');
+    document.getElementById('chordMatcherToggle')?.setAttribute('aria-expanded', String(expanded));
 }
 
-// Expose globally for onclick
-window.toggleChordMatcher = toggleChordMatcher;
+/**
+ * The header acts as a disclosure button: mouse, Enter and Space all toggle it.
+ */
+export function initChordMatcherToggle() {
+    const header = document.getElementById('chordMatcherToggle');
+    if (!header) return;
+    header.addEventListener('click', toggleChordMatcher);
+    header.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();   // Space would otherwise scroll the page
+            toggleChordMatcher();
+        }
+    });
+}
 
 export function addChordRequirement() {
     const noteSelect = document.getElementById('chordNote');

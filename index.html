@@ -32,18 +32,20 @@
 
         <!-- Chord Matcher: Filters keys for both Progression Palette and Scale modes -->
         <div class="chord-matcher" id="chordMatcher">
-            <div class="chord-matcher-header" onclick="toggleChordMatcher()">
+            <div class="chord-matcher-header" id="chordMatcherToggle" role="button" tabindex="0"
+                 aria-expanded="false" aria-controls="chordMatcherContent">
                 <h3>🎹 Chord Matcher</h3>
                 <span class="optional-badge">Optional</span>
                 <svg class="expand-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                 </svg>
             </div>
-            <div class="chord-matcher-content">
+            <div class="chord-matcher-content" id="chordMatcherContent">
                 <p class="chord-matcher-description">
                     Found a sample with great chords? Enter them here to find compatible keys and modes for your production.
                 </p>
                 <div class="chord-input-row">
+                    <label for="chordNote" class="visually-hidden">Chord root note</label>
                     <select id="chordNote">
                         <option value="">Note...</option>
                         <option value="C">C</option>
@@ -59,6 +61,7 @@
                         <option value="A#">A#/B♭</option>
                         <option value="B">B</option>
                     </select>
+                    <label for="chordQuality" class="visually-hidden">Chord quality</label>
                     <select id="chordQuality">
                         <option value="">Quality...</option>
                         <option value="major">Major</option>
