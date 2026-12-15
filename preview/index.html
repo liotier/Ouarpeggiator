@@ -774,7 +774,7 @@
             </p>
             <script>
                 if (location.href.includes('liotier.github.io/Ouarpeggiator/preview')) {
-                    fetch('commit.txt').then(r => r.ok ? r.text() : 'unknown').then(hash => {
+                    fetch('commit-hash.txt').then(r => r.ok ? r.text() : 'unknown').then(hash => {
                         document.getElementById('commitHash').textContent = 'commit ' + hash.trim();
                         document.getElementById('debugCommit').style.display = 'inline';
                     }).catch(() => {});
