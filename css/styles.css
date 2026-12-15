@@ -73,12 +73,34 @@ h1 {
     margin-bottom: 12px;
 }
 
+/* Disclosure pattern: a native <button> inside the heading
+   (https://www.w3.org/WAI/ARIA/apg/patterns/accordion/). The heading and the
+   button shed the generic heading and button styles so the header looks as
+   it did when it was a plain <div>. */
+.chord-matcher-heading {
+    margin: 0;
+    font: inherit;
+}
+
 .chord-matcher-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
     user-select: none;
+}
+
+.chord-matcher-header:hover,
+.chord-matcher-header:active {
+    background: none;
 }
 
 /* Present for screen readers, invisible on screen. */
@@ -94,7 +116,7 @@ h1 {
     border: 0;
 }
 
-.chord-matcher-header h3 {
+.chord-matcher-title {
     font-size: 16px;
     font-weight: 600;
     color: var(--accent);
