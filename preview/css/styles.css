@@ -261,7 +261,7 @@ h1 {
 .controls-top-row {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
     align-items: stretch;
     margin-bottom: 8px;
@@ -270,7 +270,7 @@ h1 {
 .mode-containers-row {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
 }
 
@@ -394,15 +394,18 @@ h1 {
     margin-bottom: 16px;
 }
 
+/* minmax(0, 1fr), not 1fr: a bare 1fr track never shrinks below its content's
+   min-content width (the long progression names in the select), which pushed
+   the whole page sideways on phones. */
 @media (max-width: 900px) {
     .mode-containers-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 768px) {
     .controls-top-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .controls-bottom-row {
@@ -431,6 +434,10 @@ h1 {
     text-transform: uppercase;
     color: var(--muted);
     letter-spacing: 0.05em;
+}
+
+select {
+    max-width: 100%;
 }
 
 select, input[type="text"], button {
@@ -615,7 +622,7 @@ button:disabled {
 
 .chord-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     max-width: 100%;
 }
@@ -1374,7 +1381,11 @@ footer a:hover {
 
 @media (max-width: 768px) {
     .controls {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .progression-header {
+        flex-wrap: wrap;
     }
 
     .controls-grid {
@@ -1434,6 +1445,15 @@ footer a:hover {
 }
 
 /* Touch device optimizations */
+/* Phones: a quarter of the screen is too narrow for the pads' role
+   description ("Tonic - home base, resolution point"), which only shows up
+   as clipped fragments there. Name, numeral, notes and keyboard remain. */
+@media (max-width: 480px) {
+    .chord-role {
+        display: none;
+    }
+}
+
 @media (hover: none) and (pointer: coarse) {
     button,
     select,
