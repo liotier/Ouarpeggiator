@@ -100,7 +100,8 @@ Sharp edges worth knowing before you start:
 - It is a separate project ([source](https://github.com/liotier/Juno-106_maintenance-and-performance-improvements)), served from `liotier.github.io`, which accepts notes only from that site and from `localhost`: a copy of Ouarpeggiator hosted anywhere else cannot drive it. It needs a network connection even when Ouarpeggiator itself runs offline.
 - Velocity is not transmitted: the emulator ignores it, as the original instrument [had no velocity sensitivity](https://en.wikipedia.org/wiki/Roland_Juno-106). The velocity controls affect Browser tone and MIDI only.
 - 6 voices, like the original: a Chord Stab with more than six notes (wide octave spread on a 4-note chord, say) steals voices.
-- Pop-ups must be allowed for the site, and the emulator refuses screens smaller than 1024×768 pixels.
+- Pop-ups must be allowed for the site.
+- On a screen less than 1024 pixels wide or 768 high, the emulator hides its controls and explains why, but still plays, with its preset sound. That covers phones, tablets in portrait, and laptops at high display scaling: a 1920×1080 screen at 150 % counts as 1280×720. Ouarpeggiator's status line says so too. On a phone, prefer Browser tone: browsers may pause the Juno-106 tab while it is not in front.
 
 **Timing**
 - The clock runs in a Web Worker, but notes are sent the moment each tick is processed rather than time-stamped ahead of time, so expect a few milliseconds of jitter, more under heavy CPU load. Good for sketching ideas, not sample-accurate.
@@ -112,7 +113,7 @@ Sharp edges worth knowing before you start:
 - The settings format may change in later versions; old links may then restore only part of their settings.
 
 **Layout**
-- Designed for a desktop or laptop screen; usable but cramped on a phone.
+- Designed for a desktop or laptop screen. On a phone the page fits the width, but the pads are small and drop their role descriptions.
 
 ## Technology
 
@@ -251,7 +252,7 @@ With a MIDI output selected, Ouarpeggiator is the clock master: it sends MIDI Cl
 Ouarpeggiator drives the Juno-106 window with `window.postMessage`, which needs no permission and no MIDI subsystem. The emulator accepts messages only from `https://liotier.github.io` and from `localhost` / `127.0.0.1`.
 
 - **Notes**, Ouarpeggiator to Juno-106: `{type: 'noteOn', value: 60}` and `{type: 'noteOff', value: 60}`, where `value` is a MIDI note number.
-- **Handshake**, Juno-106 to Ouarpeggiator: `'juno106:ready'` once loaded, then `'juno106:audio:running'` or `'juno106:audio:suspended'` whenever its audio state changes. The status line under the Output dropdown shows the result.
+- **Handshake**, Juno-106 to Ouarpeggiator: `'juno106:ready'` once loaded, then `'juno106:audio:running'` or `'juno106:audio:suspended'` whenever its audio state changes, and `'juno106:ui:unsupported'` if the screen is too small for its controls. The status line under the Output dropdown shows the result.
 - **Reconnection**: after an Ouarpeggiator reload, selecting the Juno-106 again (or clicking Start) finds the window still open, without reloading it and losing the patch, and sends `'juno106:ping'`, which the emulator answers with the handshake.
 - **Leaving**: closing or reloading Ouarpeggiator while it plays sends note-offs for every sounding note first.
 

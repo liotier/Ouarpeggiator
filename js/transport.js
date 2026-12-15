@@ -39,6 +39,8 @@ let junoWindow = null;
 let junoReady = false;          // true once we've received 'juno106:ready'
 let junoDisconnectNotified = false;  // avoid spamming the status on every dropped note
 let junoReconnectTimer = null;
+let junoAudio = 'unknown';         // 'unknown' | 'running' | 'suspended', as last reported
+let junoControlsHidden = false;    // the emulator withheld its panel: screen too small
 // "Juno Pluck Arp" preset (permalink-encoded patch) as the default sound for
 // a freshly opened Juno-106 window — suits arpeggiated chord playback better
 // than the emulator's own default patch.
@@ -499,11 +501,30 @@ function clearJunoStatus() {
 const JUNO_STATUS_CLICK = 'Juno-106 connected - click its tab once to enable sound';
 
 /**
+ * Compose the connected-state status line from what the emulator last
+ * reported. On a screen below its 1024x768 minimum the emulator shows an
+ * explanation instead of its control panel but keeps playing, so say so here
+ * too: the user may never look at that tab, or may not understand why it is
+ * empty of controls.
+ */
+function renderJunoStatus() {
+    let text = junoAudio === 'running' ? 'Juno-106 connected - sound on.' : JUNO_STATUS_CLICK + '.';
+    if (junoControlsHidden) {
+        text += ` Its controls are hidden: they need a screen at least 1024 pixels wide and 768 high, and this one reports ${screen.width}×${screen.height}. It still plays your notes, with its preset sound.`;
+        if (window.matchMedia?.('(pointer: coarse)').matches) {
+            text += ' On a phone or tablet, Browser tone is more dependable: the browser may pause the Juno-106 tab while it is not in front.';
+        }
+    }
+    setJunoStatus(text, junoAudio === 'suspended' ? 'pending' : 'connected');
+}
+
+/**
  * Messages from the Juno-106 window (plain strings, see README "Juno-106
  * protocol"): 'juno106:ready' on load or in answer to 'juno106:ping', then
  * 'juno106:audio:running' / 'juno106:audio:suspended' whenever its audio
- * state changes. Emulator builds older than the audio-state messages only
- * ever send 'juno106:ready', which leaves the click hint in place.
+ * state changes, and 'juno106:ui:unsupported' when the screen is too small
+ * for its controls. Emulator builds older than these messages only ever send
+ * 'juno106:ready', which leaves the click hint in place.
  */
 function handleJunoMessage(e) {
     if (e.origin !== JUNO_ORIGIN || typeof e.data !== 'string') return;
@@ -513,12 +534,16 @@ function handleJunoMessage(e) {
         junoReady = true;
         junoDisconnectNotified = false;
         clearTimeout(junoReconnectTimer);
-        setJunoStatus(JUNO_STATUS_CLICK, 'connected');
     } else if (e.data === 'juno106:audio:running') {
-        setJunoStatus('Juno-106 connected - sound on', 'connected');
+        junoAudio = 'running';
     } else if (e.data === 'juno106:audio:suspended') {
-        setJunoStatus(JUNO_STATUS_CLICK, 'pending');
+        junoAudio = 'suspended';
+    } else if (e.data === 'juno106:ui:unsupported') {
+        junoControlsHidden = true;
+    } else {
+        return;
     }
+    renderJunoStatus();
 }
 window.addEventListener('message', handleJunoMessage);
 
@@ -531,6 +556,8 @@ function launchJuno106() {
     activeJunoNotes.clear();
     junoReady = false;
     junoDisconnectNotified = false;
+    junoAudio = 'unknown';
+    junoControlsHidden = false;
     clearTimeout(junoReconnectTimer);
 
     // window.open('', name) hands back a Juno-106 window left open by an
@@ -568,7 +595,7 @@ function launchJuno106() {
     junoReconnectTimer = setTimeout(() => {
         if (!junoReady && junoWindow && !junoWindow.closed) {
             junoReady = true;
-            setJunoStatus(JUNO_STATUS_CLICK, 'connected');
+            renderJunoStatus();
         }
     }, 1500);
 }
