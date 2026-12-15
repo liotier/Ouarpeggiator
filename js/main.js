@@ -106,7 +106,7 @@ window.ouarpDiagnoseMIDI = function() {
 
     if (!MIDI.isWebMIDIAvailable()) {
         console.error('❌ WebMIDI API not available in this browser');
-        console.log('💡 Try Chrome, Edge, or Opera (Firefox requires flag)');
+        console.log('💡 Try a Chromium-based browser, or Firefox 108+ (which offers a site permission add-on); Safari has no WebMIDI');
         return;
     }
 
