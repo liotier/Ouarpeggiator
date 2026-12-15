@@ -108,7 +108,7 @@ function updateAPIStatus() {
 
     if (!available) {
         log('❌ WebMIDI API not available in this browser', 'error');
-        log('💡 Try Chromium, Edge, or Firefox (may require dom.webmidi.enabled flag)', 'warning');
+        log('💡 Try a Chromium-based browser, or Firefox 108+ (which offers a site permission add-on); Safari has no WebMIDI', 'warning');
     }
 }
 

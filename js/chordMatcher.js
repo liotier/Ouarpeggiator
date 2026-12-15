@@ -10,11 +10,16 @@ import { appState } from './appState.js';
 
 export function toggleChordMatcher() {
     const matcher = document.getElementById('chordMatcher');
-    matcher.classList.toggle('expanded');
+    const expanded = matcher.classList.toggle('expanded');
+    document.getElementById('chordMatcherToggle')?.setAttribute('aria-expanded', String(expanded));
 }
 
-// Expose globally for onclick
-window.toggleChordMatcher = toggleChordMatcher;
+/**
+ * The header is a native <button>, so Enter and Space already fire 'click'.
+ */
+export function initChordMatcherToggle() {
+    document.getElementById('chordMatcherToggle')?.addEventListener('click', toggleChordMatcher);
+}
 
 export function addChordRequirement() {
     const noteSelect = document.getElementById('chordNote');

@@ -31,14 +31,20 @@ import ChordProgressionSequencer from './chordProgressionSequencer.js';
 import { renderChordGrid } from './chordProgression.js';
 import { renderChordChangeCircle, regenerateChordChangePattern, updateProgressionPreview } from './ui.js';
 
-// Juno-106 window integration
+// Juno-106 window integration. The emulator only accepts messages from, and
+// only answers to, this origin (see README, "Juno-106 protocol").
+const JUNO_ORIGIN = 'https://liotier.github.io';
+const JUNO_WINDOW_NAME = 'juno106';
 let junoWindow = null;
 let junoReady = false;          // true once we've received 'juno106:ready'
 let junoDisconnectNotified = false;  // avoid spamming the status on every dropped note
+let junoReconnectTimer = null;
+let junoAudio = 'unknown';         // 'unknown' | 'running' | 'suspended', as last reported
+let junoControlsHidden = false;    // the emulator withheld its panel: screen too small
 // "Juno Pluck Arp" preset (permalink-encoded patch) as the default sound for
 // a freshly opened Juno-106 window — suits arpeggiated chord playback better
 // than the emulator's own default patch.
-const JUNO_URL = 'https://liotier.github.io/Juno-106_maintenance-and-performance-improvements/' +
+const JUNO_URL = JUNO_ORIGIN + '/Juno-106_maintenance-and-performance-improvements/' +
     '#patch/Juno%20Pluck%20Arp?vca-level=0.75?env-attack=0?env-decay=0.32?env-sustain=0?env-release=0.12' +
     '?vca-envEnabled=1?dco-sawtooth=1?dco-pulse=1?dco-noise=0?dco-pwm=0.35?dco-range=2?dco-sub=0.15' +
     '?dco-lfoPwmEnabled=1?cho-chorusOff=0?cho-chorusI=0?cho-chorusII=1?vcf-cutoff=0.38?vcf-res=0.65' +
@@ -96,8 +102,7 @@ function renderPattern() {
 // ============================================================================
 
 let clockWorker = null;
-let noteSchedulerWorker = null;  // BroadcastChannel-enabled Worker for Juno-106
-let useBroadcastChannel = false;  // Enable when outputMode is juno106
+let noteSchedulerWorker = null;  // off-thread sequencer, used for the Juno-106 path
 let masterClockInterval = null;
 let nextTickTime = 0;
 let scheduleAheadTime = 0.2;
@@ -128,7 +133,7 @@ function initClockWorker() {
     }
 }
 
-// Initialize note scheduler worker (BroadcastChannel for Juno-106)
+// Initialize the note scheduler worker (sequencer clock for the Juno-106 path)
 function initNoteSchedulerWorker() {
     if (noteSchedulerWorker) return;
 
@@ -163,11 +168,9 @@ function initNoteSchedulerWorker() {
                 renderPattern();
             }
         };
-        useBroadcastChannel = true;
     } catch (error) {
         console.warn('Note scheduler worker unavailable:', error);
         noteSchedulerWorker = null;
-        useBroadcastChannel = false;
     }
 }
 
@@ -180,7 +183,7 @@ function startPlayback() {
         if (!Audio.isAudioAvailable()) {
             Audio.initAudio();
         }
-        Audio.resumeAudio();
+        Audio.resumeAudio().catch(err => console.warn('[Audio] could not resume the audio context:', err));
     }
 
     // Initialize chord progression sequencing (Stab Mode only)
@@ -216,7 +219,8 @@ function startPlayback() {
         MIDI.sendStart();
     }
 
-    // Try to use BroadcastChannel Worker for Juno-106 (bypasses main thread entirely)
+    // Juno-106: run the sequencer in its own worker, so its clock is not at the
+    // mercy of main-thread load or background-tab timer throttling.
     if (appState.outputMode === 'juno106') {
         // Ensure the Juno-106 window is open (idempotent). Covers the case where
         // juno106 was restored from persistence without going through the
@@ -340,7 +344,7 @@ function scheduleTickAtTime(time) {
 
 function stopPlayback() {
     // Stop note scheduler worker if using it
-    if (noteSchedulerWorker && useBroadcastChannel) {
+    if (noteSchedulerWorker) {
         noteSchedulerWorker.postMessage({ type: 'stop' });
     }
 
@@ -490,6 +494,59 @@ function clearJunoStatus() {
     if (el) el.hidden = true;
 }
 
+// Opening the window is a gesture on *this* tab, not the Juno-106 tab: its
+// AudioContext starts suspended per browser autoplay policy and stays silent
+// until the user interacts with that tab, so the click is surfaced as an
+// explicit next step until the emulator reports that its audio is running.
+const JUNO_STATUS_CLICK = 'Juno-106 connected - click its tab once to enable sound';
+
+/**
+ * Compose the connected-state status line from what the emulator last
+ * reported. On a screen below its 1024x768 minimum the emulator shows an
+ * explanation instead of its control panel but keeps playing, so say so here
+ * too: the user may never look at that tab, or may not understand why it is
+ * empty of controls.
+ */
+function renderJunoStatus() {
+    let text = junoAudio === 'running' ? 'Juno-106 connected - sound on.' : JUNO_STATUS_CLICK + '.';
+    if (junoControlsHidden) {
+        text += ` Its controls are hidden: they need a screen at least 1024 pixels wide and 768 high, and this one reports ${screen.width}×${screen.height}. It still plays your notes, with its preset sound.`;
+        if (window.matchMedia?.('(pointer: coarse)').matches) {
+            text += ' On a phone or tablet, Browser tone is more dependable: the browser may pause the Juno-106 tab while it is not in front.';
+        }
+    }
+    setJunoStatus(text, junoAudio === 'suspended' ? 'pending' : 'connected');
+}
+
+/**
+ * Messages from the Juno-106 window (plain strings, see README "Juno-106
+ * protocol"): 'juno106:ready' on load or in answer to 'juno106:ping', then
+ * 'juno106:audio:running' / 'juno106:audio:suspended' whenever its audio
+ * state changes, and 'juno106:ui:unsupported' when the screen is too small
+ * for its controls. Emulator builds older than these messages only ever send
+ * 'juno106:ready', which leaves the click hint in place.
+ */
+function handleJunoMessage(e) {
+    if (e.origin !== JUNO_ORIGIN || typeof e.data !== 'string') return;
+    if (!junoWindow || e.source !== junoWindow) return;
+
+    if (e.data === 'juno106:ready') {
+        junoReady = true;
+        junoDisconnectNotified = false;
+        clearTimeout(junoReconnectTimer);
+    } else if (e.data === 'juno106:audio:running') {
+        junoAudio = 'running';
+    } else if (e.data === 'juno106:audio:suspended') {
+        junoAudio = 'suspended';
+    } else if (e.data === 'juno106:ui:unsupported') {
+        junoControlsHidden = true;
+    } else {
+        return;
+    }
+    renderJunoStatus();
+}
+window.addEventListener('message', handleJunoMessage);
+
 function launchJuno106() {
     if (junoWindow && !junoWindow.closed) return;
 
@@ -499,28 +556,77 @@ function launchJuno106() {
     activeJunoNotes.clear();
     junoReady = false;
     junoDisconnectNotified = false;
+    junoAudio = 'unknown';
+    junoControlsHidden = false;
+    clearTimeout(junoReconnectTimer);
 
-    junoWindow = window.open(JUNO_URL, 'juno106');
+    // window.open('', name) hands back a Juno-106 window left open by an
+    // earlier visit to this page (a reload, typically) without navigating it,
+    // or else a new about:blank window that we then point at the emulator.
+    // Opening JUNO_URL directly would reload an existing window, discarding
+    // the user's patch edits and re-locking its audio.
+    const w = window.open('', JUNO_WINDOW_NAME);
 
-    if (!junoWindow) {
-        setJunoStatus('Juno-106 popup blocked — allow pop-ups for this site and try again', 'error');
+    if (!w) {
+        setJunoStatus('Juno-106 popup blocked - allow pop-ups for this site and try again', 'error');
         console.warn('[Juno-106] window.open() returned null — popup likely blocked');
         return;
     }
+    junoWindow = w;
 
-    setJunoStatus('Opening Juno-106…', 'pending');
+    let isNewWindow;
+    try {
+        isNewWindow = w.location.href === 'about:blank';
+    } catch {
+        isNewWindow = false;  // cross-origin, hence already the emulator
+    }
 
-    window.addEventListener('message', function onReady(e) {
-        if (e.origin === 'https://liotier.github.io' && e.data === 'juno106:ready') {
-            window.removeEventListener('message', onReady);
+    if (isNewWindow) {
+        w.location.href = JUNO_URL;
+        setJunoStatus('Opening Juno-106…', 'pending');
+        return;
+    }
+
+    // Existing window: ask it to announce itself again. Emulator builds that
+    // predate 'juno106:ping' stay silent, but they do accept notes, so after a
+    // short wait we assume the connection rather than leave the status pending.
+    setJunoStatus('Reconnecting to the open Juno-106 window…', 'pending');
+    w.postMessage('juno106:ping', JUNO_ORIGIN);
+    junoReconnectTimer = setTimeout(() => {
+        if (!junoReady && junoWindow && !junoWindow.closed) {
             junoReady = true;
-            // Opening the window is a gesture on *this* tab, not the Juno-106
-            // tab — its AudioContext starts suspended per browser autoplay
-            // policy and stays silent until the user directly interacts with
-            // that tab, so we surface the click as an explicit next step.
-            setJunoStatus('Juno-106 connected — click its tab once to enable sound', 'connected');
+            renderJunoStatus();
         }
-    });
+    }, 1500);
+}
+
+// Leaving or reloading the page mid-phrase would otherwise strand notes on
+// every output: the note-offs live in this page's queue. stopPlayback() sends
+// them all (plus MIDI Stop and All Notes Off).
+window.addEventListener('pagehide', () => {
+    if (appState.isPlaying) stopPlayback();
+});
+
+/**
+ * Apply a BPM change without restarting playback. The main-thread fallback
+ * timer and the note scheduler worker read the tempo on every tick; only the
+ * clock worker caches its tick interval and needs telling.
+ */
+function applyTempoChange() {
+    syncWorkerParam({ bpm: appState.bpm });
+    if (clockWorker) {
+        clockWorker.postMessage({ type: 'setBPM', data: { bpm: appState.bpm } });
+    }
+}
+
+/**
+ * The Stab Mode "Regenerate" button: the worker keeps its own sequencer
+ * instance, so it has to be asked to regenerate too.
+ */
+function regenerateWorkerSequencer() {
+    if (appState.isPlaying && noteSchedulerWorker) {
+        noteSchedulerWorker.postMessage({ type: 'regenerateSequencer' });
+    }
 }
 
 /**
@@ -530,7 +636,7 @@ function launchJuno106() {
  * on its own. Lets parameter tweaks take effect without stop/start.
  */
 function syncWorkerParam(data) {
-    if (appState.isPlaying && noteSchedulerWorker && useBroadcastChannel) {
+    if (appState.isPlaying && noteSchedulerWorker) {
         noteSchedulerWorker.postMessage({ type: 'updateState', data });
     }
 }
@@ -552,7 +658,7 @@ function syncChordProgressionToWorker() {
         progressionPos: appState.progressionPos,
         chordOverrideIndex: null
     });
-    if (appState.isPlaying && noteSchedulerWorker && useBroadcastChannel) {
+    if (appState.isPlaying && noteSchedulerWorker) {
         noteSchedulerWorker.postMessage({ type: 'regenerateSequencer' });
     }
     // Clear the piano roll's rolling history so it doesn't show a blend of the
@@ -576,7 +682,7 @@ function jumpToChord(index) {
     // audibly inert. The override makes the pad win in every mode until the
     // sequencer's next scheduled chord change.
     appState.chordOverrideIndex = index;
-    if (appState.isPlaying && noteSchedulerWorker && useBroadcastChannel) {
+    if (appState.isPlaying && noteSchedulerWorker) {
         noteSchedulerWorker.postMessage({
             type: 'updateState',
             data: { currentChordIndex: index, chordOverrideIndex: index }
@@ -625,7 +731,7 @@ function sendToJuno106(msg) {
     }
     if (msg.type === 'noteOn') activeJunoNotes.add(msg.value);
     else if (msg.type === 'noteOff') activeJunoNotes.delete(msg.value);
-    junoWindow.postMessage(msg, 'https://liotier.github.io');
+    junoWindow.postMessage(msg, JUNO_ORIGIN);
 }
 
 /**
@@ -678,8 +784,8 @@ export {
     syncChordProgressionToWorker,
     syncSequencerSettings,
     jumpToChord,
+    applyTempoChange,
+    regenerateWorkerSequencer,
     launchJuno106,
-    clearJunoStatus,
-    noteSchedulerWorker,
-    useBroadcastChannel
+    clearJunoStatus
 };

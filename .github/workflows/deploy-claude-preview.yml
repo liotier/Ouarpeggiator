@@ -15,8 +15,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Not commit.txt: .gitignore once listed that name, and the gh-pages root
+      # keeps a copy of .gitignore, so the deploy commit would drop the file.
       - name: Write commit hash
-        run: git rev-parse --short HEAD > commit.txt
+        run: git rev-parse --short HEAD > commit-hash.txt
 
       - name: Deploy to GitHub Pages (Preview)
         uses: peaceiris/actions-gh-pages@v4
@@ -24,4 +26,6 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: .
           destination_dir: preview
-          keep_files: true
+          # With destination_dir set, a clean-up only empties preview/, so the
+          # preview always mirrors the branch and production is untouched.
+          keep_files: false

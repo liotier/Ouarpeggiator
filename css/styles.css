@@ -73,15 +73,50 @@ h1 {
     margin-bottom: 12px;
 }
 
+/* Disclosure pattern: a native <button> inside the heading
+   (https://www.w3.org/WAI/ARIA/apg/patterns/accordion/). The heading and the
+   button shed the generic heading and button styles so the header looks as
+   it did when it was a plain <div>. */
+.chord-matcher-heading {
+    margin: 0;
+    font: inherit;
+}
+
 .chord-matcher-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
     user-select: none;
 }
 
-.chord-matcher-header h3 {
+.chord-matcher-header:hover,
+.chord-matcher-header:active {
+    background: none;
+}
+
+/* Present for screen readers, invisible on screen. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.chord-matcher-title {
     font-size: 16px;
     font-weight: 600;
     color: var(--accent);
@@ -261,7 +296,7 @@ h1 {
 .controls-top-row {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
     align-items: stretch;
     margin-bottom: 8px;
@@ -270,7 +305,7 @@ h1 {
 .mode-containers-row {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
 }
 
@@ -394,15 +429,18 @@ h1 {
     margin-bottom: 16px;
 }
 
+/* minmax(0, 1fr), not 1fr: a bare 1fr track never shrinks below its content's
+   min-content width (the long progression names in the select), which pushed
+   the whole page sideways on phones. */
 @media (max-width: 900px) {
     .mode-containers-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 768px) {
     .controls-top-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .controls-bottom-row {
@@ -431,6 +469,10 @@ h1 {
     text-transform: uppercase;
     color: var(--muted);
     letter-spacing: 0.05em;
+}
+
+select {
+    max-width: 100%;
 }
 
 select, input[type="text"], button {
@@ -615,7 +657,7 @@ button:disabled {
 
 .chord-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     max-width: 100%;
 }
@@ -1374,7 +1416,11 @@ footer a:hover {
 
 @media (max-width: 768px) {
     .controls {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .progression-header {
+        flex-wrap: wrap;
     }
 
     .controls-grid {
@@ -1434,6 +1480,15 @@ footer a:hover {
 }
 
 /* Touch device optimizations */
+/* Phones: a quarter of the screen is too narrow for the pads' role
+   description ("Tonic - home base, resolution point"), which only shows up
+   as clipped fragments there. Name, numeral, notes and keyboard remain. */
+@media (max-width: 480px) {
+    .chord-role {
+        display: none;
+    }
+}
+
 @media (hover: none) and (pointer: coarse) {
     button,
     select,

@@ -17,8 +17,20 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@master
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Writes lcov.info for the scan; see sonar-project.properties.
+      - name: Unit tests with coverage
+        run: npm run coverage
+
+      # sonarcloud-github-action is deprecated; this is its replacement. Pinned
+      # to a release commit, since an action tag can be moved. The project key
+      # and organization come from sonar-project.properties, and SonarQube
+      # Cloud needs neither SONAR_HOST_URL nor GITHUB_TOKEN.
+      - name: SonarQube Cloud Scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
