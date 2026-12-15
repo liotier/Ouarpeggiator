@@ -15,18 +15,10 @@ export function toggleChordMatcher() {
 }
 
 /**
- * The header acts as a disclosure button: mouse, Enter and Space all toggle it.
+ * The header is a native <button>, so Enter and Space already fire 'click'.
  */
 export function initChordMatcherToggle() {
-    const header = document.getElementById('chordMatcherToggle');
-    if (!header) return;
-    header.addEventListener('click', toggleChordMatcher);
-    header.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();   // Space would otherwise scroll the page
-            toggleChordMatcher();
-        }
-    });
+    document.getElementById('chordMatcherToggle')?.addEventListener('click', toggleChordMatcher);
 }
 
 export function addChordRequirement() {

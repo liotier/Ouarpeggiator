@@ -32,14 +32,16 @@
 
         <!-- Chord Matcher: Filters keys for both Progression Palette and Scale modes -->
         <div class="chord-matcher" id="chordMatcher">
-            <div class="chord-matcher-header" id="chordMatcherToggle" role="button" tabindex="0"
-                 aria-expanded="false" aria-controls="chordMatcherContent">
-                <h3>🎹 Chord Matcher</h3>
-                <span class="optional-badge">Optional</span>
-                <svg class="expand-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-            </div>
+            <h3 class="chord-matcher-heading">
+                <button type="button" class="chord-matcher-header" id="chordMatcherToggle"
+                        aria-expanded="false" aria-controls="chordMatcherContent">
+                    <span class="chord-matcher-title"><span aria-hidden="true">🎹</span> Chord Matcher</span>
+                    <span class="optional-badge">Optional</span>
+                    <svg class="expand-icon" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+            </h3>
             <div class="chord-matcher-content" id="chordMatcherContent">
                 <p class="chord-matcher-description">
                     Found a sample with great chords? Enter them here to find compatible keys and modes for your production.

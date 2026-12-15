@@ -64,18 +64,30 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    event.respondWith(
-        fetch(req)
-            .then(res => {
-                // Cache a copy of successful responses for offline use.
-                if (res && res.ok) {
-                    const copy = res.clone();
-                    caches.open(CACHE_VERSION)
-                        .then(cache => cache.put(req, copy))
-                        .catch(() => { /* best effort: quota exceeded or storage unavailable */ });
-                }
-                return res;
-            })
-            .catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
-    );
+    event.respondWith(networkFirst(event));
 });
+
+async function networkFirst(event) {
+    const req = event.request;
+    try {
+        const res = await fetch(req);
+        if (res?.ok) {
+            // Keep a copy for offline use without delaying the response;
+            // waitUntil keeps the worker alive until the copy is stored.
+            event.waitUntil(storeCopy(req, res.clone()));
+        }
+        return res;
+    } catch {
+        // Offline: serve the cached file, or the app shell for anything uncached.
+        return (await caches.match(req)) || caches.match('./index.html');
+    }
+}
+
+async function storeCopy(req, res) {
+    try {
+        const cache = await caches.open(CACHE_VERSION);
+        await cache.put(req, res);
+    } catch {
+        // Best effort: quota exceeded or storage unavailable.
+    }
+}
