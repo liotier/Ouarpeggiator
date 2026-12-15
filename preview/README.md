@@ -166,6 +166,7 @@ Ouarpeggiator/
 ├── .deepscan.json                # DeepScan configuration
 ├── .deepsource.toml              # DeepSource configuration
 ├── sonar-project.properties      # SonarQube configuration
+├── MPC_PLUGIN_FEASIBILITY.md     # Could this run as an Akai MPC plugin ?
 └── LICENSE
 ```
 
@@ -200,7 +201,7 @@ GitHub Actions publishes `main` to GitHub Pages as production, and every push to
 
 - All `claude/**` branches share that one preview: the last push wins, and the footer shows its commit.
 - The preview shares production's origin, so it also shares its saved settings, and the Juno-106 accepts its notes.
-- Both deployments keep existing files (`keep_files: true`, which protects `/preview/`), so a file deleted from `main` stays on the site until it is removed from the `gh-pages` branch by hand.
+- Each preview deployment replaces `/preview/` entirely. Production keeps existing files instead (`keep_files: true`, which protects `/preview/`), so a file deleted from `main` stays on the site until it is removed from the `gh-pages` branch by hand.
 
 ## Usage
 
@@ -282,6 +283,8 @@ downbeat from there.
 ## Related Projects
 
 This project is an evolution of the [Akai MPC Chord Progression Generator](https://liotier.github.io/AkaiMPC/AkaiMPCChordProgressionGenerator/), specifically recycling and extending its core functionality.
+
+[MPC_PLUGIN_FEASIBILITY.md](MPC_PLUGIN_FEASIBILITY.md) assesses whether Ouarpeggiator, the Juno-106 emulation and the chord generator could run as plugins on standalone Akai MPC hardware (assessed in November 2026, no code written).
 
 ## WebMIDI Targets
 
