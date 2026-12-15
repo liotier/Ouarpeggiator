@@ -196,7 +196,11 @@ directly. The user interface has no automated tests.
 
 ### Deployment
 
-GitHub Actions publishes `main` to GitHub Pages as production, and every push to a `claude/**` branch to `/preview/`.
+GitHub Actions publishes `main` to GitHub Pages as production, and every push to a `claude/**` branch to `/preview/`. Three consequences:
+
+- All `claude/**` branches share that one preview: the last push wins, and the footer shows its commit.
+- The preview shares production's origin, so it also shares its saved settings, and the Juno-106 accepts its notes.
+- Both deployments keep existing files (`keep_files: true`, which protects `/preview/`), so a file deleted from `main` stays on the site until it is removed from the `gh-pages` branch by hand.
 
 ## Usage
 
