@@ -27,7 +27,17 @@ let savedOutput = null;
 
 // --- tiny DOM helpers (all null-safe) ---
 const $ = id => document.getElementById(id);
-const setVal = (id, v) => { const e = $(id); if (e && v != null) e.value = v; };
+// A <select> given a value that none of its options has shows nothing and
+// reads back as '', which later becomes NaN (a crafted or corrupted link made
+// chord voicing loop forever). Such a value is refused: the control keeps its
+// current value and the caller is told, so state is not set to it either.
+const setVal = (id, v) => {
+    const e = $(id);
+    if (!e || v == null) return false;
+    if (e.tagName === 'SELECT' && ![...e.options].some(o => o.value === String(v))) return false;
+    e.value = v;
+    return true;
+};
 const setSpan = (id, v) => { const e = $(id); if (e && v != null) e.textContent = v; };
 const setChecked = (id, v) => { const e = $(id); if (e) e.checked = !!v; };
 const setMax = (id, v) => { const e = $(id); if (e && v != null) e.max = v; };
@@ -95,9 +105,9 @@ export function applySettings(s) {
         if (pc) pc.classList.toggle('active', s.gm === 'template');
         if (sc) sc.classList.toggle('active', s.gm === 'scale');
     }
-    if (s.key != null) { appState.key = int(s.key, appState.key); setVal('keySelect', s.key); }
-    if (s.mode != null) { appState.mode = s.mode; setVal('modeSelect', s.mode); }
-    if (s.prog != null) { appState.progressionTemplate = s.prog; setVal('progressionSelect', s.prog); }
+    if (s.key != null) { const k = int(s.key, -1); if (setVal('keySelect', String(k))) appState.key = k; }
+    if (s.mode != null && setVal('modeSelect', s.mode)) appState.mode = s.mode;
+    if (s.prog != null && setVal('progressionSelect', s.prog)) appState.progressionTemplate = s.prog;
 
     // Euclidean pattern
     if (s.st != null) {
@@ -109,7 +119,7 @@ export function applySettings(s) {
     if (s.h != null) { appState.euclidean.hits = int(s.h, appState.euclidean.hits); setVal('hitsSlider', appState.euclidean.hits); setSpan('hitsValue', appState.euclidean.hits); }
     if (s.rot != null) { appState.euclidean.rotation = int(s.rot, appState.euclidean.rotation); setVal('rotationSlider', appState.euclidean.rotation); setSpan('rotationValue', appState.euclidean.rotation); }
     if (s.oct != null) { appState.octaveSpread = int(s.oct, appState.octaveSpread); setVal('octaveSpread', appState.octaveSpread); setSpan('octaveValue', appState.octaveSpread); }
-    if (s.ano != null) { appState.arpNoteOrder = s.ano; setVal('noteOrder', s.ano); }
+    if (s.ano != null && setVal('noteOrder', s.ano)) appState.arpNoteOrder = s.ano;
     if (s.fr != null) { appState.freeRunning = !!s.fr; setChecked('freeRunning', s.fr); }
     if (s.tr != null) {
         appState.transposeOctaves = int(s.tr, appState.transposeOctaves);
@@ -167,12 +177,12 @@ export function applySettings(s) {
     // (restoreOutputSelection); until then state stays on its default, so the
     // two cannot disagree.
     if (typeof s.out === 'string') savedOutput = s.out;
-    if (s.wave != null) { setVal('synthWaveform', s.wave); Audio.setWaveform(s.wave); }
+    if (s.wave != null && setVal('synthWaveform', s.wave)) Audio.setWaveform(s.wave);
 
     // Chord progression sequencer settings
     if (s.sq && typeof s.sq === 'object') {
         const q = s.sq;
-        if (q.m != null) { ChordProgressionSequencer.method = q.m; setVal('sequenceMethod', q.m); }
+        if (q.m != null && setVal('sequenceMethod', q.m)) ChordProgressionSequencer.method = q.m;
         if (q.pl != null) { ChordProgressionSequencer.patternLength = int(q.pl, ChordProgressionSequencer.patternLength); setVal('patternLength', ChordProgressionSequencer.patternLength); setSpan('patternLengthValue', ChordProgressionSequencer.patternLength); }
         if (q.lk != null) { ChordProgressionSequencer.lockPattern = !!q.lk; setChecked('lockPattern', q.lk); }
         if (q.rm != null) ChordProgressionSequencer.rootMelodyPattern = q.rm;
