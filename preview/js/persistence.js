@@ -16,9 +16,14 @@
 import { appState } from './appState.js';
 import ChordProgressionSequencer from './chordProgressionSequencer.js';
 import * as Audio from './modules/audio.js';
+import * as MIDI from './midi.js';
 
 const LS_KEY = 'ouarpeggiator:settings:v1';
 const SCHEMA_VERSION = 1;
+
+// The output selector's saved value ('audio' | 'juno106' | 'midi:<port id>'),
+// held until restoreOutputSelection() can match it against the device list.
+let savedOutput = null;
 
 // --- tiny DOM helpers (all null-safe) ---
 const $ = id => document.getElementById(id);
@@ -57,7 +62,9 @@ export function collectSettings() {
         cse: s.chordSequencing.enabled, csl: s.chordSequencing.stepsLocked,
         csh: s.chordSequencing.euclidean.hits, css: s.chordSequencing.euclidean.steps, csr: s.chordSequencing.euclidean.rotation,
         vel: s.velocity, gate: s.gate, sync: s.curveSyncRotation,
-        out: s.outputMode,
+        // The selector value, not appState.outputMode: for MIDI only the
+        // former names the port ('midi:<id>' vs. a bare 'midi').
+        out: $('outputMode')?.value ?? s.outputMode,
         wave: $('synthWaveform')?.value,
         sq: {
             m: ChordProgressionSequencer.method,
@@ -142,7 +149,12 @@ export function applySettings(s) {
         const cont = $('chordStepsSliderContainer');
         if (cont) cont.style.display = s.csl ? 'none' : 'block';
     }
-    if (s.css != null) { appState.chordSequencing.euclidean.steps = int(s.css, appState.chordSequencing.euclidean.steps); setVal('chordChangeSteps', appState.chordSequencing.euclidean.steps); setSpan('chordChangeStepsValue', appState.chordSequencing.euclidean.steps); }
+    if (s.css != null) {
+        appState.chordSequencing.euclidean.steps = int(s.css, appState.chordSequencing.euclidean.steps);
+        setVal('chordChangeSteps', appState.chordSequencing.euclidean.steps); setSpan('chordChangeStepsValue', appState.chordSequencing.euclidean.steps);
+        setMax('chordChangePulses', appState.chordSequencing.euclidean.steps);
+        setMax('chordChangeRotation', appState.chordSequencing.euclidean.steps - 1);
+    }
     if (s.csh != null) { appState.chordSequencing.euclidean.hits = int(s.csh, appState.chordSequencing.euclidean.hits); setVal('chordChangePulses', appState.chordSequencing.euclidean.hits); setSpan('chordChangePulsesValue', appState.chordSequencing.euclidean.hits); }
     if (s.csr != null) { appState.chordSequencing.euclidean.rotation = int(s.csr, appState.chordSequencing.euclidean.rotation); setVal('chordChangeRotation', appState.chordSequencing.euclidean.rotation); setSpan('chordChangeRotationValue', appState.chordSequencing.euclidean.rotation); }
 
@@ -151,8 +163,10 @@ export function applySettings(s) {
     if (s.gate && typeof s.gate === 'object') { Object.assign(appState.gate, s.gate); setVal('gateMode', appState.gate.mode); }
     if (s.sync != null) { appState.curveSyncRotation = !!s.sync; setChecked('curveSyncRotation', appState.curveSyncRotation); }
 
-    // Output + waveform
-    if (s.out != null) appState.outputMode = s.out;  // select restored post-MIDI (see restoreOutputSelection)
+    // Output + waveform. The selector is restored once MIDI ports are known
+    // (restoreOutputSelection); until then state stays on its default, so the
+    // two cannot disagree.
+    if (typeof s.out === 'string') savedOutput = s.out;
     if (s.wave != null) { setVal('synthWaveform', s.wave); Audio.setWaveform(s.wave); }
 
     // Chord progression sequencer settings
@@ -173,9 +187,19 @@ export function applySettings(s) {
  */
 export function restoreOutputSelection() {
     const sel = $('outputMode');
-    if (!sel) return;
-    if ([...sel.options].some(o => o.value === appState.outputMode)) {
-        sel.value = appState.outputMode;
+    if (!sel || savedOutput == null) return;
+
+    // A MIDI port that is no longer present (unplugged, or a save from before
+    // port ids were stored) falls back to Browser tone, so that what the
+    // selector shows is what Start plays through.
+    const value = [...sel.options].some(o => o.value === savedOutput) ? savedOutput : 'audio';
+    sel.value = value;
+    if (value.startsWith('midi:')) {
+        appState.outputMode = 'midi';
+        MIDI.selectOutputDevice(value.slice(5));
+    } else {
+        // 'juno106' opens its window on Start: a popup needs a user gesture.
+        appState.outputMode = value;
     }
     const audioConfig = $('audioConfig');
     if (audioConfig) audioConfig.style.display = appState.outputMode === 'audio' ? 'block' : 'none';

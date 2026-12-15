@@ -4,22 +4,27 @@
 
 *French phonetic spelling of "warp" + arpeggiator - referencing time manipulation and phase distortion through Euclidean rhythms.*
 
+> ⚠️ **Experimental.** Ouarpeggiator is a one-person side project, released as is for the curious. It plays and it is fun, but it has rough edges and no support commitment. Read [Known Limitations](#known-limitations) before relying on it for anything that matters.
+
 ## Live Demo
 
 - **Production**: [https://liotier.github.io/Ouarpeggiator/](https://liotier.github.io/Ouarpeggiator/)
-- **Development Preview**: [https://liotier.github.io/Ouarpeggiator/preview/](https://liotier.github.io/Ouarpeggiator/preview/)
+- **Development Preview**: [https://liotier.github.io/Ouarpeggiator/preview/](https://liotier.github.io/Ouarpeggiator/preview/) - whichever development branch was pushed last; may be broken
 
 ## Quick Start: Batteries Included&nbsp;!&nbsp;🔋
 
-**No MIDI hardware, no MIDI drivers, no setup&nbsp;!** Ouarpeggiator can drive a [Juno-106](https://github.com/liotier/Juno-106_maintenance-and-performance-improvements) emulator running in another browser tab with nothing else installed - no WebMIDI permission, no virtual MIDI port, no OS-level MIDI plumbing of any kind. [It does optionnaly speak WebMIDI though&nbsp;!](#webmidi-targets)
+**No MIDI hardware, no MIDI drivers, no setup&nbsp;!** Ouarpeggiator can drive a [Juno-106](https://github.com/liotier/Juno-106_maintenance-and-performance-improvements) emulator running in another browser window with nothing else installed - no WebMIDI permission, no virtual MIDI port, no OS-level MIDI plumbing of any kind. [It does optionally speak WebMIDI though&nbsp;!](#webmidi-targets)
 
 ### ⚡ 30-Second Setup
 
 1. **Open Ouarpeggiator**: [https://liotier.github.io/Ouarpeggiator/](https://liotier.github.io/Ouarpeggiator/)
-2. **Select "Juno-106 (new window)"** from the **Output** dropdown - this opens the [Juno-106](https://github.com/liotier/Juno-106_maintenance-and-performance-improvements) emulator automatically and connects to it
-3. **Click Start** and hear music instantly&nbsp;!
+2. **Select "Juno-106 (new window)"** from the **Output** dropdown - this opens the [Juno-106](https://github.com/liotier/Juno-106_maintenance-and-performance-improvements) emulator in a new window and connects to it. If nothing opens, allow pop-ups for the site.
+3. **Click Start**.
+4. **If the status under the Output dropdown asks for it, click once anywhere in the Juno-106 window.** Browsers keep a page's audio locked until someone interacts with that page, and choosing the output was a click on Ouarpeggiator, not on the Juno-106. Depending on the browser, sound may start without this step.
 
-> 💡 **No MIDI setup needed**: Ouarpeggiator and the Juno-106 emulator talk directly, browser tab to browser tab - they never touch the operating system's MIDI subsystem. That is what makes this path work on any machine, even one with no MIDI drivers or virtual ports installed.
+> 💡 **No MIDI setup needed**: Ouarpeggiator and the Juno-106 emulator talk directly, browser window to browser window - they never touch the operating system's MIDI subsystem. That is what makes this path work on any machine, even one with no MIDI drivers or virtual ports installed.
+
+Prefer to stay in one tab&nbsp;? Leave the Output on **Browser tone** and click **Start**: a basic built-in synth plays the arpeggio.
 
 Want to route into other synths - Cardboard Synth, FM Synthesizer, DX7, or real hardware - over genuine WebMIDI instead&nbsp;? See [WebMIDI Targets](#webmidi-targets) for the recommended synths and the virtual MIDI loopback those connections require.
 
@@ -40,16 +45,20 @@ The core innovation is combining:
 - Pattern rotation for different rhythmic feels
 - **Free-run (polymeter)**: let the pattern advance on a fixed 16th-note grid instead of stretching to fill one bar, so a 7- or 13-step pattern phases against the beat instead of resetting every bar
 - Octave spread (1-4 octaves) for melodic range
-- **Note order**: up, down, up-down, down-up, as-played, converge, diverge or random — which chord tone lands on each successive step
-- Real-time visual pattern display
+- **Note order**: up, down, up-down, down-up, as-played, converge, diverge or random - which chord tone lands on each successive step
+- Real-time visual pattern display: Euclidean circle and rolling piano roll
+
+### Playback Modes
+- **Arpeggio mode**: one chord tone per hit, walking through the chord in the chosen note order
+- **Chord Stab mode**: every hit plays the whole chord, optionally strummed (0-100 ms between notes, up, down or alternating). Chord changes then follow a second Euclidean rhythm - the gold outer ring of the circle - whose pulses, rotation and optionally independent step count ("flams") are set beside the circle. Which chord comes next is chosen by a sequence method: random, circle of fifths, functional harmony, root melody or voice leading, over a pattern of 2-16 chords that can be locked or regenerated
 
 ### Timing
-- **Master mode**: Internal clock with adjustable BPM (40-240)
-- **Slave mode**: Sync to external MIDI clock (24 PPQN)
+- Internal clock, 40-240 BPM, changeable live
+- Sends MIDI Clock (24 PPQN) and Start/Stop to the selected MIDI output, so a drum machine or DAW can follow
 - Transport controls (Start/Stop), plus a panic button that silences every output
 - Configurable bars per chord (1, 2, 4, 8)
 - **Swing**: delays the offbeats, from straight through to a 2:1 triplet shuffle
-- Humanization timing offset
+- Humanization: random timing offset of up to 50 ms
 - Live transpose, ±3 octaves, applied as you play
 
 ### Variation
@@ -60,25 +69,59 @@ The core innovation is combining:
 - **Voice leading**: steers the algorithmic chord choice toward the smallest note movement, the largest, or neither
 
 ### Output
-- **Velocity modes**: Fixed, random range, or curve (linear, exponential, sinusoidal, triangle)
+- **Velocity modes**: Fixed, random range, or curve (linear, exponential, logarithmic, sinusoidal, triangle)
 - **Gate modes**: Fixed, random range, or curve
-- Full MIDI output via WebMIDI
+- Three destinations: the built-in **Browser tone** synth, the **Juno-106** emulator window, or any **WebMIDI** output (MIDI channel 1)
 
 ### Chord Progression
-- Progression palettes built from 173 named templates across 22 genres, in any of the 12 keys — or every chord of a chosen scale, from 34 modes including ragas and symmetrical/jazz scales
+- Progression palettes built from 106 named templates across 13 genres, in any of the 12 keys - or every chord of a chosen scale, from 23 modes and scales (church modes, harmonic and melodic minor, pentatonic and blues, symmetrical/jazz and a few exotic scales)
 - Multiple voicing variants per palette (Smooth, Classic, Jazz, Modal, Experimental)
-- 4x4 MPC-style pad display with color-coded chord types
+- 4x4 MPC-style pad display with color-coded chord types; in a progression palette, pads 1-12 hold the progression (repeated when shorter than 12 chords) and pads 13-16 related chords from outside it
 - Real-time chord position tracking
 - Click-to-jump chord selection, live while playing
+- **Chord Matcher** (optional panel at the top): enter chords you already have, for instance from a sample, to list the keys and modes that contain them all; click a suggestion to load it
 - Settings persist in `localStorage` and in a shareable `?c=` link; installable as a PWA and usable offline
+
+## Known Limitations
+
+Sharp edges worth knowing before you start:
+
+**MIDI**
+- **Clock master only.** Ouarpeggiator sends MIDI clock but cannot follow one: there is no slave mode, so it cannot be synced to a DAW or drum machine that is itself the master.
+- **One output, channel 1.** Notes go to a single MIDI output on channel 1; there is no channel selector, and MIDI input is not used at all.
+- **Permission prompt on load.** The page asks for MIDI access as soon as it opens, in order to list MIDI outputs. Chrome (since version 124) [shows a permission prompt for any MIDI access](https://developer.chrome.com/blog/web-midi-permission-prompt); declining it is harmless if you only use Browser tone or the Juno-106.
+
+**Browsers**
+- Developed and tested in Chromium-based browsers.
+- Firefox (108 and later) gates WebMIDI behind a [site permission add-on](https://groups.google.com/a/mozilla.org/g/dev-platform/c/15O04X2jE28) that it offers to install when a page asks for MIDI access.
+- Safari has [no WebMIDI at all](https://caniuse.com/midi); Browser tone and the Juno-106 should work there, but this is untested.
+
+**Juno-106 output**
+- It is a separate project ([source](https://github.com/liotier/Juno-106_maintenance-and-performance-improvements)), served from `liotier.github.io`, which accepts notes only from that site and from `localhost`: a copy of Ouarpeggiator hosted anywhere else cannot drive it. It needs a network connection even when Ouarpeggiator itself runs offline.
+- Velocity is not transmitted: the emulator ignores it, as the original instrument [had no velocity sensitivity](https://en.wikipedia.org/wiki/Roland_Juno-106). The velocity controls affect Browser tone and MIDI only.
+- 6 voices, like the original: a Chord Stab with more than six notes (wide octave spread on a 4-note chord, say) steals voices.
+- Pop-ups must be allowed for the site, and the emulator refuses screens smaller than 1024×768 pixels.
+
+**Timing**
+- The clock runs in a Web Worker, but notes are sent the moment each tick is processed rather than time-stamped ahead of time, so expect a few milliseconds of jitter, more under heavy CPU load. Good for sketching ideas, not sample-accurate.
+- While the Ouarpeggiator tab is in the background, Browser tone and MIDI play humanization and strum offsets as zero (browsers throttle the timers that would delay them). The Juno-106 path runs its sequencer in a worker and is not affected.
+
+**Settings**
+- Every change is saved in the browser and mirrored into the address bar as `?c=<settings>`: copying the URL shares the whole setup. A shared link wins over what is saved locally.
+- There is no reset button: open [`?c={}`](https://liotier.github.io/Ouarpeggiator/?c=%7B%7D) to return to the defaults.
+- The settings format may change in later versions; old links may then restore only part of their settings.
+
+**Layout**
+- Designed for a desktop or laptop screen; usable but cramped on a phone.
 
 ## Technology
 
-- **Pure vanilla JavaScript** (ES6 modules) - no frameworks or dependencies
-- **WebMIDI API** for hardware integration and browser-to-browser MIDI routing
+- **Pure vanilla JavaScript** (ES6 modules) - no frameworks, no dependencies, no build step
+- **WebMIDI API** for hardware integration, and for browser-to-browser routing through a virtual MIDI port
+- **`window.postMessage`** for the Juno-106 window (see [Juno-106 Protocol](#juno-106-protocol))
+- **Web Workers** for the clock and, on the Juno-106 path, the whole sequencer
 - **Built-in MIDI diagnostics** with real-time device monitoring and troubleshooting
 - **CSS Grid** for responsive layout
-- **"Batteries included"** - works immediately with browser tone or Web MIDI synths
 
 ## File Structure
 
@@ -88,9 +131,7 @@ Ouarpeggiator/
 ├── manifest.json                 # PWA manifest
 ├── service-worker.js             # Offline cache (network-first)
 ├── css/
-│   ├── layout.css                # Grid, responsive breakpoints
-│   ├── main.css                  # Base element styling
-│   └── styles.css                # Component styling, diagnostics UI
+│   └── styles.css                # All styling
 ├── js/
 │   ├── main.js                   # Entry point: init sequence, debug hooks
 │   ├── appState.js               # Shared mutable state singleton
@@ -111,7 +152,7 @@ Ouarpeggiator/
 │   ├── midiDiagnostics.js        # MIDI troubleshooting UI
 │   └── modules/
 │       ├── musicTheory.js        # Chord analysis, voice leading (shared verbatim
-│       │                         #   with the AkaiMPC generator — do not fork)
+│       │                         #   with the AkaiMPC generator - do not fork)
 │       └── audio.js              # Browser tone synthesis
 ├── tests/                        # node --test, no dependencies (`npm test`)
 │   ├── sequencer-core.test.mjs
@@ -127,6 +168,18 @@ Ouarpeggiator/
 └── LICENSE
 ```
 
+## Development
+
+### Running locally
+
+There is nothing to build or install. ES modules and workers will not load from `file://`, so serve the repository root over HTTP:
+
+```bash
+python3 -m http.server 8000   # or any static file server
+```
+
+then open [http://localhost:8000/](http://localhost:8000/). `localhost` counts as a secure context, so WebMIDI works there.
+
 ### Running the tests
 
 ```bash
@@ -138,31 +191,34 @@ free-running modes, note order, swing, gate, chord motion, transpose) and the
 Euclidean generator (hit counts, even distribution, rotation). It has no
 dependencies and no browser: `sequencerCore.js` is deliberately free of DOM,
 audio and MIDI concerns, so the logic that decides what you hear is testable
-directly.
+directly. The user interface has no automated tests.
+
+### Deployment
+
+GitHub Actions publishes `main` to GitHub Pages as production, and every push to a `claude/**` branch to `/preview/`.
 
 ## Usage
 
 ### Basic Operation
 
-1. **Open Ouarpeggiator** in a WebMIDI-enabled browser (Chromium, Edge, or Firefox recommended)
-2. **Choose your sound source**:
+1. **Open Ouarpeggiator** - see [Known Limitations](#known-limitations) for browser support
+2. **Choose your sound source** in the **Output** dropdown, which lists Browser tone, every detected MIDI output, and the Juno-106:
    - **Browser tone** (built-in, works immediately)
+   - **Juno-106** (opens the emulator in a new window - see [Quick Start](#quick-start-batteries-included))
    - **Web MIDI Synth** (open one from [WebMIDI Targets](#webmidi-targets) in another tab)
    - **Hardware synth** (connect via USB/MIDI interface)
-3. **Select MIDI output** from the dropdown (shows "Browser tone", and enumerates detected MIDI devices)
+3. **Pick a progression** (or a scale) and a key; the 16 pads show the resulting chord palette
 4. **Adjust pattern parameters**:
-   - Hits (1-32): Number of notes in the pattern
    - Steps (1-32): Total rhythm divisions
+   - Hits: Number of notes in the pattern
    - Rotation: Shift pattern start position
 5. **Click Start** to begin playback
 
-> 💡 **First time?** Just click **Start** with default settings - you'll hear sound immediately via browser tone&nbsp;!
+> 💡 **First time&nbsp;?** Just click **Start** with default settings - you will hear sound immediately via Browser tone&nbsp;!
 
-### MIDI Clock Slave Mode
+### Syncing Other Gear
 
-1. Toggle "Clock Mode" to Slave
-2. Connect your external clock source to the MIDI input
-3. The arpeggiator will sync to incoming clock and transport messages
+With a MIDI output selected, Ouarpeggiator is the clock master: it sends MIDI Clock and Start/Stop to that output. Set the receiving drum machine, sequencer or DAW to follow external MIDI clock. The reverse - Ouarpeggiator following an external clock - is not implemented.
 
 ### Troubleshooting MIDI Issues
 
@@ -179,15 +235,27 @@ directly.
    - Click **"Refresh Devices"** to rescan
    - Click **"Request MIDI Permission"** to re-authorize
    - Click **"Send Test Note"** to verify output works
-
-**Want to see exactly what MIDI messages are being sent?** Use **[MIDI Monitor](https://www.midimonitor.com/)** - open it in another tab to visualize all MIDI traffic in real-time. Invaluable for debugging!
 5. **Check Event Log** - real-time MIDI activity with timestamps
 
+**Want to see exactly what MIDI messages are being sent&nbsp;?** Use **[MIDI Monitor](https://www.midimonitor.com/)** - open it in another tab to visualize all MIDI traffic in real time. Invaluable for debugging&nbsp;!
+
 **Common fixes**:
-- **No devices detected**: Connect hardware, enable virtual MIDI ports, or use browser synth
+- **No devices detected**: Connect hardware, enable virtual MIDI ports, or use Browser tone or the Juno-106
 - **Permission denied**: Check browser site settings, clear and re-grant
 - **Not secure context**: Use HTTPS or localhost (not HTTP)
-- **Browser not supported**: Use Chromium, Edge, or Firefox
+- **Browser not supported**: Use a Chromium-based browser, or accept Firefox's site permission add-on
+- **Selected MIDI device unplugged**: the output falls back to Browser tone; reselect the device once it is back
+
+## Juno-106 Protocol
+
+Ouarpeggiator drives the Juno-106 window with `window.postMessage`, which needs no permission and no MIDI subsystem. The emulator accepts messages only from `https://liotier.github.io` and from `localhost` / `127.0.0.1`.
+
+- **Notes**, Ouarpeggiator to Juno-106: `{type: 'noteOn', value: 60}` and `{type: 'noteOff', value: 60}`, where `value` is a MIDI note number.
+- **Handshake**, Juno-106 to Ouarpeggiator: `'juno106:ready'` once loaded, then `'juno106:audio:running'` or `'juno106:audio:suspended'` whenever its audio state changes. The status line under the Output dropdown shows the result.
+- **Reconnection**: after an Ouarpeggiator reload, selecting the Juno-106 again (or clicking Start) finds the window still open, without reloading it and losing the patch, and sends `'juno106:ping'`, which the emulator answers with the handshake.
+- **Leaving**: closing or reloading Ouarpeggiator while it plays sends note-offs for every sounding note first.
+
+Older Juno-106 builds only ever send `'juno106:ready'`; Ouarpeggiator then simply keeps showing the hint to click the Juno-106 window. The emulator's side is documented in [its README](https://github.com/liotier/Juno-106_maintenance-and-performance-improvements#ouarpeggiator-integration).
 
 ## Euclidean Rhythm Examples
 
@@ -201,8 +269,8 @@ directly.
 | 5 | 16 | `x..x..x..x..x...` | Bossa Nova |
 | 7 | 16 | `x..x.x.x..x.x.x.` | Samba |
 
-Onsets are spaced as evenly as the step count allows — that even spacing is
-what makes these the traditional rhythms — and a pattern always begins on an
+Onsets are spaced as evenly as the step count allows - that even spacing is
+what makes these the traditional rhythms - and a pattern always begins on an
 onset, matching the tables in Toussaint (2005). Use **Rotation** to move the
 downbeat from there.
 

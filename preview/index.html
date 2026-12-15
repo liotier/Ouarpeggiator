@@ -122,7 +122,7 @@
                     <div class="mode-container-header">Progression Palette Mode</div>
                     <div class="filter-group">
                         <label for="progressionSelect">Progression</label>
-                        <select id="progressionSelect" title="Each palette provides 16 unique chords: first N from the progression, remaining pads from extended harmony">
+                        <select id="progressionSelect" title="Each palette fills 16 pads: pads 1-12 from the progression (repeated when it is shorter), pads 13-16 with related chords from outside it">
                             <optgroup label="Pop/Rock">
                                 <option value="I—V—vi—IV">I—V—vi—IV (Axis of Awesome)</option>
                                 <option value="I—IV—V—I">I—IV—V—I (Classic Rock)</option>
@@ -321,7 +321,7 @@
                         <span id="variantDescription" class="variant-description"></span>
                     </div>
                     <div class="progression-header-right">
-                        <span class="hint-text">Chords 1-8 from progression, 9-16 extrapolated. Colors show chord distance from selected.</span>
+                        <span class="hint-text" id="paletteHint">Colors show chord distance from selected.</span>
                     </div>
                 </div>
                 <div id="chordGrid" class="chord-grid">
@@ -384,7 +384,7 @@
                     </div>
                     <div class="filter-group">
                         <label for="rotationSlider">Rotation: <span id="rotationValue">10</span></label>
-                        <input type="range" id="rotationSlider" min="0" max="31" value="10">
+                        <input type="range" id="rotationSlider" min="0" max="15" value="10">
                     </div>
 
                     <!-- Free-running polymeter -->
@@ -439,7 +439,7 @@
                         </div>
                         <div class="filter-group">
                             <label for="chordChangeRotation">Rotation: <span id="chordChangeRotationValue">0</span></label>
-                            <input type="range" id="chordChangeRotation" min="0" max="31" value="0">
+                            <input type="range" id="chordChangeRotation" min="0" max="15" value="0">
                         </div>
                     </div>
                 </div>

@@ -469,6 +469,7 @@ function generateProgression() {
 
     // Update variant selector
     updateVariantSelector();
+    updatePaletteHint();
     renderChordGrid();
     syncChordProgressionToWorker();
     console.log('[Ouarpeggiator] generateProgression complete:', appState.generationMode, '→', appState.variants.length, 'variant(s),', appState.chordProgression.length, 'chords');
@@ -508,8 +509,34 @@ function switchVariant(index) {
         description.textContent = currentVariant.description;
     }
 
+    updatePaletteHint();
     renderChordGrid();
     syncChordProgressionToWorker();
+}
+
+/**
+ * Say which pads hold what: the template fills pads 1-12 (cycling through it
+ * when shorter) and pads 13-16 add related chords from outside it; scale mode
+ * lists the scale's chords and repeats them to fill the grid.
+ */
+function updatePaletteHint() {
+    const el = document.getElementById('paletteHint');
+    if (!el) return;
+    const n = appState.progressionLength;
+    const total = appState.chordProgression.length;
+    const range = (a, b) => (a === b ? `${a}` : `${a}-${b}`);
+    const parts = [];
+    if (n > 0 && n < total) {
+        if (appState.generationMode === 'scale') {
+            parts.push(`Pads ${range(1, n)}: the scale`, `${range(n + 1, total)}: repeats`);
+        } else {
+            const fromTemplate = Math.min(12, total);
+            parts.push(`Pads ${range(1, n)}: the progression`);
+            if (n < fromTemplate) parts.push(`${range(n + 1, fromTemplate)}: repeats`);
+            if (fromTemplate < total) parts.push(`${range(fromTemplate + 1, total)}: related chords`);
+        }
+    }
+    el.textContent = (parts.length ? parts.join(', ') + '. ' : '') + 'Colors show chord distance from selected.';
 }
 
 function getChordType(notes) {

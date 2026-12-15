@@ -33,11 +33,13 @@ export async function initializeMIDI() {
     MIDIDiagnostics.updateAllStatus();
     populateMIDIDevices();
 
-    // Re-populate on device change
-    access.onstatechange = (event) => {
+    // Re-populate on device change. addEventListener, not onstatechange: the
+    // latter would replace midi.js's own handler, which forgets a selected
+    // port once it disconnects.
+    access.addEventListener('statechange', (event) => {
         MIDIDiagnostics.logMIDIEvent(`Device ${event.port.state}: ${event.port.name}`, 'info');
         setTimeout(populateMIDIDevices, 100);
-    };
+    });
 }
 
 export function populateMIDIDevices() {
@@ -70,6 +72,11 @@ export function populateMIDIDevices() {
     // Restore selection if still valid
     if (currentValue && Array.from(outputSelect.options).some(o => o.value === currentValue)) {
         outputSelect.value = currentValue;
+    } else if (currentValue?.startsWith('midi:')) {
+        // The selected MIDI port has gone. Fall back to Browser tone through
+        // the selector's own change handler, so state and UI stay in step.
+        outputSelect.value = 'audio';
+        outputSelect.dispatchEvent(new Event('change'));
     }
 
     // Enhanced diagnostic logging
