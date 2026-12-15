@@ -70,7 +70,9 @@ self.addEventListener('fetch', event => {
                 // Cache a copy of successful responses for offline use.
                 if (res && res.ok) {
                     const copy = res.clone();
-                    caches.open(CACHE_VERSION).then(cache => cache.put(req, copy));
+                    caches.open(CACHE_VERSION)
+                        .then(cache => cache.put(req, copy))
+                        .catch(() => { /* best effort: quota exceeded or storage unavailable */ });
                 }
                 return res;
             })

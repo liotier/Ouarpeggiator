@@ -183,7 +183,7 @@ function startPlayback() {
         if (!Audio.isAudioAvailable()) {
             Audio.initAudio();
         }
-        Audio.resumeAudio();
+        Audio.resumeAudio().catch(err => console.warn('[Audio] could not resume the audio context:', err));
     }
 
     // Initialize chord progression sequencing (Stab Mode only)

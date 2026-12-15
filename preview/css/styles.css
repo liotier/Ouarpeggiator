@@ -81,6 +81,19 @@ h1 {
     user-select: none;
 }
 
+/* Present for screen readers, invisible on screen. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .chord-matcher-header h3 {
     font-size: 16px;
     font-weight: 600;
