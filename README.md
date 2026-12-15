@@ -186,6 +186,7 @@ then open [http://localhost:8000/](http://localhost:8000/). `localhost` counts a
 
 ```bash
 npm test          # or: node --test 'tests/*.test.mjs'
+npm run coverage  # the same, plus a coverage table and lcov.info for SonarCloud
 ```
 
 The suite covers the sequencer core (step timing in both bar-locked and
@@ -193,7 +194,9 @@ free-running modes, note order, swing, gate, chord motion, transpose) and the
 Euclidean generator (hit counts, even distribution, rotation). It has no
 dependencies and no browser: `sequencerCore.js` is deliberately free of DOM,
 audio and MIDI concerns, so the logic that decides what you hear is testable
-directly. The user interface has no automated tests.
+directly. The user interface has no automated tests, so SonarCloud measures
+coverage only on the modules that need no browser (see
+`sonar-project.properties`).
 
 ### Deployment
 

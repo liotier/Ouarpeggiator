@@ -17,6 +17,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Writes lcov.info for the scan; see sonar-project.properties.
+      - name: Unit tests with coverage
+        run: npm run coverage
+
       # sonarcloud-github-action is deprecated; this is its replacement. Pinned
       # to a release commit, since an action tag can be moved. The project key
       # and organization come from sonar-project.properties, and SonarQube
