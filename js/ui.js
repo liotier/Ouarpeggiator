@@ -22,10 +22,10 @@ import {
     regeneratePattern,
     syncWorkerParam,
     syncSequencerSettings,
+    applyTempoChange,
+    regenerateWorkerSequencer,
     launchJuno106,
-    clearJunoStatus,
-    noteSchedulerWorker,
-    useBroadcastChannel
+    clearJunoStatus
 } from './transport.js';
 
 /**
@@ -205,16 +205,9 @@ function bindControls() {
         // Update piano roll BPM
         PianoRoll.setBPM(appState.bpm);
 
-        if (appState.isPlaying) {
-            if (noteSchedulerWorker && useBroadcastChannel) {
-                // Worker recomputes tempo each tick — update live, no restart glitch
-                syncWorkerParam({ bpm: appState.bpm });
-            } else {
-                // Main-thread clock tempo is fixed at start; restart to apply
-                stopPlayback();
-                startPlayback();
-            }
-        }
+        // Live on every clock path: no restart, so no lost position, no MIDI
+        // Stop/Start burst on each slider movement.
+        applyTempoChange();
     });
 
     // Live transpose (whole octaves). Applied per-note in sequencerCore, so no
@@ -484,9 +477,7 @@ function bindChordProgressionControls() {
         regenerateBtn.addEventListener('click', function() {
             ChordProgressionSequencer.regenerate(appState.chordProgression);
             updateProgressionPreview();
-            if (appState.isPlaying && noteSchedulerWorker && useBroadcastChannel) {
-                noteSchedulerWorker.postMessage({ type: 'regenerateSequencer' });
-            }
+            regenerateWorkerSequencer();
         });
     }
 
@@ -692,14 +683,16 @@ function renderVelocityControls() {
         });
     } else if (appState.velocity.mode === 'random') {
         container.innerHTML = `
-            <label>Min: ${appState.velocity.randomMin} <input type="range" min="1" max="127" value="${appState.velocity.randomMin}" id="velMin"></label>
-            <label>Max: ${appState.velocity.randomMax} <input type="range" min="1" max="127" value="${appState.velocity.randomMax}" id="velMax"></label>
+            <label>Min: <span id="velMinValue">${appState.velocity.randomMin}</span> <input type="range" min="1" max="127" value="${appState.velocity.randomMin}" id="velMin"></label>
+            <label>Max: <span id="velMaxValue">${appState.velocity.randomMax}</span> <input type="range" min="1" max="127" value="${appState.velocity.randomMax}" id="velMax"></label>
         `;
         document.getElementById('velMin')?.addEventListener('input', function() {
             appState.velocity.randomMin = Number.parseInt(this.value);
+            document.getElementById('velMinValue').textContent = this.value;
         });
         document.getElementById('velMax')?.addEventListener('input', function() {
             appState.velocity.randomMax = Number.parseInt(this.value);
+            document.getElementById('velMaxValue').textContent = this.value;
         });
     } else if (appState.velocity.mode === 'curve') {
         container.innerHTML = `
@@ -754,14 +747,16 @@ function renderGateControls() {
         });
     } else if (appState.gate.mode === 'random') {
         container.innerHTML = `
-            <label>Min: ${toPercent(appState.gate.randomMin)} <input type="range" min="0.1" max="1" step="0.05" value="${appState.gate.randomMin}" id="gateMin"></label>
-            <label>Max: ${toPercent(appState.gate.randomMax)} <input type="range" min="0.1" max="1" step="0.05" value="${appState.gate.randomMax}" id="gateMax"></label>
+            <label>Min: <span id="gateMinValue">${toPercent(appState.gate.randomMin)}</span> <input type="range" min="0.1" max="1" step="0.05" value="${appState.gate.randomMin}" id="gateMin"></label>
+            <label>Max: <span id="gateMaxValue">${toPercent(appState.gate.randomMax)}</span> <input type="range" min="0.1" max="1" step="0.05" value="${appState.gate.randomMax}" id="gateMax"></label>
         `;
         document.getElementById('gateMin')?.addEventListener('input', function() {
             appState.gate.randomMin = Number.parseFloat(this.value);
+            document.getElementById('gateMinValue').textContent = toPercent(appState.gate.randomMin);
         });
         document.getElementById('gateMax')?.addEventListener('input', function() {
             appState.gate.randomMax = Number.parseFloat(this.value);
+            document.getElementById('gateMaxValue').textContent = toPercent(appState.gate.randomMax);
         });
     } else if (appState.gate.mode === 'curve') {
         container.innerHTML = `

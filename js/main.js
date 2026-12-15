@@ -11,7 +11,7 @@ import { appState } from './appState.js';
 import * as MIDI from './midi.js';
 import * as PianoRoll from './pianoRoll.js';
 import * as EuclideanCircle from './euclideanCircle.js';
-import { updateSuggestions } from './chordMatcher.js';
+import { updateSuggestions, initChordMatcherToggle } from './chordMatcher.js';
 import { generateProgression } from './chordProgression.js';
 import { regeneratePattern } from './transport.js';
 import { bindControls, regenerateChordChangePattern, renderVelocityControls, renderGateControls, updatePlaybackModeUI, renderSequenceMethodControls } from './ui.js';
@@ -27,6 +27,7 @@ async function initialize() {
 
     // Bind all controls first (no rendering)
     bindControls();
+    initChordMatcherToggle();
 
     // Restore persisted settings (URL > localStorage) into state + controls
     // BEFORE the initial render/generation so everything reflects them.
@@ -77,10 +78,14 @@ async function initialize() {
 }
 
 // Start
+function start() {
+    initialize().catch(err => console.error('Ouarpeggiator failed to initialize:', err));
+}
+
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initialize);
+    document.addEventListener('DOMContentLoaded', start);
 } else {
-    initialize();
+    start();
 }
 
 // Register service worker for offline / installable PWA (relative path so it
@@ -106,7 +111,7 @@ window.ouarpDiagnoseMIDI = function() {
 
     if (!MIDI.isWebMIDIAvailable()) {
         console.error('❌ WebMIDI API not available in this browser');
-        console.log('💡 Try Chrome, Edge, or Opera (Firefox requires flag)');
+        console.log('💡 Try a Chromium-based browser, or Firefox 108+ (which offers a site permission add-on); Safari has no WebMIDI');
         return;
     }
 
