@@ -4,7 +4,7 @@
 
 *French phonetic spelling of "warp" + arpeggiator - referencing time manipulation and phase distortion through Euclidean rhythms.*
 
-> ⚠️ **Experimental.** Ouarpeggiator is a one-person side project, released as is for the curious. It plays and it is fun, but it has rough edges and no support commitment. Read [Known Limitations](#known-limitations) before relying on it for anything that matters.
+> ⚠️ **Experimental.** Ouarpeggiator is for the curious. It plays and it is fun, but it has rough edges. Read [Known Limitations](#known-limitations) before relying on it for anything that matters. Rely on it for fun though - that matters !
 
 ## Live Demo
 
@@ -22,7 +22,7 @@
 3. **Click Start**.
 4. **If the status under the Output dropdown asks for it, click once anywhere in the Juno-106 window.** Browsers keep a page's audio locked until someone interacts with that page, and choosing the output was a click on Ouarpeggiator, not on the Juno-106. Depending on the browser, sound may start without this step.
 
-> 💡 **No MIDI setup needed**: Ouarpeggiator and the Juno-106 emulator talk directly, browser window to browser window - they never touch the operating system's MIDI subsystem. That is what makes this path work on any machine, even one with no MIDI drivers or virtual ports installed.
+> **No MIDI setup needed**: Ouarpeggiator and the Juno-106 emulator talk directly, browser window to browser window - they never touch the operating system's MIDI subsystem. That is what makes this path work on any machine, even one with no MIDI drivers or virtual ports installed.
 
 Prefer to stay in one tab&nbsp;? Leave the Output on **Browser tone** and click **Start**: a basic built-in synth plays the arpeggio.
 
@@ -157,7 +157,8 @@ Ouarpeggiator/
 │       └── audio.js              # Browser tone synthesis
 ├── tests/                        # node --test, no dependencies (`npm test`)
 │   ├── sequencer-core.test.mjs
-│   └── euclidean.test.mjs
+│   ├── euclidean.test.mjs
+│   └── music-theory.test.mjs
 ├── .github/workflows/
 │   ├── test.yml
 │   ├── build.yml
@@ -191,7 +192,8 @@ npm run coverage  # the same, plus a coverage table and lcov.info for SonarCloud
 
 The suite covers the sequencer core (step timing in both bar-locked and
 free-running modes, note order, swing, gate, chord motion, transpose) and the
-Euclidean generator (hit counts, even distribution, rotation). It has no
+Euclidean generator (hit counts, even distribution, rotation), and pins the
+close and spread voicings of `musicTheory.js`. It has no
 dependencies and no browser: `sequencerCore.js` is deliberately free of DOM,
 audio and MIDI concerns, so the logic that decides what you hear is testable
 directly. The user interface has no automated tests, so SonarCloud measures

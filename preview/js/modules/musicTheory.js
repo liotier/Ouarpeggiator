@@ -2099,16 +2099,6 @@ export function optimizeSmoothVoiceLeading(chordProgression) {
     return optimized;
 }
 
-// The first note at or above `from` whose pitch class is `pc`. A pitch class
-// recurs every 12 semitones, so 12 steps always suffice; the bound also ends
-// the search when a note is not a number (NaN never matches), which used to
-// loop forever.
-function firstWithPitchClass(from, pc) {
-    let note = from;
-    for (let step = 0; step < 12 && note % 12 !== pc; step++) note++;
-    return note;
-}
-
 // Create close voicing (all notes within an octave or close together)
 export function applyCloseVoicing(chordNotes) {
     if (chordNotes.length === 0) return chordNotes;
@@ -2124,7 +2114,10 @@ export function applyCloseVoicing(chordNotes) {
     for (let i = 1; i < pitchClasses.length; i++) {
         const targetPC = pitchClasses[i];
         // Find the next note above current that matches this pitch class
-        const nextNote = firstWithPitchClass(currentNote + 1, targetPC);
+        let nextNote = currentNote + 1;
+        while ((nextNote % 12) !== targetPC) {
+            nextNote++;
+        }
         closeVoiced.push(nextNote);
         currentNote = nextNote;
     }
@@ -2167,7 +2160,11 @@ export function applySpreadVoicing(chordNotes) {
         const targetPC = pitchClasses[i];
         // Add notes in higher octaves
         octaveOffset += (i === 1) ? 7 : 5; // Skip larger intervals
-        spreadVoiced.push(firstWithPitchClass(bass + octaveOffset, targetPC));
+        let nextNote = bass + octaveOffset;
+        while ((nextNote % 12) !== targetPC) {
+            nextNote++;
+        }
+        spreadVoiced.push(nextNote);
     }
 
     return spreadVoiced.sort((a, b) => a - b);
