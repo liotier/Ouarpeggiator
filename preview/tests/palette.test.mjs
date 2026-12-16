@@ -282,3 +282,54 @@ test('entered chords reach the palette, where the generator flags them', () => {
     const [plain] = buildPalettes({ key: 0, mode: 'Major', progression: '', generationMode: 'scale' });
     assert.ok(plain.chords.every(c => !c.isChordMatcherChord));
 });
+
+// The generator's spec 19: every entered chord is placed, compared by sound.
+
+test('every entered chord is on every palette variant, whatever its root', () => {
+    // Am and G are in the progression; E♭ and A♭aug are off C's major scale
+    const entered = [req('A', 'minor'), req('G', 'major'), req('E', '7'), req('B', 'dim'), req('D#', 'major'), req('G#', 'aug')];
+    const variants = buildPalettes({ key: 0, mode: 'Major', progression: 'I—V—vi—IV', generationMode: 'template', chordRequirements: entered });
+    assert.ok(variants.length >= 1);
+    for (const variant of variants) {
+        const flagged = variant.chords.filter(c => c.isChordMatcherChord);
+        assert.deepEqual(flagged.map(c => c.name).sort(), ['Abaug', 'Am', 'Bdim', 'E7', 'Eb', 'G'], variant.name);
+        // A chord the progression plays is flagged where it stands, not repeated
+        assert.deepEqual(flagged.filter(c => c.isProgressionChord).map(c => c.name).sort(), ['Am', 'G'], variant.name);
+        assert.equal(variant.chords.filter(c => c.name === 'G').length, 1, variant.name);
+        assert.equal(flagged.find(c => c.name === 'Eb').symbol, '♭III', variant.name);
+    }
+});
+
+test('the Jazz style leaves an entered chord as entered', () => {
+    const variants = buildPalettes({ key: 0, mode: 'Major', progression: 'I—V—vi—IV', generationMode: 'template', chordRequirements: [req('E', 'minor')] });
+    for (const variant of variants) {
+        const flagged = variant.chords.filter(c => c.isChordMatcherChord);
+        assert.deepEqual(flagged.map(c => c.name), ['Em'], variant.name);
+    }
+});
+
+test('up to eight entered chords always fit beside the progression', () => {
+    // Eight chords, none of them in this eight-chord progression
+    const entered = [req('D', 'minor'), req('D', '7'), req('B', 'dim'), req('D#', 'major'), req('G#', 'major'),
+        req('A#', 'major'), req('C#', 'm7'), req('F#', 'm7b5')];
+    for (const variant of buildPalettes({ key: 0, mode: 'Major', progression: 'I—V—vi—IV—I—V—iii—IV', generationMode: 'template', chordRequirements: entered })) {
+        assert.equal(variant.chords.length, 16, variant.name);
+        const flagged = variant.chords.filter(c => c.isChordMatcherChord);
+        assert.equal(flagged.length, 8, variant.name);
+        assert.ok(flagged.every(c => !c.isProgressionChord), variant.name);
+    }
+});
+
+test('Scale Mode places a chord the scale holds, never one it does not', () => {
+    const plain = buildPalettes({ key: 0, mode: 'Major', progression: '', generationMode: 'scale' })[0].chords;
+    // Dsus4 (D G A) is in C major but not on its grid; E7 needs G♯
+    const [scale] = buildPalettes({ key: 0, mode: 'Major', progression: '', generationMode: 'scale', chordRequirements: [req('D', 'sus4'), req('E', '7')] });
+    assert.deepEqual(scale.chords.filter(c => c.isChordMatcherChord).map(c => c.name), ['Dsus4']);
+    assert.ok(!scale.chords.some(c => c.name === 'E7'));
+    // The triads on the seven degrees stay
+    assert.deepEqual(scale.chords.slice(0, 7).map(c => c.name), plain.slice(0, 7).map(c => c.name));
+    // Compared by sound: F6 is the Dm7 the grid already has, Dm6 its Bm7♭5
+    const [f6] = buildPalettes({ key: 0, mode: 'Major', progression: '', generationMode: 'scale', chordRequirements: [req('F', '6'), req('D', 'm6')] });
+    assert.deepEqual(f6.chords.filter(c => c.isChordMatcherChord).map(c => c.name), ['Dm7', 'Bm7b5']);
+    assert.deepEqual(f6.chords.map(c => c.name), plain.map(c => c.name));
+});
