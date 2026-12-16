@@ -157,7 +157,8 @@ Ouarpeggiator/
 │       └── audio.js              # Browser tone synthesis
 ├── tests/                        # node --test, no dependencies (`npm test`)
 │   ├── sequencer-core.test.mjs
-│   └── euclidean.test.mjs
+│   ├── euclidean.test.mjs
+│   └── music-theory.test.mjs
 ├── .github/workflows/
 │   ├── test.yml
 │   ├── build.yml
@@ -191,7 +192,8 @@ npm run coverage  # the same, plus a coverage table and lcov.info for SonarCloud
 
 The suite covers the sequencer core (step timing in both bar-locked and
 free-running modes, note order, swing, gate, chord motion, transpose) and the
-Euclidean generator (hit counts, even distribution, rotation). It has no
+Euclidean generator (hit counts, even distribution, rotation), and pins the
+close and spread voicings of `musicTheory.js`. It has no
 dependencies and no browser: `sequencerCore.js` is deliberately free of DOM,
 audio and MIDI concerns, so the logic that decides what you hear is testable
 directly. The user interface has no automated tests, so SonarCloud measures
