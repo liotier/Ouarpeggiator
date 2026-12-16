@@ -21,11 +21,8 @@
  * two paths from silently diverging (the cause of several past bugs).
  */
 
-import {
-    selectNextChordHarmonically,
-    calculateHarmonicScore,
-    calculateVoiceLeadingDistance
-} from './modules/musicTheory.js';
+import { selectNextChordHarmonically, calculateHarmonicScore } from './modules/harmony.js';
+import { calculateVoiceLeadingDistance } from './modules/musicTheory.js';
 
 // Clock resolution: ticks per bar. The host clocks run at 24 PPQN (bpm*24),
 // i.e. 24 ticks/beat * 4 beats = 96 ticks/bar. The Euclidean pattern spans

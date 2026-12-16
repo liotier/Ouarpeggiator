@@ -78,6 +78,7 @@ function bindControls() {
     // Progression select - auto-regenerate on change
     document.getElementById('progressionSelect').addEventListener('change', function() {
         appState.progressionTemplate = this.value;
+        appState.progressionCategory = this.selectedOptions[0]?.dataset.genre || null;
         if (appState.hasGeneratedOnce) {
             triggerSparkle();
             generateProgression();

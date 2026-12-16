@@ -12,7 +12,8 @@ import * as MIDI from './midi.js';
 import * as PianoRoll from './pianoRoll.js';
 import * as EuclideanCircle from './euclideanCircle.js';
 import { updateSuggestions, initChordMatcherToggle } from './chordMatcher.js';
-import { generateProgression } from './chordProgression.js';
+import { generateProgression, populateSelects } from './chordProgression.js';
+import { loadLocale } from './locale.js';
 import { regeneratePattern } from './transport.js';
 import { bindControls, regenerateChordChangePattern, renderVelocityControls, renderGateControls, updatePlaybackModeUI, renderSequenceMethodControls } from './ui.js';
 import { initializeMIDI } from './midiSetup.js';
@@ -28,6 +29,17 @@ async function initialize() {
     // Bind all controls first (no rendering)
     bindControls();
     initChordMatcherToggle();
+
+    // The template and mode dropdowns, and every chord's name and description,
+    // come from the Chord Progression Generator's catalogue and English texts.
+    // Without the texts the app still works, with plain names and no
+    // descriptions (palette.js).
+    try {
+        await loadLocale();
+    } catch (err) {
+        console.error('[Ouarpeggiator] could not load locales/en.json:', err);
+    }
+    populateSelects();
 
     // Restore persisted settings (URL > localStorage) into state + controls
     // BEFORE the initial render/generation so everything reflects them.

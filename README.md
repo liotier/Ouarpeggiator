@@ -74,9 +74,9 @@ The core innovation is combining:
 - Three destinations: the built-in **Browser tone** synth, the **Juno-106** emulator window, or any **WebMIDI** output (MIDI channel 1)
 
 ### Chord Progression
-- Progression palettes built from 106 named templates across 13 genres, in any of the 12 keys - or every chord of a chosen scale, from 23 modes and scales (church modes, harmonic and melodic minor, pentatonic and blues, symmetrical/jazz and a few exotic scales)
-- Multiple voicing variants per palette (Smooth, Classic, Jazz, Modal, Experimental)
-- 4x4 MPC-style pad display with color-coded chord types; in a progression palette, pads 1-12 hold the progression (repeated when shorter than 12 chords) and pads 13-16 related chords from outside it
+- The [Chord Progression Generator](https://liotier.github.io/AkaiMPC/AkaiMPCChordProgressionGenerator/)'s catalogue (see [Inherited code](#inherited-code)): 152 templates listed under 22 genres, some under several, in any of the 12 keys - or every chord of a chosen scale (**Scale Mode**), from 34 modes and scales (common Western tonal, compact/popular, symmetrical/jazz, Indian ragas and exotic scales)
+- Up to six voicing variants per palette (Smooth, Classic, Jazz, Modal, Experimental, Pedal); styles that would give the same voicings are merged into one variant, such as "Smooth + Classic"
+- 4x4 MPC-style pad display with color-coded chord families. A progression palette holds the progression's chords first and chords extrapolated from it after; the line under the grid says which pads are which. Each pad shows the spelled chord name with its bass note, the roman numeral, the notes and what the chord does, as the generator describes them
 - Real-time chord position tracking
 - Click-to-jump chord selection, live while playing
 - **Chord Matcher** (optional panel at the top): enter chords you already have, for instance from a sample, to list the keys and modes that contain them all; click a suggestion to load it
@@ -141,7 +141,9 @@ Ouarpeggiator/
 │   ├── ui.js                     # Control bindings
 │   ├── persistence.js            # localStorage + shareable ?c= URL
 │   ├── euclidean.js              # Bjorklund algorithm
-│   ├── chordProgression.js       # Palette generation, 4x4 pad grid
+│   ├── chordProgression.js       # Template and mode dropdowns, 4x4 pad grid
+│   ├── palette.js                # Generator pads -> Ouarpeggiator chords
+│   ├── locale.js                 # Reads locales/en.json (English only)
 │   ├── chordProgressionSequencer.js  # Stab-mode chord sequencing methods
 │   ├── chordMatcher.js           # "Contains these chords" suggestions
 │   ├── clockWorker.js            # Off-thread tick source
@@ -152,12 +154,17 @@ Ouarpeggiator/
 │   ├── midiSetup.js              # Device enumeration + selector wiring
 │   ├── midiDiagnostics.js        # MIDI troubleshooting UI
 │   └── modules/
-│       ├── musicTheory.js        # Chord analysis, voice leading (shared verbatim
-│       │                         #   with the AkaiMPC generator - do not fork)
+│       ├── musicTheory.js        # Inherited verbatim from the generator: never
+│       ├── generation.js         #   edit here (see Inherited code)
+│       ├── harmony.js            # Harmonic chord choice, voice-leading summary
 │       └── audio.js              # Browser tone synthesis
+├── locales/
+│   └── en.json                   # Inherited verbatim: names and descriptions
 ├── tests/                        # node --test, no dependencies (`npm test`)
 │   ├── sequencer-core.test.mjs
 │   ├── euclidean.test.mjs
+│   ├── palette.test.mjs
+│   ├── harmony.test.mjs
 │   └── music-theory.test.mjs
 ├── .github/workflows/
 │   ├── test.yml
@@ -192,13 +199,44 @@ npm run coverage  # the same, plus a coverage table and lcov.info for SonarCloud
 
 The suite covers the sequencer core (step timing in both bar-locked and
 free-running modes, note order, swing, gate, chord motion, transpose) and the
-Euclidean generator (hit counts, even distribution, rotation), and pins the
-close and spread voicings of `musicTheory.js`. It has no
+Euclidean generator (hit counts, even distribution, rotation) and the
+harmonic chord choice; it sweeps every template and mode of the generator's
+catalogue through `palette.js`, and pins the close and spread voicings of
+`musicTheory.js`. It has no
 dependencies and no browser: `sequencerCore.js` is deliberately free of DOM,
 audio and MIDI concerns, so the logic that decides what you hear is testable
 directly. The user interface has no automated tests, so SonarCloud measures
 coverage only on the modules that need no browser (see
 `sonar-project.properties`).
+
+### Inherited code
+
+What Ouarpeggiator plays is decided by the [Chord Progression Generator](https://github.com/liotier/AkaiMPC/tree/main/AkaiMPCChordProgressionGenerator): its templates, modes, chord construction, voicing styles and every name and description. Three of its files are copied here unchanged:
+
+| Here | In [liotier/AkaiMPC](https://github.com/liotier/AkaiMPC), under `AkaiMPCChordProgressionGenerator/` |
+|---|---|
+| `js/modules/musicTheory.js` | `modules/musicTheory.js` |
+| `js/modules/generation.js` | `modules/generation.js` |
+| `locales/en.json` | `locales/en.json` |
+
+They were last copied from AkaiMPC commit `29b32d3`. Never edit them here: a change goes into the generator, then gets copied over. To sync from a checkout of AkaiMPC beside this one:
+
+```bash
+CPG=../AkaiMPC/AkaiMPCChordProgressionGenerator
+cp "$CPG/modules/musicTheory.js" "$CPG/modules/generation.js" js/modules/
+cp "$CPG/locales/en.json" locales/
+npm test
+```
+
+Then raise `CACHE_VERSION` in `service-worker.js`, so installed copies fetch the new files. `generation.js` imports nothing but `musicTheory.js` today: if it ever imports another module, copy that one too and add it to the service worker's list. `npm test` runs every template and mode through the adapter, so a sync that changes the shape of what the generator returns fails there, not in the browser.
+
+The code around the copied files is Ouarpeggiator's own:
+
+- `js/palette.js` turns the generator's 16-pad grids into the chords the sequencer and the grid read, keeping the template as written (repeats included) for the **In order** chord order, and builds the dropdowns
+- `js/locale.js` is the generator's text lookup, without language switching
+- `js/modules/harmony.js` scores chord moves for the **Harmonic** chord order and summarises voice leading; the generator has no equivalent
+
+SonarCloud leaves the copied files out of this repository's analysis (`sonar-project.properties`): they are analysed in the generator's repository, where they can be fixed.
 
 ### Deployment
 
@@ -287,7 +325,7 @@ downbeat from there.
 
 ## Related Projects
 
-This project is an evolution of the [Akai MPC Chord Progression Generator](https://liotier.github.io/AkaiMPC/AkaiMPCChordProgressionGenerator/), specifically recycling and extending its core functionality.
+This project is an evolution of the [Akai MPC Chord Progression Generator](https://liotier.github.io/AkaiMPC/AkaiMPCChordProgressionGenerator/), whose harmony it inherits file for file (see [Inherited code](#inherited-code)).
 
 [MPC_PLUGIN_FEASIBILITY.md](MPC_PLUGIN_FEASIBILITY.md) assesses whether Ouarpeggiator, the Juno-106 emulation and the chord generator could run as plugins on standalone Akai MPC hardware (assessed in November 2026, no code written).
 

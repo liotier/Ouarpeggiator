@@ -15,6 +15,7 @@ export const appState = {
     key: 0,
     mode: 'Major',
     progressionTemplate: 'I—V—vi—IV—I—V—iii—IV',  // Extended Pop
+    progressionCategory: null,  // genre it was chosen under; null = the first listing it
 
     // Output mode
     outputMode: 'audio',  // 'audio' | 'midi'

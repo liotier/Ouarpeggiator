@@ -1,13 +1,16 @@
 /**
  * Chord Progression Generation & Rendering
  *
- * Generates chord progressions (template / scale modes) with multiple voicing
- * variants, renders the 16-pad chord grid + per-chord mini-keyboards, and
- * handles pad interaction. Depends on musicTheory for the harmony work.
+ * Asks palette.js for the palettes of the current settings (the Chord
+ * Progression Generator's, see README "Inherited code"), fills the template and
+ * mode dropdowns from the generator's catalogue, renders the 16-pad chord grid
+ * with per-chord mini-keyboards, and handles pad interaction.
  */
 
 import { appState, TIMING } from './appState.js';
-import * as MusicTheory from './modules/musicTheory.js';
+import { analyzeVoiceLeading } from './modules/harmony.js';
+import { buildPalettes, describePads, progressionGroups, modeGroups } from './palette.js';
+import { t, has } from './locale.js';
 import * as Audio from './modules/audio.js';
 import * as MIDI from './midi.js';
 import { sendToJuno106, syncChordProgressionToWorker, jumpToChord } from './transport.js';
@@ -67,393 +70,103 @@ function generateKeyboardSVG(notes) {
 }
 
 // ============================================================================
-// Variant Definitions
+// Dropdowns, from the generator's catalogue
 // ============================================================================
 
-const VARIANT_TYPES = [
-    { name: 'Smooth', description: 'Smooth variant: Maximizes common tones, step-wise motion, and contrary motion. Retains the voicings that have the smoothest transitions between chords.', octaveOffset: 0 },
-    { name: 'Classic', description: 'Classic variant: Traditional root position voicings with standard voice leading. Clear, familiar harmonic progressions.', octaveOffset: 0 },
-    { name: 'Jazz', description: 'Jazz variant: Extended voicings with added tensions (9ths, 11ths, 13ths). Rich harmonic color for sophisticated arrangements.', octaveOffset: 0 },
-    { name: 'Modal', description: 'Modal variant: Open voicings in lower register emphasizing modal color tones. Spacious, atmospheric textures.', octaveOffset: -12 },
-    { name: 'Experimental', description: 'Experimental variant: Wide intervals, unusual inversions, and unconventional voicings. For adventurous harmonic exploration.', octaveOffset: 12 }
-];
+function fillGroups(select, groups, dataKey) {
+    select.replaceChildren(...groups.map(group => {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = group.label;
+        group.options.forEach(entry => {
+            const option = document.createElement('option');
+            option.value = entry.value;
+            option.textContent = entry.text;
+            if (entry.title) option.title = entry.title;
+            if (dataKey) option.dataset[dataKey] = group[dataKey];
+            optgroup.appendChild(option);
+        });
+        return optgroup;
+    }));
+}
 
-// Chord role tooltips based on Roman numeral
-const CHORD_ROLE_TOOLTIPS = {
-    'I': 'Tonic - home base, resolution point',
-    'i': 'Tonic minor - home base in minor key',
-    'II': 'Supertonic major - borrowed chord, bright color',
-    'ii': 'Supertonic - pre-dominant, leads to V',
-    'ii7': 'Supertonic 7th - classic jazz pre-dominant',
-    'III': 'Mediant major - borrowed from parallel major',
-    'iii': 'Mediant - tonic substitute, softer resolution',
-    'iii7': 'Mediant 7th - tonic function with extension',
-    'IV': 'Subdominant - pre-dominant, plagal motion',
-    'iv': 'Subdominant minor - borrowed chord, melancholy',
-    'IVM7': 'Subdominant maj7 - rich pre-dominant',
-    'V': 'Dominant - tension, leads to tonic',
-    'V7': 'Dominant 7th - stronger pull to tonic',
-    'v': 'Minor dominant - modal, weaker resolution',
-    'VI': 'Submediant major - borrowed, bright surprise',
-    'vi': 'Submediant - relative minor, tonic substitute',
-    'vi7': 'Submediant 7th - extended tonic function',
-    'VII': 'Subtonic - modal, one step below tonic',
-    'vii°': 'Leading-tone - diminished chord, pulls strongly to I',
-    '♭II': 'Neapolitan - chromatic pre-dominant',
-    '♭II7': 'Tritone sub - jazz substitution for V7',
-    '♭III': 'Flat mediant - borrowed from minor',
-    '♭VI': 'Flat submediant - borrowed, dramatic',
-    '♭VII': 'Flat subtonic - borrowed, rock cadence',
-    '♯iv°': 'Raised subdominant dim - passing chord',
-    '♯I°': 'Raised tonic dim - chromatic passing',
-    '♯II°': 'Raised supertonic dim - chromatic passing'
-};
+/**
+ * Fill the template and mode dropdowns from the generator's catalogue, then
+ * select the current state. Called once at start-up, before saved settings
+ * are restored into them.
+ */
+function populateSelects() {
+    const progressionSelect = document.getElementById('progressionSelect');
+    const modeSelect = document.getElementById('modeSelect');
+    fillGroups(progressionSelect, progressionGroups(), 'genre');
+    fillGroups(modeSelect, modeGroups(), null);
+    if (has('tooltips.paletteMode')) progressionSelect.title = t('tooltips.paletteMode');
+    if (has('tooltips.scaleMode')) modeSelect.title = t('tooltips.scaleMode');
+    selectProgression(appState.progressionTemplate, appState.progressionCategory);
+    modeSelect.value = appState.mode;
+}
+
+/**
+ * Select a template in the dropdown, under its genre when given: the same
+ * template is listed under several genres, and the genre chooses the
+ * extrapolated pads. Updates the state to what is selected.
+ * @returns {boolean} false if no entry has that value
+ */
+function selectProgression(value, genre = null) {
+    const select = document.getElementById('progressionSelect');
+    const options = [...select.options];
+    const match = options.find(o => o.value === value && o.dataset.genre === genre) ||
+                  options.find(o => o.value === value);
+    if (!match) return false;
+    select.selectedIndex = options.indexOf(match);
+    appState.progressionTemplate = match.value;
+    appState.progressionCategory = match.dataset.genre || null;
+    return true;
+}
 
 // ============================================================================
 // Chord Progression Generation
 // ============================================================================
 
-// Chord descriptions based on function/degree
-const CHORD_DESCRIPTIONS = {
-    'I': 'Tonic - the home chord, gives resolution and stability.',
-    'i': 'Tonic - the home chord, gives resolution and stability.',
-    'II': 'Secondary dominant - tonicizes V, very common to strengthen cadence.',
-    'ii': 'Supertonic - predominant chord, prepares motion to V.',
-    'ii7': 'Supertonic 7th - predominant chord, often leading to V.',
-    'iii': 'Mediant - weaker predominant or color chord, connects I and IV/vi.',
-    'iii7': 'Mediant 7th - extends predominant function.',
-    'III': 'Mediant major - borrowed from parallel major.',
-    'IV': 'Subdominant - predominant chord, prepares motion to V.',
-    'iv': 'Subdominant minor - borrowed chord, adds melancholy color.',
-    'IVM7': 'Subdominant maj7 - rich predominant function.',
-    'V': 'Dominant - creates tension that resolves to I.',
-    'V7': 'Dominant 7th - creates tension that resolves to I.',
-    'v': 'Minor dominant - modal, weaker resolution.',
-    'VI': 'Submediant major - borrowed, bright surprise.',
-    'vi': 'Submediant - relative minor, often used for deceptive cadences.',
-    'vi7': 'Submediant 7th - extended tonic function.',
-    'VII': 'Harmonic color - adds variety and interest to the progression.',
-    'vii°': 'Leading tone - diminished chord, pulls strongly to I.',
-    '♭II': 'Borrowed flat-II (Neapolitan), strong predominant, prepares V.',
-    '♭II7': 'Tritone sub - jazz substitution for V7.',
-    '♭III': 'Borrowed from Mixolydian, gives rock/blues flavor, often moves to I or V.',
-    '♭VI': 'Borrowed flat-VI, dramatic color, often moves to V.',
-    '♭VII': 'Borrowed from Mixolydian, gives rock/blues flavor, often moves to I or V.',
-    '♯iv°': 'Passing diminished - chromatic connector between IV and V.',
-    '♯I°': 'Passing diminished - chromatic passing chord.',
-    '♯II°': 'Passing diminished - chromatic connector.'
-};
-
-function getChordDescription(symbol) {
-    if (!symbol) return '';
-
-    // Try exact match
-    if (CHORD_DESCRIPTIONS[symbol]) {
-        return CHORD_DESCRIPTIONS[symbol];
-    }
-
-    // Try base symbol (strip extensions)
-    const baseSymbol = symbol.replaceAll(/[0-9]+|M7|m7|maj7|°7|ø7/g, '');
-    if (CHORD_DESCRIPTIONS[baseSymbol]) {
-        return CHORD_DESCRIPTIONS[baseSymbol];
-    }
-
-    // Try simplified version
-    const simplified = symbol.replaceAll(/7|maj|min|°|ø|\+/g, '');
-    if (CHORD_DESCRIPTIONS[simplified]) {
-        return CHORD_DESCRIPTIONS[simplified];
-    }
-
-    return '';
-}
-
 function generateProgression() {
-    const key = Number.parseInt(document.getElementById('keySelect').value);
-    appState.key = key;
+    appState.key = Number.parseInt(document.getElementById('keySelect').value);
 
     if (appState.generationMode === 'template') {
-        const templateRaw = document.getElementById('progressionSelect').value;
-        appState.progressionTemplate = templateRaw;
-
-        // Get selected option text for the name
-        const selectEl = document.getElementById('progressionSelect');
-        const selectedOption = selectEl.options[selectEl.selectedIndex];
-        const optionText = selectedOption ? selectedOption.textContent : templateRaw;
-
-        // Extract name from option text (e.g., "ii—V—I—vi (Jazz Standard)" -> "Jazz Standard")
-        const nameMatch = optionText.match(/\(([^)]+)\)/);
-        const progressionName = nameMatch ? nameMatch[1] : '';
-
-        // Generate multiple variants using CPG algorithm
-        try {
-        console.log('[Ouarpeggiator] Template mode generating:', templateRaw, 'key:', key);
-        appState.variants = VARIANT_TYPES.map(variantType => {
-            const scaleDegrees = MusicTheory.getScaleDegrees('Major');
-            const generatedChords = MusicTheory.generateProgressionChords(templateRaw, key, scaleDegrees, 'Major', 4);
-            console.log('[Ouarpeggiator] Generated', generatedChords.length, 'chords for variant', variantType.name);
-
-            // Apply CPG voice leading optimization based on variant type
-            let voicedProgression;
-            switch (variantType.name) {
-                case 'Smooth':
-                    voicedProgression = MusicTheory.optimizeSmoothVoiceLeading(generatedChords);
-                    break;
-                case 'Classic':
-                    voicedProgression = MusicTheory.optimizeVoiceLeading(generatedChords);
-                    break;
-                case 'Jazz':
-                    voicedProgression = MusicTheory.applyVoicingStyle(generatedChords, 'close');
-                    voicedProgression = MusicTheory.optimizeVoiceLeading(voicedProgression);
-                    break;
-                case 'Modal':
-                    voicedProgression = MusicTheory.applyVoicingStyle(generatedChords, 'open');
-                    break;
-                case 'Experimental':
-                    voicedProgression = MusicTheory.applyVoicingStyle(generatedChords, 'spread');
-                    break;
-                default:
-                    voicedProgression = MusicTheory.optimizeVoiceLeading(generatedChords);
-            }
-
-            // Apply variant-specific octave offset and build chord objects
-            let chords = voicedProgression.map(chord => {
-                const notes = chord.notes.map(n => n + variantType.octaveOffset);
-                let chordType = getChordType(notes);
-
-                // Apply Jazz variant chord type conversions
-                if (variantType.name === 'Jazz') {
-                    if (chordType === 'diminished') {
-                        chordType = 'm7b5'; // Half-diminished 7th
-                        // Rebuild notes with m7b5 voicing
-                        const root = notes[0];
-                        const newNotes = MusicTheory.buildChordRaw(root, 'm7b5');
-                        notes.length = 0;
-                        notes.push(...newNotes);
-                    } else if (chordType === 'augmented') {
-                        chordType = 'aug7'; // Augmented 7th
-                        // Rebuild notes with aug7 voicing
-                        const root = notes[0];
-                        const newNotes = MusicTheory.buildChordRaw(root, 'aug7');
-                        notes.length = 0;
-                        notes.push(...newNotes);
-                    }
-                }
-
-                return {
-                    notes,
-                    name: chord.chordName || chord.name || MusicTheory.getChordNameFromNotes(notes),
-                    symbol: chord.symbol || chord.romanNumeral,
-                    type: chordType,
-                    description: getChordDescription(chord.symbol || chord.romanNumeral),
-                    isProgressionChord: true
-                };
-            });
-
-            const originalProgressionLength = chords.length;
-
-            // CPG-style Row 1-3 filling with duplicate collapsing (two-pass algorithm)
-            // Build complete chord queue from progression
-            const allChords = [...chords];
-            let chordQueueIndex = 0;
-
-            const getNextChord = () => {
-                if (chordQueueIndex < allChords.length) {
-                    return allChords[chordQueueIndex++];
-                }
-                // Cycle through if needed
-                if (allChords.length > 0) {
-                    chordQueueIndex = 0;
-                    return allChords[chordQueueIndex++];
-                }
-                return null;
-            };
-
-            // First pass: Fill all 12 slots unconditionally
-            const initialPads = [];
-            for (let i = 0; i < 12; i++) {
-                const chord = getNextChord();
-                if (!chord) break;
-
-                initialPads.push({
-                    chord,
-                    isProgressionChord: i < originalProgressionLength
-                });
-            }
-
-            // Second pass: Collapse contiguous duplicates per row and refill
-            const rows1to3 = [];
-            for (let row = 0; row < 3; row++) {
-                const rowStart = row * 4;
-                const rowEnd = rowStart + 4;
-                const rowPads = [];
-
-                // Collapse duplicates in this row
-                for (let i = rowStart; i < rowEnd && i < initialPads.length; i++) {
-                    const current = initialPads[i];
-                    const previous = rowPads.length > 0 ? rowPads[rowPads.length - 1] : null;
-
-                    // Skip if same chord symbol as previous in this row
-                    if (previous && previous.chord.symbol === current.chord.symbol) {
-                        continue; // Skip duplicate
-                    }
-
-                    rowPads.push(current);
-                }
-
-                // Refill row to 4 pads with next available chords
-                while (rowPads.length < 4) {
-                    const nextChord = getNextChord();
-                    if (!nextChord) break;
-
-                    rowPads.push({
-                        chord: nextChord,
-                        isProgressionChord: false // Refilled slots are extrapolated
-                    });
-                }
-
-                // Extract chords and mark as extrapolated if needed
-                rowPads.forEach(padData => {
-                    const chord = {...padData.chord};
-                    if (!padData.isProgressionChord) {
-                        chord.extrapolated = true;
-                    }
-                    rows1to3.push(chord);
-                });
-            }
-
-            // Ensure we have at least 12 chords for rows 1-3
-            while (rows1to3.length < 12) {
-                const chord = getNextChord();
-                if (!chord) break;
-                rows1to3.push({...chord, extrapolated: true});
-            }
-
-            // CPG-style Row 4: Dynamic generation with secondary dominants, borrowed chords, etc.
-            const row4Chords = MusicTheory.selectDynamicRow4Chords(
-                rows1to3,
-                key,
-                scaleDegrees,
-                variantType.name,
-                'Major'
-            );
-
-            // Convert Row 4 candidates to chord format
-            const row4 = row4Chords.map(candidate => ({
-                notes: candidate.notes,
-                name: candidate.chordName,
-                symbol: candidate.romanNumeral,
-                type: candidate.chordType === 'dom7' ? 'dominant' :
-                      candidate.chordType === 'minor' ? 'minor' :
-                      candidate.chordType === 'minor7' ? 'minor' :
-                      candidate.chordType === 'diminished' ? 'diminished' :
-                      candidate.chordType === 'augmented' ? 'augmented' : 'major',
-                description: getChordDescription(candidate.romanNumeral),
-                extrapolated: true
-            }));
-
-            // Combine all 16 pads
-            const finalChords = [...rows1to3.slice(0, 12), ...row4.slice(0, 4)];
-
-            // Mark which chords are from original progression
-            finalChords.forEach((chord, idx) => {
-                chord.isProgressionChord = idx < originalProgressionLength;
-            });
-
-            return {
-                name: variantType.name,
-                description: variantType.description,
-                chords: finalChords.slice(0, 16),
-                baseChordCount: originalProgressionLength,
-                // Literal progression as written (duplicates preserved), voiced
-                // for this variant — played verbatim by "in order" chord mode.
-                progressionChords: chords.map(c => ({ notes: c.notes.slice(), symbol: c.symbol }))
-            };
-        });
-
-        // Store the progression name for display
-        appState.progressionName = progressionName;
-        } catch (error) {
-            console.error('[Ouarpeggiator] Progression generation failed:', error);
-            // Generate simple triads as fallback so UI doesn't break
-            const scaleDegrees = MusicTheory.getScaleDegrees('Major');
-            const degrees = [0, 3, 4, 0];
-            const symbols = ['I', 'IV', 'V', 'I'];
-            const fallbackChords = degrees.map((deg, i) => {
-                const notes = MusicTheory.buildChordRaw(60 + key + scaleDegrees[deg], 'major');
-                return { notes, name: MusicTheory.getChordNameFromNotes(notes), symbol: symbols[i], type: 'major', description: '', isProgressionChord: true };
-            });
-            appState.variants = [{
-                name: 'Error',
-                description: `Generation error: ${error.message} — see browser console`,
-                chords: fallbackChords,
-                baseChordCount: 4,
-                progressionChords: fallbackChords.map(c => ({ notes: c.notes.slice(), symbol: c.symbol }))
-            }];
-        }
+        const select = document.getElementById('progressionSelect');
+        const option = select.options[select.selectedIndex];
+        appState.progressionTemplate = select.value;
+        appState.progressionCategory = option?.dataset.genre || null;
+        const nickname = option?.textContent.match(/\(([^)]+)\)$/);
+        appState.progressionName = nickname ? nickname[1] : '';
     } else {
-        // Scale Mode: Generate single variant showing all scale chords
-        const mode = document.getElementById('modeSelect').value;
-        appState.mode = mode;
+        appState.mode = document.getElementById('modeSelect').value;
+    }
 
-        const scaleDegrees = MusicTheory.getScaleDegrees(mode);
-        let chords = [];
-
-        const modeSymbols = {
-            'Major': ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'],
-            'Minor': ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'],
-            'Dorian': ['i', 'ii', 'III', 'IV', 'v', 'vi°', 'VII'],
-            'Phrygian': ['i', 'II', 'III', 'iv', 'v°', 'VI', 'vii'],
-            'Lydian': ['I', 'II', 'iii', '♯iv°', 'V', 'vi', 'vii'],
-            'Mixolydian': ['I', 'ii', 'iii°', 'IV', 'v', 'vi', 'VII'],
-            'Locrian': ['i°', 'II', 'iii', 'iv', 'V', 'VI', 'vii']
-        };
-
-        const symbols = modeSymbols[mode] || modeSymbols['Major'];
-
-        // Generate all triads in the scale
-        for (let degree = 0; degree < 7 && degree < scaleDegrees.length; degree++) {
-            const rootNote = 60 + key + scaleDegrees[degree];
-            const quality = MusicTheory.getChordQualityForMode(degree, mode);
-            const notes = MusicTheory.buildChordRaw(rootNote, quality);
-            const symbol = symbols[degree];
-
-            chords.push({
-                notes,
-                name: MusicTheory.getChordNameFromNotes(notes),
-                symbol: symbol,
-                type: quality === 'maj' ? 'major' : quality === 'min' ? 'minor' : quality,
-                description: getChordDescription(symbol)
-            });
-        }
-
-        // Pad to 16 chords with octave variations
-        const baseChordCount = chords.length;
-        // The distinct scale chords in order, before octave-padding — used by
-        // "in order" chord mode (scale mode has no repeats, but keep it uniform).
-        const scaleProgressionChords = chords.map(c => ({ notes: c.notes.slice(), symbol: c.symbol }));
-        while (chords.length < 16) {
-            if (chords.length === 0) break;
-            const sourceIndex = (chords.length - baseChordCount) % baseChordCount;
-            const sourceChord = chords[sourceIndex];
-
-            const invertedNotes = sourceChord.notes.map(n => n + (chords.length >= 14 ? 12 : 0));
-
-            chords.push({
-                notes: invertedNotes,
-                name: MusicTheory.getChordNameFromNotes(invertedNotes),
-                symbol: sourceChord.symbol,
-                type: sourceChord.type,
-                description: sourceChord.description,
-                extrapolated: true
-            });
-        }
-
+    try {
+        appState.variants = buildPalettes({
+            key: appState.key,
+            mode: appState.mode,
+            progression: appState.progressionTemplate,
+            category: appState.progressionCategory,
+            generationMode: appState.generationMode
+        });
+    } catch (error) {
+        console.error('[Ouarpeggiator] Progression generation failed:', error);
+        appState.variants = [];
+    }
+    if (appState.variants.length === 0) {
+        // Keep the grid usable: a bare I-IV-V-I in the current key.
+        const root = 60 + (appState.key || 0);
+        const chords = [[0, 'I'], [5, 'IV'], [7, 'V'], [0, 'I']].map(([offset, symbol]) => ({
+            notes: [root + offset, root + offset + 4, root + offset + 7],
+            name: symbol, inversion: '', symbol, type: 'major', quality: 'Major', family: 'major',
+            noteNames: [], description: '', phrase: '', isProgressionChord: true, extrapolated: false
+        }));
         appState.variants = [{
-            name: 'Scale',
-            description: `All chords from ${mode} scale`,
-            chords: chords.slice(0, 16),
-            baseChordCount,
-            progressionChords: scaleProgressionChords
+            name: 'Error',
+            description: 'Generation failed - see the browser console',
+            chords,
+            baseChordCount: chords.length,
+            progressionChords: chords.map(c => ({ notes: c.notes.slice(), symbol: c.symbol }))
         }];
     }
 
@@ -467,7 +180,6 @@ function generateProgression() {
     appState.progressionPos = 0;
     appState.hasGeneratedOnce = true;
 
-    // Update variant selector
     updateVariantSelector();
     updatePaletteHint();
     renderChordGrid();
@@ -479,13 +191,14 @@ function updateVariantSelector() {
     const selector = document.getElementById('variantSelect');
     const description = document.getElementById('variantDescription');
 
-    selector.innerHTML = appState.variants.map((v, i) =>
-        `<option value="${i}">${v.name}</option>`
-    ).join('');
+    selector.replaceChildren(...appState.variants.map((v, i) => {
+        const option = document.createElement('option');
+        option.value = String(i);
+        option.textContent = v.name;
+        return option;
+    }));
+    selector.value = String(appState.currentVariantIndex);
 
-    selector.value = appState.currentVariantIndex;
-
-    // Update description
     const currentVariant = appState.variants[appState.currentVariantIndex];
     if (currentVariant && description) {
         description.textContent = currentVariant.description;
@@ -502,7 +215,6 @@ function switchVariant(index) {
     appState.orderedProgression = appState.variants[index].progressionChords || [];
     appState.progressionPos = 0;
 
-    // Update description
     const description = document.getElementById('variantDescription');
     const currentVariant = appState.variants[index];
     if (currentVariant && description) {
@@ -514,47 +226,17 @@ function switchVariant(index) {
     syncChordProgressionToWorker();
 }
 
-/**
- * Say which pads hold what: the template fills pads 1-12 (cycling through it
- * when shorter) and pads 13-16 add related chords from outside it; scale mode
- * lists the scale's chords and repeats them to fill the grid.
- */
+/** The line under the grid: which pads hold the progression, what colours mean. */
 function updatePaletteHint() {
     const el = document.getElementById('paletteHint');
-    if (!el) return;
-    const n = appState.progressionLength;
-    const total = appState.chordProgression.length;
-    const range = (a, b) => (a === b ? `${a}` : `${a}-${b}`);
-    const parts = [];
-    if (n > 0 && n < total) {
-        if (appState.generationMode === 'scale') {
-            parts.push(`Pads ${range(1, n)}: the scale`, `${range(n + 1, total)}: repeats`);
-        } else {
-            const fromTemplate = Math.min(12, total);
-            parts.push(`Pads ${range(1, n)}: the progression`);
-            if (n < fromTemplate) parts.push(`${range(n + 1, fromTemplate)}: repeats`);
-            if (fromTemplate < total) parts.push(`${range(fromTemplate + 1, total)}: related chords`);
-        }
-    }
-    el.textContent = (parts.length ? parts.join(', ') + '. ' : '') + 'Colors show chord distance from selected.';
+    const variant = appState.variants[appState.currentVariantIndex];
+    if (el && variant) el.textContent = describePads(variant, appState.generationMode);
 }
 
-function getChordType(notes) {
-    if (!notes || notes.length < 3) return 'unknown';
-
-    const intervals = notes.map(n => ((n - notes[0]) % 12 + 12) % 12).sort((a, b) => a - b);
-    const has = (i) => intervals.includes(i);
-
-    if (has(4) && has(7)) {
-        if (has(10)) return 'dominant';
-        return 'major';
-    }
-    if (has(3) && has(7)) return 'minor';
-    if (has(3) && has(6)) return 'diminished';
-    if (has(4) && has(8)) return 'augmented';
-    if (has(5) && has(7)) return 'suspended';
-
-    return 'major';
+// The chord grid writes these into innerHTML; the generator's names, numerals
+// and texts are its own data, but escaping keeps that a matter of fact.
+function escapeHtml(text) {
+    return String(text ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
 function renderChordGrid() {
@@ -570,12 +252,11 @@ function renderChordGrid() {
 
     appState.chordProgression.forEach((chord, index) => {
         const pad = document.createElement('div');
-        const padId = index + 1; // PAD numbers are 1-indexed
 
         // Determine voice leading class relative to tonic
         let voiceLeadingClass = '';
         if (tonicChord && chord.notes && tonicChord.notes && index !== 0) {
-            const vlAnalysis = MusicTheory.analyzeVoiceLeading(tonicChord.notes, chord.notes);
+            const vlAnalysis = analyzeVoiceLeading(tonicChord.notes, chord.notes);
             if (vlAnalysis) {
                 if (vlAnalysis.smoothness >= 4) {
                     voiceLeadingClass = 'vl-smooth';
@@ -593,46 +274,29 @@ function renderChordGrid() {
         if (chord.extrapolated) classes.push('extrapolated');
         if (voiceLeadingClass) classes.push(voiceLeadingClass);
         if (index === appState.currentChordIndex && appState.isPlaying) classes.push('current');
-
         pad.className = classes.join(' ');
 
-        // Get quality label and determine color class
-        const qualityLabel = getQualityLabel(chord.type);
-        const qualityClass = getQualityClass(chord.type);
+        const qualityClass = `quality-${chord.family || 'major'}`;
+        const displayName = (chord.name || '—') + (chord.inversion || '');
 
-        // Get note names with octave for display (e.g., "G3 B3 D4 F4")
-        const chordNoteNamesWithOctave = chord.notes
-            ? chord.notes.map(n => MusicTheory.getNoteName(n, false, true)).join(' ')
-            : '';
-
-        // Get chord role tooltip
-        const roleText = getChordRoleTooltip(chord.symbol) || getChordDescription(chord.symbol) || '';
-
-        // Get inversion notation
-        const inversionNotation = chord.notes
-            ? MusicTheory.getInversionNotation(chord.notes, chord.type, chord.name, chord.symbol)
-            : '';
-        const displayName = (chord.name || '—') + inversionNotation;
-
-        // Set data attributes (CPG-compatible)
         pad.dataset.notes = chord.notes ? chord.notes.join(',') : '';
         pad.dataset.roman = chord.symbol || '';
-        pad.dataset.quality = qualityLabel;
-        pad.dataset.role = roleText.replaceAll(/"/g, '&quot;');
-        pad.dataset.padId = padId;
+        pad.dataset.quality = chord.quality || '';
+        pad.dataset.role = chord.description || '';
+        pad.dataset.padId = index + 1;
         pad.dataset.originalVlClass = voiceLeadingClass;
+        if (chord.phrase) pad.title = chord.phrase;
 
-        // CPG-style two-column layout (no PAD labels - legacy MPC terminology removed)
         pad.innerHTML = `
             <div class="chord-pad-row">
                 <div class="chord-text-column">
-                    <div class="chord-name">${displayName}</div>
-                    <div class="chord-quality ${qualityClass}">${qualityLabel}</div>
-                    <div class="chord-roman">${chord.symbol || ''}</div>
+                    <div class="chord-name">${escapeHtml(displayName)}</div>
+                    <div class="chord-quality ${qualityClass}">${escapeHtml(chord.quality)}</div>
+                    <div class="chord-roman">${escapeHtml(chord.symbol)}</div>
                 </div>
                 <div class="chord-info-column">
-                    <div class="chord-role">${roleText}</div>
-                    <div class="chord-notes">${chordNoteNamesWithOctave}</div>
+                    <div class="chord-role">${escapeHtml(chord.description)}</div>
+                    <div class="chord-notes">${escapeHtml((chord.noteNames || []).join(' '))}</div>
                 </div>
             </div>
             <div class="chord-keyboard">${chord.notes ? generateKeyboardSVG(chord.notes) : ''}</div>
@@ -650,37 +314,7 @@ function renderChordGrid() {
     });
 
     // Single DOM update instead of 16 individual appendChild calls
-    grid.innerHTML = '';
-    grid.appendChild(fragment);
-}
-
-function getQualityClass(type) {
-    const classes = {
-        'major': 'quality-major',
-        'minor': 'quality-minor',
-        'dominant': 'quality-dominant',
-        'diminished': 'quality-diminished',
-        'augmented': 'quality-augmented',
-        'suspended': 'quality-suspended'
-    };
-    return classes[type] || 'quality-major';
-}
-
-function getChordRoleTooltip(symbol) {
-    if (!symbol) return null;
-
-    // Try exact match first
-    if (CHORD_ROLE_TOOLTIPS[symbol]) {
-        return CHORD_ROLE_TOOLTIPS[symbol];
-    }
-
-    // Try base symbol (strip extensions like 7, M7, etc.)
-    const baseSymbol = symbol.replaceAll(/[0-9]+|M7|m7|maj7|°7|ø7/g, '');
-    if (CHORD_ROLE_TOOLTIPS[baseSymbol]) {
-        return CHORD_ROLE_TOOLTIPS[baseSymbol];
-    }
-
-    return null;
+    grid.replaceChildren(fragment);
 }
 
 function showChordProximity(referenceIndex) {
@@ -735,35 +369,6 @@ function calculateVoiceLeadingDistance(notes1, notes2) {
     return totalDistance;
 }
 
-function getQualityLabel(type) {
-    const labels = {
-        // Specific types first (before generic ones)
-        'major7': 'Major 7',
-        'minor7': 'Minor 7',
-        'dom7': 'Dominant 7',
-        'dominant': 'Dominant 7',
-        'm7b5': 'Half-Diminished',
-        'minMaj7': 'Minor-Major 7',
-        'dom9': 'Dominant 9',
-        'dom13': 'Dominant 13',
-        'add9': 'Add 9',
-        'minor6': 'Minor 6',
-        'major6': 'Major 6',
-        'aug7': 'Augmented 7',
-        'augMaj7': 'Augmented Major 7',
-        'sus2': 'Suspended 2',
-        'sus4': 'Suspended 4',
-        'quartal': 'Quartal',
-        // Generic types last
-        'augmented': 'Augmented',
-        'suspended': 'Suspended',
-        'diminished': 'Diminished',
-        'minor': 'Minor',
-        'major': 'Major'
-    };
-    return labels[type] || 'Major';
-}
-
 function playChordWithFeedback(index, padElement) {
     const chord = appState.chordProgression[index];
     if (!chord || !chord.notes) return;
@@ -810,5 +415,7 @@ export {
     updateVariantSelector,
     switchVariant,
     renderChordGrid,
-    playChordWithFeedback
+    playChordWithFeedback,
+    populateSelects,
+    selectProgression
 };

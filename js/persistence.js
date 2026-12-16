@@ -60,6 +60,9 @@ export function collectSettings() {
         key: $('keySelect')?.value ?? s.key,
         mode: $('modeSelect')?.value ?? s.mode,
         prog: $('progressionSelect')?.value ?? s.progressionTemplate,
+        // The genre it was chosen under: one template can head several
+        // genres, and the genre chooses the extrapolated pads.
+        pg: $('progressionSelect')?.selectedOptions[0]?.dataset.genre ?? s.progressionCategory,
         h: s.euclidean.hits, st: s.euclidean.steps, rot: s.euclidean.rotation,
         oct: s.octaveSpread,
         ano: s.arpNoteOrder, fr: s.freeRunning,
@@ -107,7 +110,13 @@ export function applySettings(s) {
     }
     if (s.key != null) { const k = int(s.key, -1); if (setVal('keySelect', String(k))) appState.key = k; }
     if (s.mode != null && setVal('modeSelect', s.mode)) appState.mode = s.mode;
-    if (s.prog != null && setVal('progressionSelect', s.prog)) appState.progressionTemplate = s.prog;
+    if (s.prog != null && setVal('progressionSelect', s.prog)) {
+        const sel = $('progressionSelect');
+        const underGenre = [...sel.options].find(o => o.value === s.prog && o.dataset.genre === s.pg);
+        if (underGenre) sel.selectedIndex = underGenre.index;
+        appState.progressionTemplate = sel.value;
+        appState.progressionCategory = sel.selectedOptions[0]?.dataset.genre || null;
+    }
 
     // Euclidean pattern
     if (s.st != null) {
