@@ -79,7 +79,7 @@ The core innovation is combining:
 - 4x4 MPC-style pad display with color-coded chord families. A progression palette holds the progression's chords first and chords extrapolated from it after; the line under the grid says which pads are which. Each pad shows the spelled chord name with its bass note, the roman numeral, the notes and what the chord does, as the generator describes them
 - Real-time chord position tracking
 - Click-to-jump chord selection, live while playing
-- **Chord Matcher** (optional panel at the top): enter chords you already have, for instance from a sample, to list the keys and modes that contain them all; click a suggestion to load it
+- **Chord Matcher** (optional panel at the top): enter chords you already have, for instance from a sample, in any of 14 qualities, to list every key and mode, among the 34, in which all of them can be played; click one to load it. The entered chords go to the palette too, where the generator flags them: in Scale Mode every one the scale holds; in Progression Palette Mode only those it finds room for beside the progression, and never one the progression already contains. They are not saved with the other settings, as in the generator
 - Settings persist in `localStorage` and in a shareable `?c=` link; installable as a PWA and usable offline
 
 ## Known Limitations
@@ -145,7 +145,7 @@ Ouarpeggiator/
 │   ├── palette.js                # Generator pads -> Ouarpeggiator chords
 │   ├── locale.js                 # Reads locales/en.json (English only)
 │   ├── chordProgressionSequencer.js  # Stab-mode chord sequencing methods
-│   ├── chordMatcher.js           # "Contains these chords" suggestions
+│   ├── chordMatcher.js           # Chord Matcher panel (test from generation.js)
 │   ├── clockWorker.js            # Off-thread tick source
 │   ├── noteSchedulerWorker.js    # Off-thread sequencer (Juno-106 path)
 │   ├── pianoRoll.js              # Rolling piano-roll canvas
@@ -211,7 +211,7 @@ coverage only on the modules that need no browser (see
 
 ### Inherited code
 
-What Ouarpeggiator plays is decided by the [Chord Progression Generator](https://github.com/liotier/AkaiMPC/tree/main/AkaiMPCChordProgressionGenerator): its templates, modes, chord construction, voicing styles and every name and description. Three of its files are copied here unchanged:
+What Ouarpeggiator plays is decided by the [Chord Progression Generator](https://github.com/liotier/AkaiMPC/tree/main/AkaiMPCChordProgressionGenerator): its templates, modes, chord construction, voicing styles, the Chord Matcher's test of which keys and modes hold a set of chords, and every name and description. Three of its files are copied here unchanged:
 
 | Here | In [liotier/AkaiMPC](https://github.com/liotier/AkaiMPC), under `AkaiMPCChordProgressionGenerator/` |
 |---|---|
@@ -219,7 +219,7 @@ What Ouarpeggiator plays is decided by the [Chord Progression Generator](https:/
 | `js/modules/generation.js` | `modules/generation.js` |
 | `locales/en.json` | `locales/en.json` |
 
-They were last copied from AkaiMPC commit `29b32d3`. Never edit them here: a change goes into the generator, then gets copied over. To sync from a checkout of AkaiMPC beside this one:
+They were last copied from AkaiMPC commit `00a81bc`. Never edit them here: a change goes into the generator, then gets copied over. To sync from a checkout of AkaiMPC beside this one:
 
 ```bash
 CPG=../AkaiMPC/AkaiMPCChordProgressionGenerator
@@ -232,7 +232,7 @@ Then raise `CACHE_VERSION` in `service-worker.js`, so installed copies fetch the
 
 The code around the copied files is Ouarpeggiator's own:
 
-- `js/palette.js` turns the generator's 16-pad grids into the chords the sequencer and the grid read, keeping the template as written (repeats included) for the **In order** chord order, and builds the dropdowns
+- `js/palette.js` turns the generator's 16-pad grids into the chords the sequencer and the grid read, keeping the template as written (repeats included) for the **In order** chord order, builds the dropdowns, and groups the Chord Matcher's results by key
 - `js/locale.js` is the generator's text lookup, without language switching
 - `js/modules/harmony.js` scores chord moves for the **Harmonic** chord order and summarises voice leading; the generator has no equivalent
 

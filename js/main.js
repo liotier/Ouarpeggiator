@@ -11,7 +11,7 @@ import { appState } from './appState.js';
 import * as MIDI from './midi.js';
 import * as PianoRoll from './pianoRoll.js';
 import * as EuclideanCircle from './euclideanCircle.js';
-import { updateSuggestions, initChordMatcherToggle } from './chordMatcher.js';
+import { updateSuggestions, initChordMatcherToggle, populateQualityOptions, renderSelectedChords } from './chordMatcher.js';
 import { generateProgression, populateSelects } from './chordProgression.js';
 import { loadLocale } from './locale.js';
 import { regeneratePattern } from './transport.js';
@@ -40,6 +40,7 @@ async function initialize() {
         console.error('[Ouarpeggiator] could not load locales/en.json:', err);
     }
     populateSelects();
+    populateQualityOptions();
 
     // Restore persisted settings (URL > localStorage) into state + controls
     // BEFORE the initial render/generation so everything reflects them.
@@ -69,7 +70,8 @@ async function initialize() {
     renderVelocityControls();
     renderGateControls();
 
-    // Initialize suggestions
+    // Chord Matcher: no chords entered yet
+    renderSelectedChords();
     updateSuggestions();
 
     // Initialize MIDI (async, lower priority)

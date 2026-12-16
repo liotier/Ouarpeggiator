@@ -235,14 +235,58 @@ h1 {
 .suggestion-list {
     color: var(--fg);
     line-height: 1.6;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.suggestion-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+    padding: 3px 0;
+}
+
+.suggestion-group strong {
+    min-width: 72px;
 }
 
 .suggestion-item {
     padding: 2px 0;
 }
 
+button.suggestion-item {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1px 8px;
+    font: inherit;
+    cursor: pointer;
+    min-height: auto;
+    min-width: auto;
+}
+
+button.suggestion-item:hover,
+button.suggestion-item.current {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+}
+
 .suggestion-item.compatible {
     color: var(--success);
+}
+
+.no-chords {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.chord-matcher-message {
+    min-height: 1.2em;
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--muted);
 }
 
 .suggestion-item.incompatible {
@@ -793,6 +837,20 @@ button:disabled {
 }
 
 /* Progression chord marker - handled by .progression-chord above with amber background */
+
+/* Pads holding a chord entered in the Chord Matcher, as in the generator */
+.chord-pad.chord-matcher-chord {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+/* Both a progression chord and an entered one: purple marks the overlap */
+.chord-pad.progression-chord.chord-matcher-chord {
+    background: #f3e8ff;
+    border-color: #a855f7;
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.2);
+}
 
 /* Voice leading classes - CPG exact styling with gradients */
 .chord-pad.vl-smooth {

@@ -147,7 +147,8 @@ function generateProgression() {
             mode: appState.mode,
             progression: appState.progressionTemplate,
             category: appState.progressionCategory,
-            generationMode: appState.generationMode
+            generationMode: appState.generationMode,
+            chordRequirements: appState.selectedChords
         });
     } catch (error) {
         console.error('[Ouarpeggiator] Progression generation failed:', error);
@@ -271,6 +272,7 @@ function renderChordGrid() {
         // Build class list
         const classes = ['chord-pad'];
         if (chord.isProgressionChord) classes.push('progression-chord');
+        if (chord.isChordMatcherChord) classes.push('chord-matcher-chord');
         if (chord.extrapolated) classes.push('extrapolated');
         if (voiceLeadingClass) classes.push(voiceLeadingClass);
         if (index === appState.currentChordIndex && appState.isPlaying) classes.push('current');

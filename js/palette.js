@@ -22,9 +22,11 @@ import {
     chordRoleKey,
     chordPhraseKeys,
     getChordFamily,
-    getInversionNotation
+    getInversionNotation,
+    getChordSuffix,
+    MATCHER_QUALITY_TYPES
 } from './modules/musicTheory.js';
-import { generateVariants } from './modules/generation.js';
+import { generateVariants, compatibleKeysAndModes } from './modules/generation.js';
 import { t, has } from './locale.js';
 
 /** The generator's name for a key index 0-11 ('C', 'C♯/D♭', ...). */
@@ -74,6 +76,7 @@ export function padToChord(pad, tonality) {
         description: roleText(pad, tonality),
         phrase: phraseText(pad),
         isProgressionChord: Boolean(pad.isProgressionChord),
+        isChordMatcherChord: Boolean(pad.isChordMatcherChord),
         extrapolated: !pad.isProgressionChord
     };
 }
@@ -105,14 +108,17 @@ function writtenProgression(progression, key, mode, tonality, chords) {
  * @param {string} settings.progression - Template value
  * @param {string|null} [settings.category] - Genre the template was chosen under
  * @param {'template'|'scale'} settings.generationMode
+ * @param {Array<{note: string, quality: string}>} [settings.chordRequirements] -
+ *   The Chord Matcher's chords: the generator puts them on the pads and flags
+ *   them (isChordMatcherChord)
  * @returns {Array<{name: string, description: string, chords: Object[],
  *   baseChordCount: number, progressionChords: Object[]}>}
  */
-export function buildPalettes({ key, mode, progression, category = null, generationMode }) {
+export function buildPalettes({ key, mode, progression, category = null, generationMode, chordRequirements = [] }) {
     const name = keyName(key);
 
     if (generationMode === 'scale') {
-        const [variant] = generateVariants({ key: name, mode, generationMode: 'scale' });
+        const [variant] = generateVariants({ key: name, mode, generationMode: 'scale', chordRequirements });
         const chords = variant.pads.map(pad => padToChord(pad, variant.tonality));
         // The first row holds one chord per degree of the scale (up to its
         // length): those are what "in order" plays, as before.
@@ -129,7 +135,8 @@ export function buildPalettes({ key, mode, progression, category = null, generat
     const resolved = resolveTemplate(progression, category);
     const tonality = resolved ? templateTonality(resolved.template) : 'major';
     return generateVariants({
-        key: name, mode, progression, category: resolved?.category ?? category, generationMode: 'template'
+        key: name, mode, progression, category: resolved?.category ?? category, generationMode: 'template',
+        chordRequirements
     }).map(variant => {
         const chords = variant.pads.map(pad => padToChord(pad, tonality));
         const styles = variant.styles || [variant.name];
@@ -215,4 +222,47 @@ export function modeGroups() {
             title: say(`modes.${mode}.description`)
         }))
     }));
+}
+
+// ---------------------------------------------------------------------------
+// Chord Matcher
+// ---------------------------------------------------------------------------
+
+// The generator's quality menu order (its index.html). It cannot be read from
+// MATCHER_QUALITY_TYPES or en.json: JavaScript lists keys that look like
+// integers ('6', '7') before all others, whatever the order they were written in.
+const QUALITY_MENU_ORDER = ['major', 'minor', 'dim', 'aug', 'sus2', 'sus4', '6', 'm6', '7', 'maj7', 'm7', 'm7b5', 'dim7', 'mMaj7'];
+
+/**
+ * The qualities a chord can be entered with, with the generator's labels:
+ * every quality its matcher understands, any the menu order lacks last.
+ * @returns {Array<{value: string, text: string}>}
+ */
+export function matcherQualities() {
+    const known = Object.keys(MATCHER_QUALITY_TYPES);
+    const order = [...QUALITY_MENU_ORDER.filter(q => known.includes(q)), ...known.filter(q => !QUALITY_MENU_ORDER.includes(q))];
+    return order.map(quality => ({ value: quality, text: say(`chordMatcher.qualities.${quality}`, quality) }));
+}
+
+/** An entered chord's name, as the generator writes it: 'C#m7', 'F'. */
+export function requirementName({ note, quality }) {
+    const chordType = MATCHER_QUALITY_TYPES[quality];
+    return note + (chordType ? getChordSuffix(chordType) : quality);
+}
+
+/**
+ * Every key and mode in which all the entered chords can be played, by the
+ * generator's test (generation.js), grouped by key for the suggestion list.
+ * @param {Array<{note: string, quality: string}>} chordRequirements
+ * @returns {Array<{key: number, name: string, modes: string[]}>} key is the
+ *   index the key dropdown uses; empty when no chord was entered
+ */
+export function matcherSuggestions(chordRequirements) {
+    if (!chordRequirements?.length) return [];
+    const byKey = new Map();
+    for (const { key, mode } of compatibleKeysAndModes(chordRequirements)) {
+        if (!byKey.has(key)) byKey.set(key, { key: keys.indexOf(key), name: key, modes: [] });
+        byKey.get(key).modes.push(mode);
+    }
+    return [...byKey.values()];
 }

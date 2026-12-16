@@ -15,7 +15,8 @@ import { readFileSync } from 'node:fs';
 
 import { loadLocale, setLocale, has, t } from '../js/locale.js';
 import {
-    keyName, buildPalettes, describePads, progressionGroups, modeGroups
+    keyName, buildPalettes, describePads, progressionGroups, modeGroups,
+    matcherQualities, requirementName, matcherSuggestions
 } from '../js/palette.js';
 
 const EN = JSON.parse(readFileSync(new URL('../locales/en.json', import.meta.url), 'utf8'));
@@ -211,4 +212,73 @@ test('without the locale file the page shows plain names, never raw keys', () =>
     } finally {
         setLocale(EN);
     }
+});
+
+// ---------------------------------------------------------------------------
+// Chord Matcher
+// ---------------------------------------------------------------------------
+
+const req = (note, quality) => ({ note, quality });
+
+test('the matcher offers every quality the generator understands, in its menu order', () => {
+    const qualities = matcherQualities();
+    assert.deepEqual(qualities.map(q => q.value),
+        ['major', 'minor', 'dim', 'aug', 'sus2', 'sus4', '6', 'm6', '7', 'maj7', 'm7', 'm7b5', 'dim7', 'mMaj7']);
+    assert.equal(qualities.find(q => q.value === '7').text, 'Dominant 7');
+    setLocale({});
+    try {
+        assert.equal(matcherQualities()[0].text, 'major');
+    } finally {
+        setLocale(EN);
+    }
+});
+
+test('entered chords are named as the generator names them', () => {
+    assert.equal(requirementName(req('F', 'major')), 'F');
+    assert.equal(requirementName(req('C#', 'm7')), 'C#m7');
+    assert.equal(requirementName(req('A', 'm7b5')), 'Am7b5');
+    assert.equal(requirementName(req('C', 'unknown')), 'Cunknown');
+});
+
+test('suggestions are the keys and modes that hold every entered chord', () => {
+    assert.deepEqual(matcherSuggestions([]), []);
+
+    const groups = matcherSuggestions([req('C', 'major'), req('F', 'major'), req('G', 'major')]);
+    const modesOf = name => groups.find(g => g.name === name)?.modes ?? [];
+    assert.ok(modesOf('C').includes('Major'));
+    assert.ok(modesOf('A').includes('Minor'));
+    assert.ok(modesOf('D').includes('Dorian'));
+    assert.ok(modesOf('G').includes('Mixolydian'));
+    // G major has F♯, F major has B♭: neither holds all three chords.
+    assert.ok(!modesOf('G').includes('Major'));
+    assert.ok(!modesOf('F').includes('Major'));
+    for (const g of groups) assert.equal(keyName(g.key), g.name, 'key index matches the dropdown');
+
+    // Adding a chord can only narrow the list.
+    const narrower = matcherSuggestions([req('C', 'major'), req('F', 'major'), req('G', 'major'), req('B', 'dim')]);
+    const count = gs => gs.reduce((n, g) => n + g.modes.length, 0);
+    assert.ok(count(narrower) < count(groups));
+    for (const g of narrower) for (const m of g.modes) assert.ok(groups.find(x => x.key === g.key).modes.includes(m), `${g.name} ${m}`);
+
+    assert.deepEqual(matcherSuggestions([req('C', 'major'), req('C#', 'major'), req('D', 'major')]), []);
+    assert.deepEqual(matcherSuggestions([req('H', 'major')]), []);
+});
+
+test('entered chords reach the palette, where the generator flags them', () => {
+    const [scale] = buildPalettes({
+        key: 0, mode: 'Major', progression: '', generationMode: 'scale',
+        chordRequirements: [req('A', 'minor'), req('G', 'major')]
+    });
+    assert.deepEqual(scale.chords.filter(c => c.isChordMatcherChord).map(c => c.name).sort(), ['Am', 'G']);
+
+    const [palette] = buildPalettes({
+        key: 0, mode: 'Major', progression: 'I—V—vi—IV—I—V—iii—IV', generationMode: 'template',
+        chordRequirements: [req('D', 'minor')]
+    });
+    const flagged = palette.chords.filter(c => c.isChordMatcherChord);
+    assert.equal(flagged.length, 1);
+    assert.equal(flagged[0].name, 'Dm');
+
+    const [plain] = buildPalettes({ key: 0, mode: 'Major', progression: '', generationMode: 'scale' });
+    assert.ok(plain.chords.every(c => !c.isChordMatcherChord));
 });
