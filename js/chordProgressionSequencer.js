@@ -15,7 +15,7 @@
  * 5. Voice Leading: Optimize voice leading distance
  */
 
-import MusicTheory from './modules/musicTheory.js';
+import { analyzeVoiceLeading } from './modules/harmony.js';
 
 // ============================================================================
 // Chord Progression Sequencer Class
@@ -409,7 +409,7 @@ export class ChordProgressionSequencer {
             const scores = chordPalette.map((chord, idx) => {
                 if (idx === currentIdx) return { idx, score: -Infinity }; // Avoid repeat
 
-                const analysis = MusicTheory.analyzeVoiceLeading(currentChord.notes, chord.notes);
+                const analysis = analyzeVoiceLeading(currentChord.notes, chord.notes);
                 if (!analysis) return { idx, score: 0 };
 
                 return {

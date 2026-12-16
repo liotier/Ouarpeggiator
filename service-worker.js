@@ -9,7 +9,7 @@
  * Bump CACHE_VERSION to force old caches to be discarded on the next activate.
  */
 
-const CACHE_VERSION = 'ouarp-v1';
+const CACHE_VERSION = 'ouarp-v2';
 
 // App shell — precached on install so the app opens offline.
 const PRECACHE = [
@@ -25,18 +25,23 @@ const PRECACHE = [
     './js/clockWorker.js',
     './js/euclidean.js',
     './js/euclideanCircle.js',
+    './js/locale.js',
     './js/main.js',
     './js/midi.js',
     './js/midiDiagnostics.js',
     './js/midiSetup.js',
     './js/noteSchedulerWorker.js',
+    './js/palette.js',
     './js/persistence.js',
     './js/pianoRoll.js',
     './js/sequencerCore.js',
     './js/transport.js',
     './js/ui.js',
     './js/modules/audio.js',
-    './js/modules/musicTheory.js'
+    './js/modules/generation.js',
+    './js/modules/harmony.js',
+    './js/modules/musicTheory.js',
+    './locales/en.json'
 ];
 
 self.addEventListener('install', event => {

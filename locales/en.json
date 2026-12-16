@@ -1,0 +1,1467 @@
+{
+  "app": {
+    "title": "Chord Progression Generator",
+    "subtitle": "Create musically intelligent chord progressions — view as piano, guitar tabs, or staff notation",
+    "subtitleLine2": "Print chord sheets to jam with others, export MIDI files for DAWs, or export .progression files for Akai MPC"
+  },
+  "chordMatcher": {
+    "title": "Chord Matcher",
+    "optional": "Optional",
+    "description": "Found a sample with great chords ? Enter them here to find compatible keys and modes for your production.",
+    "noteLabel": "Note...",
+    "qualityLabel": "Quality...",
+    "qualities": {
+      "major": "Major",
+      "minor": "Minor",
+      "dim": "Diminished",
+      "aug": "Augmented",
+      "sus2": "Sus2",
+      "sus4": "Sus4",
+      "7": "Dominant 7",
+      "maj7": "Major 7",
+      "m7": "Minor 7",
+      "6": "Major 6",
+      "m6": "Minor 6",
+      "m7b5": "Half-Diminished 7 (m7♭5)",
+      "dim7": "Diminished 7",
+      "mMaj7": "Minor-Major 7"
+    },
+    "addChord": "Add Chord",
+    "clearAll": "Clear All",
+    "compatibleLabel": "Compatible Keys & Modes:",
+    "noChordsSelected": "No chords selected"
+  },
+  "controls": {
+    "generationMode": {
+      "palette": "Progression Palette Mode",
+      "scale": "Scale Mode"
+    },
+    "headers": {
+      "palette": "Progression Palette Mode",
+      "scale": "Scale Mode"
+    },
+    "labels": {
+      "key": "Key",
+      "mode": "Mode/Scale",
+      "progression": "Progression Palette Seed",
+      "name": "Progression Name",
+      "outputName": "Output Name"
+    }
+  },
+  "buttons": {
+    "generate": "Generate Progressions",
+    "downloadAll": "Download this progression's .progression files",
+    "downloadAllProgression": "Download this progression's .progression files",
+    "downloadAllMidi": "Download this progression's MIDI files",
+    "printAll": "Print all progressions",
+    "bulkCatalogHint": "Custom progressions on-demand isn't your cup of tea ? Prefer to wade through hundreds of files ? There you go -",
+    "bulkCatalogDownloadLink": "download every progression this generator can make, pre-built",
+    "bulkCatalogProgressionsDetail": "(key of C - Pad Perform transposes on import).",
+    "bulkCatalogMidiDetail": "(all twelve keys)."
+  },
+  "tabs": {
+    "mpc": "MPC Pads",
+    "keyboard": "Keyboard",
+    "guitar": "Guitar",
+    "staff": "Staff",
+    "midi": "MIDI",
+    "leftHanded": "Left-handed",
+    "midiOutput": "MIDI Output:",
+    "midiOutputNone": "Browser beep (no MIDI)"
+  },
+  "variants": {
+    "Smooth": {
+      "label": "Smooth Voice Leading",
+      "tooltip": "Smooth variant: Maximizes common tones, step-wise motion, and contrary motion. Retains the voicings that have the smoothest transitions between chords."
+    },
+    "Classic": {
+      "label": "Voice Leading",
+      "tooltip": "Classic variant: Optimized for smooth voice leading between chords. Minimal note movement creates natural, flowing progressions."
+    },
+    "Jazz": {
+      "label": "Close Voicing",
+      "tooltip": "Jazz variant: Uses close voicings with notes within an octave. Creates rich, dense harmonies typical of jazz piano comping."
+    },
+    "Modal": {
+      "label": "Open Voicing",
+      "tooltip": "Modal variant: Features open voicings with wider intervals between notes. Produces spacious, airy textures ideal for modal harmony."
+    },
+    "Experimental": {
+      "label": "Spread Voicing",
+      "tooltip": "Experimental variant: Uses spread voicings across multiple octaves. Creates unique, unconventional harmonic colors and textures."
+    },
+    "Pedal": {
+      "label": "Pedal Bass",
+      "tooltip": "Pedal variant: holds the first chord's bass note under every chord that contains it, so the upper voices move while the bass stays. Chords without that note take their nearest inversion above it."
+    },
+    "progressionClarification": "Chords 1-{{count}} from progression, {{next}}-16 extrapolated. ",
+    "chordDistanceHint": "Colors of cards show chord distance from selected card",
+    "scaleExploration": {
+      "label": "Every chord in the scale",
+      "tooltip": "Scale Mode: the triad on each degree of the scale in the first two rows, and the seventh chord on each degree in the last two. Both are derived from the scale itself, so nothing on the grid uses a note the scale does not contain. Where a chord would sound like one already on the grid, as in the symmetric scales, another chord from the scale takes its place: no two pads sound alike."
+    },
+    "voiceLeadingLegend": "Relative smoothness:\n🟢 Smooth  🟡 Moderate  🟠 Dramatic",
+    "voiceLeadingHoverLegend": "Distance from the hovered chord:\n🟢 Smooth  🟡 Moderate  🟠 Dramatic"
+  },
+  "footer": {
+    "cousin": "Cousin to the",
+    "finderLink": "MPC Chord Progression Finder",
+    "producer": "Produced by Jean-Marc Liotier",
+    "github": "View on GitHub"
+  },
+  "tooltips": {
+    "progressionPaletteDisabled": "Progression palettes are not used in Scale Exploration mode. All chords from the selected scale will be generated.",
+    "progressionPaletteEnabled": "Each palette provides 16 unique chords: first N from the progression, remaining pads from extended harmony. Genre-specific filters ensure appropriate chord colors.",
+    "paletteMode": "Generate 16-pad chord palettes from curated progressions across 22 genres. Creates up to six voicing variants (Smooth, Classic, Jazz, Modal, Experimental, Pedal). Genre-specific preferences tailor the extended harmony.",
+    "scaleMode": "Explore a scale or mode by generating every chord it supports: the triad on each degree, then the seventh chord on each degree. Ideal for learning scales like Whole Tone, Phrygian Dominant or Hungarian Minor.",
+    "keyboardShortcuts": "Play with computer keys: cvbn (pads 1-4), dfgh (5-8), erty (9-12), 3456 (13-16)",
+    "keyboardShortcutsTouch": "Keyboard shortcuts are for desktop. On a tablet, tap the chord pads to play them.",
+    "modeSelectDisabled": "The Mode/Scale selector is not used in Progression Palette Mode. The progression defines its own harmonic structure.",
+    "mpcPads": "Generates custom progressions for MPC Pad Perform",
+    "downloadAllProgression": "Download this progression's MPC Pad Perform .progression files for all of its variants",
+    "downloadAllMidi": "Download this progression's MIDI files for all of its variants",
+    "downloadVariantProgression": "Download this variant's MPC Pad Perform .progression file",
+    "downloadVariantMidi": "Download this variant's MIDI file"
+  },
+  "cadences": {
+    "authentic": {
+      "name": "Authentic (V→I)",
+      "tooltip": "Authentic Cadence: The strongest resolution in tonal music. Dominant (V) resolves to tonic (I), creating complete closure."
+    },
+    "authenticMinor": {
+      "name": "Authentic minor (V→i)",
+      "tooltip": "Minor Authentic Cadence: Dominant (V) resolves to minor tonic (i). Strong resolution with darker, minor-mode character."
+    },
+    "plagal": {
+      "name": "Plagal (IV→I)",
+      "tooltip": "Plagal Cadence: The \"Amen\" cadence. Subdominant (IV) resolves to tonic (I). Softer, more hymn-like resolution than authentic."
+    },
+    "deceptive": {
+      "name": "Deceptive (V→vi)",
+      "tooltip": "Deceptive Cadence: Dominant (V) \"tricks\" the ear by resolving to vi instead of I. Creates surprise and extends the phrase."
+    },
+    "half": {
+      "name": "Half (→V)",
+      "tooltip": "Half Cadence: Ends on dominant (V), creating tension and anticipation. Like a musical comma—incomplete, waiting for resolution."
+    },
+    "backdoor": {
+      "name": "Backdoor",
+      "tooltip": "Backdoor Cadence: Jazz resolution via ♭VII or iv to I, bypassing the dominant. Creates unexpected, \"sneaky\" arrival at tonic."
+    },
+    "picardy": {
+      "name": "Picardy Third",
+      "tooltip": "Picardy Third: Minor piece ends on major I chord. The raised third creates surprising brightness—common in Baroque music."
+    }
+  },
+  "errors": {
+    "generateFirst": "Generate some progressions first",
+    "midiExportFailed": "MIDI export failed. Please try again."
+  },
+  "messages": {
+    "selectNoteAndQuality": "Please select both a note and a chord quality",
+    "chordAdded": "Added {{chord}} to the Chord Matcher",
+    "maxChords": "At most {{max}} chords can be added to the Chord Matcher",
+    "chordAlreadyAdded": "That chord is already in the Chord Matcher",
+    "noCompatibleKeysFound": "No compatible keys found. Try fewer or different chords."
+  },
+  "chordRoles": {
+    "I": "Tonic - the home chord, gives resolution and stability.",
+    "II": "Supertonic - predominant chord, often leading to V.",
+    "III": "Chromatic mediant - major chord a major third above the tonic, bright and sudden; also the dominant of vi.",
+    "iii": "Mediant - weaker predominant or color chord, connects I and IV/vi.",
+    "IV": "Subdominant - predominant chord, prepares motion to V.",
+    "V": "Dominant - creates tension that resolves to I.",
+    "VI": "Chromatic mediant - major chord a minor third below the tonic, bright and sudden; also the dominant of ii.",
+    "vi": "Submediant - relative minor, often used for deceptive cadences.",
+    "VII°": "Leading-tone - diminished chord, pulls strongly to I.",
+    "♭II": "Borrowed flat-II (Neapolitan), strong predominant, prepares V.",
+    "♭III": "Borrowed from parallel minor, adds dramatic color, substitutes I.",
+    "♭iii": "Doubly chromatic mediant - minor chord a minor third above the tonic, sharing no note with it; remote and dark.",
+    "♭IV": "Borrowed minor subdominant, softens motion to V.",
+    "♭V": "Rare borrowed chord, chromatic color.",
+    "♭VI": "Borrowed from parallel minor, dramatic predominant, often moves to V.",
+    "♭vi": "Hexatonic pole - minor chord with no note in common with the tonic, every voice moves by a semitone; eerie and remote.",
+    "♭VII": "Borrowed from Mixolydian, gives rock/blues flavor, often moves to I or V.",
+    "V/II": "Secondary dominant - tonicizes ii, creates motion to ii.",
+    "V/III": "Secondary dominant - tonicizes iii, rarely used but colorful.",
+    "V/IV": "Secondary dominant - tonicizes IV, brightens progression.",
+    "V/V": "Secondary dominant - tonicizes V, very common to strengthen cadence.",
+    "V/VI": "Secondary dominant - tonicizes vi, used for deceptive shifts.",
+    "VII°/II": "Leading-tone chord of ii, resolves strongly to ii.",
+    "VII°/III": "Leading-tone chord of iii, resolves strongly to iii.",
+    "VII°/IV": "Leading-tone chord of IV, resolves strongly to IV.",
+    "VII°/V": "Leading-tone chord of V, resolves strongly to V.",
+    "VII°/VI": "Leading-tone chord of vi, resolves strongly to vi.",
+    "SUBV7": "Tritone substitution - jazz substitution for V7, creates chromatic voice leading.",
+    "♯I°": "Passing diminished - chromatic connector between diatonic chords.",
+    "♯II°": "Passing diminished - chromatic connector between diatonic chords.",
+    "♯IV": "Tritone chord - a chromatic major chord a tritone from the tonic, the furthest point from home; it slides a semitone down into IV.",
+    "♯IV°": "Leading-tone diminished chord of V (vii°/V) - a passing chord whose root rises a semitone to V's.",
+    "sus": "Suspended chord - replaces 3rd with 2nd/4th, creates suspension before resolution.",
+    "add9": "Adds brightness, dreamy color.",
+    "6": "Vintage color, softens the harmony.",
+    "extended": "Extended harmony - jazz/pop color, adds depth.",
+    "borrowed": "Borrowed chord - adds expressive color by borrowing from parallel mode.",
+    "default": "Harmonic color - adds variety and interest to the progression.",
+    "types": {
+      "m7b5": "Half-diminished 7th - the ii of a minor key and the natural 7th chord on a diminished degree; leads to a dominant.",
+      "dim7": "Fully diminished 7th - maximum tension, resolves by half step in any direction.",
+      "minMaj7": "Minor-major 7th - the tonic 7th chord of harmonic and melodic minor; brooding, cinematic.",
+      "augMaj7": "Augmented major 7th - the mediant of harmonic/melodic minor; unstable and luminous.",
+      "aug7": "Augmented 7th - a dominant with a raised 5th, pushes hard to the tonic.",
+      "aug9": "Dominant ninth with a raised fifth - the dominant of the whole-tone scale, five of its six notes in one chord.",
+      "augmented": "Augmented triad - symmetrical and unresolved, can move to several keys.",
+      "quartal": "Stacked fourths - open and modal, avoids committing to major or minor.",
+      "dom7sus4": "7sus4 - dominant tension with the 3rd suspended, common in modal and gospel writing.",
+      "It6": "Italian augmented 6th - chromatic predominant, both outer voices squeeze onto the dominant.",
+      "Fr6": "French augmented 6th - chromatic predominant with an added 2nd, brighter than the Italian.",
+      "Ger6": "German augmented 6th - chromatic predominant, sounds like a dominant 7th and resolves to V.",
+      "dom7b5": "Dominant seventh with a flattened fifth - it has the same notes as the dominant seventh a tritone away, so it can resolve to either one's target.",
+      "minAug": "Minor triad with a raised fifth - it sounds like a major triad in first inversion; in a line cliché it is the chromatic step between i and i6.",
+      "major": "Major triad - bright and stable, the most common chord.",
+      "minor": "Minor triad - darker than major, and as stable.",
+      "diminished": "Diminished triad - two stacked minor thirds, tense; it wants to move on.",
+      "major7": "Major seventh chord - a major triad with a major seventh, soft and open.",
+      "minor7": "Minor seventh chord - a minor triad with a minor seventh, mellow.",
+      "dom7": "Dominant seventh chord - a major triad with a minor seventh; its tritone pulls toward a resolution."
+    }
+  },
+  "chordRolesMinor": {
+    "I": "Picardy third - the major tonic, borrowed from the parallel major, a bright resolution or turn.",
+    "i": "Tonic - the minor home chord, gives resolution and stability.",
+    "II°": "Supertonic - diminished in minor, predominant chord, often leading to V.",
+    "♭III": "Relative major - diatonic in minor, brightens the key, often moves to ♭VI or ♭VII.",
+    "IV": "Dorian subdominant - borrowed from the parallel major, its raised 6th lifts the minor key.",
+    "iv": "Subdominant - minor predominant chord, prepares motion to V or back to i.",
+    "V": "Dominant - major, from harmonic minor; its leading tone pulls strongly to i.",
+    "v": "Natural-minor dominant - without a leading tone, a weak, modal pull to i.",
+    "♭VI": "Submediant - diatonic in minor, dramatic predominant, often moves to V.",
+    "♭VII": "Subtonic - diatonic in minor, a whole step below i, leads to i or ♭III.",
+    "VII°": "Leading-tone chord - diminished, from harmonic minor, pulls strongly to i.",
+    "♭II": "Neapolitan (flat-II) - chromatic in minor, strong predominant, prepares V.",
+    "V/IV": "Secondary dominant - the tonic made a dominant 7th, tonicizes iv.",
+    "V/♭III": "Secondary dominant - tonicizes ♭III, the relative major.",
+    "V/♭VI": "Secondary dominant - tonicizes ♭VI, strengthens the move to the submediant.",
+    "V/♭VII": "Secondary dominant - tonicizes ♭VII.",
+    "iii": "Chromatic mediant - minor chord a major third above i, sharing one note with it; luminous and strange.",
+    "♭iii": "Chromatic mediant - minor chord a minor third above i, sharing one note with it; dark and remote.",
+    "♭vi": "Chromatic mediant - minor chord a major third below i, sharing one note with it; dark and sinking.",
+    "vi": "Chromatic mediant - minor chord a minor third below i, sharing one note with it; bittersweet, with the Dorian 6th.",
+    "III": "Hexatonic pole - major chord with no note in common with i, every voice moves by a semitone; eerie and remote.",
+    "i♯5": "Line-cliché chord - the minor tonic with its fifth raised a semitone, a chromatic step between i and i6."
+  },
+  "chordRolesMajor": {
+    "i": "Minor tonic - the parallel minor's home chord, borrowed; it darkens the tonic without leaving it.",
+    "iv": "Minor subdominant - borrowed from the parallel minor; its flattened sixth sinks to the fifth, a darker plagal pull.",
+    "I°": "Common-tone diminished chord - keeps the tonic's root while its other notes move chromatically, a passing color.",
+    "III°": "Leading-tone diminished chord of IV (vii°/IV) - a passing chord whose root rises a semitone to IV's."
+  },
+  "chordTypeNames": {
+    "major": "Major triad",
+    "minor": "Minor triad",
+    "diminished": "Diminished triad",
+    "augmented": "Augmented triad",
+    "minAug": "Minor triad with a raised fifth",
+    "sus2": "Suspended-second chord",
+    "sus4": "Suspended-fourth chord",
+    "quartal": "Stacked-fourths chord (7sus4 without fifth)",
+    "quartal4": "Stacked-fourths chord (minor seventh with an eleventh)",
+    "major7": "Major seventh chord",
+    "minor7": "Minor seventh chord",
+    "dom7": "Dominant seventh chord",
+    "dom7sus4": "Dominant seventh chord with a suspended fourth",
+    "dim7": "Diminished seventh chord",
+    "m7b5": "Half-diminished seventh chord",
+    "minMaj7": "Minor-major seventh chord",
+    "aug7": "Augmented seventh chord",
+    "augMaj7": "Augmented major seventh chord",
+    "aug9": "Dominant ninth chord with a raised fifth",
+    "major6": "Major sixth chord",
+    "minor6": "Minor sixth chord",
+    "maj6/9": "Major six-nine chord",
+    "major9": "Major ninth chord",
+    "minor9": "Minor ninth chord",
+    "dom9": "Dominant ninth chord",
+    "dom7b9": "Dominant seventh chord with a flattened ninth",
+    "dom7sharp9": "Dominant seventh chord with a raised ninth",
+    "dom7b5": "Dominant seventh chord with a flattened fifth",
+    "dom7alt": "Altered dominant chord",
+    "major11": "Major eleventh chord",
+    "minor11": "Minor eleventh chord",
+    "dom11": "Dominant eleventh chord",
+    "major13": "Major thirteenth chord",
+    "minor13": "Minor thirteenth chord",
+    "dom13": "Dominant thirteenth chord",
+    "add9": "Major triad with an added ninth",
+    "minAdd9": "Minor triad with an added ninth",
+    "add11": "Major triad with an added eleventh",
+    "It6": "Italian augmented sixth",
+    "Fr6": "French augmented sixth",
+    "Ger6": "German augmented sixth"
+  },
+  "degreePhrases": {
+    "1": "on the tonic",
+    "b1": "on the flattened tonic",
+    "#1": "on the raised tonic",
+    "2": "on the second degree",
+    "b2": "on the flattened second degree",
+    "#2": "on the raised second degree",
+    "3": "on the third degree",
+    "b3": "on the flattened third degree",
+    "#3": "on the raised third degree",
+    "4": "on the fourth degree",
+    "b4": "on the flattened fourth degree",
+    "#4": "on the raised fourth degree",
+    "5": "on the fifth degree",
+    "b5": "on the flattened fifth degree",
+    "#5": "on the raised fifth degree",
+    "6": "on the sixth degree",
+    "b6": "on the flattened sixth degree",
+    "#6": "on the raised sixth degree",
+    "7": "on the seventh degree",
+    "b7": "on the flattened seventh degree",
+    "#7": "on the raised seventh degree"
+  },
+  "modeCategories": {
+    "Common Western Tonal": "Common Western Tonal",
+    "Compact/Popular": "Compact/Popular",
+    "Symmetrical/Jazz": "Symmetrical/Jazz",
+    "Indian Ragas": "Indian Ragas",
+    "Exotic": "Exotic"
+  },
+  "modes": {
+    "Major": {
+      "name": "Major",
+      "description": "The foundational scale of Western music. Pattern: W-W-H-W-W-W-H (whole and half steps). Creates bright, happy, resolved character. All diatonic triads (I, ii, iii, IV, V, vi, vii°) come from this scale. Foundation of classical, pop, and folk music for optimistic, stable tonality."
+    },
+    "Minor": {
+      "name": "Minor",
+      "description": "Natural minor scale (Aeolian mode). Pattern: W-H-W-W-H-W-W. Creates sad, introspective, darker character than major. The lowered 3rd, 6th, and 7th scale degrees distinguish it from major. Used across all genres for melancholic, emotional, or serious moods. Foundation of minor key harmony."
+    },
+    "Dorian": {
+      "name": "Dorian",
+      "description": "Minor scale with raised 6th degree. Pattern: W-H-W-W-W-H-W. Creates sophisticated minor sound - darker than major but brighter than natural minor. The major IV chord distinguishes it from Aeolian. Used in jazz, funk, folk, and modal music for cool, sophisticated minor tonality without heavy sadness."
+    },
+    "Phrygian": {
+      "name": "Phrygian",
+      "description": "Minor scale with lowered 2nd degree. Pattern: H-W-W-W-H-W-W. Creates Spanish, Middle Eastern, or dark metal character. The semitone between root and 2nd creates distinctive exotic sound. Used in flamenco, metal, and Spanish music for mysterious, ominous, or ethnic atmosphere."
+    },
+    "Lydian": {
+      "name": "Lydian",
+      "description": "Major scale with raised 4th degree. Pattern: W-W-W-H-W-W-H. Creates dreamy, floating, ethereal character - even brighter than major. The raised 4th (#11) creates distinctive \"Lydian\" sound. Used in film scores, jazz, and progressive rock for magical, otherworldly, or floating quality."
+    },
+    "Mixolydian": {
+      "name": "Mixolydian",
+      "description": "Major scale with lowered 7th degree. Pattern: W-W-H-W-W-H-W. Creates bluesy, rock, or folk character. The ♭VII chord is characteristic. Used extensively in rock, blues, folk, and funk for grounded, earthy major sound without leading tone tension. Foundation of rock and roll harmony."
+    },
+    "Locrian": {
+      "name": "Locrian",
+      "description": "Minor scale with lowered 2nd and 5th degrees. Pattern: H-W-W-H-W-W-W. The most unstable mode - diminished tonic triad. Rarely used for full compositions. The ♭5 creates tritone against root. Used for dissonance, tension, or experimental passages in metal, jazz, and avant-garde music."
+    },
+    "Harmonic Minor": {
+      "name": "Harmonic Minor",
+      "description": "Natural minor with raised 7th degree. Pattern: W-H-W-W-H-Aug2-H. The augmented second interval (between 6 and 7) creates exotic tension and drama. Major V chord enables strong V-i cadences. Foundation of classical minor harmony, used in metal, flamenco, and Middle Eastern music for dramatic, classical minor sound."
+    },
+    "Melodic Minor": {
+      "name": "Melodic Minor",
+      "description": "Natural minor with raised 6th and 7th degrees (ascending form). Pattern: W-H-W-W-W-W-H. Smoother than harmonic minor - no augmented second. Used in jazz for modal improvisation and in classical music for melodic ascent. Creates sophisticated minor tonality with major VI and VII enabling smooth voice leading."
+    },
+    "Pentatonic Major": {
+      "name": "Pentatonic Major",
+      "description": "Five-note scale: 1-2-3-5-6 (removes 4 and 7 from major scale). No semitones or tritones creates consonant, open sound. Universal scale found across cultures. Used in rock solos, folk melodies, pop hooks, and world music for singable, accessible melodies that work over any harmony."
+    },
+    "Pentatonic Minor": {
+      "name": "Pentatonic Minor",
+      "description": "Five-note scale: 1-♭3-4-5-♭7 (removes 2 and 6 from natural minor). The foundation of blues, rock, and blues-rock soloing. No semitones creates smooth, flowing character. Universal minor scale used across cultures. Essential for guitar solos, vocal improvisation, and accessible minor melodies."
+    },
+    "Blues": {
+      "name": "Blues",
+      "description": "Six-note scale: 1-♭3-4-♭5-5-♭7. Adds \"blue note\" (♭5) to minor pentatonic. The ♭5 creates characteristic blues \"bend\" and tension. Foundation of blues, rock, jazz, and R&B improvisation. The ambiguous ♭3 over major chords creates bluesy dissonance. Most important scale in American popular music."
+    },
+    "Whole Tone": {
+      "name": "Whole Tone",
+      "description": "Six-note scale built entirely of whole steps: W-W-W-W-W-W. Perfectly symmetrical - no tonic or resolution. Creates dreamy, floating, surreal character. No perfect 5ths or 4ths, only augmented chords. Used by Debussy and in jazz for ambiguous, impressionistic, otherworldly atmosphere. Defines musical surrealism."
+    },
+    "Diminished (W-H)": {
+      "name": "Diminished (W-H)",
+      "description": "Eight-note octatonic scale alternating whole and half steps: W-H-W-H-W-H-W-H. Perfectly symmetrical, divides octave into four equal parts. Used over dominant 7th chords in jazz. Creates tense, unstable, chromatic character. Bebop essential for altered dominant sounds and outside playing."
+    },
+    "Diminished (H-W)": {
+      "name": "Diminished (H-W)",
+      "description": "Eight-note octatonic scale alternating half and whole steps: H-W-H-W-H-W-H-W. Inverted pattern of W-H diminished. Used over diminished 7th chords. Symmetrical structure creates tense, unresolved character. Jazz essential for diminished chord improvisation and chromatic voice leading in composition."
+    },
+    "Augmented": {
+      "name": "Augmented",
+      "description": "Six-note hexatonic scale built from augmented triads with passing tones: 1-♭3-3-5-♯5-7. Symmetrical, divides octave into three equal major thirds. No perfect 5ths. Creates ambiguous, floating, modernist character. Used in 20th century classical and jazz for augmented chord contexts and symmetric harmonic structures."
+    },
+    "Altered": {
+      "name": "Altered (Super Locrian)",
+      "description": "Seventh mode of melodic minor: 1-♭2-♭3-♭4-♭5-♭6-♭7. The ultimate altered dominant scale - every note except root is altered. Used over dominant 7th chords resolving to minor. Creates maximum tension before resolution. Essential jazz vocabulary for altered dominant sounds (7♯9♭13, 7alt). The go-to scale for jazz improvisers on V7 chords."
+    },
+    "Lydian Dominant": {
+      "name": "Lydian Dominant",
+      "description": "Fourth mode of melodic minor: 1-2-3-♯4-5-6-♭7. Combines Lydian brightness (♯4) with Mixolydian rootedness (♭7). Perfect for dominant 7♯11 chords. Creates floating yet bluesy character. Used in jazz fusion, film scores, and modern jazz. Tritone substitution scale. The \"Simpsons theme\" sound."
+    },
+    "Locrian #2": {
+      "name": "Locrian ♯2",
+      "description": "Sixth mode of melodic minor: 1-2-♭3-4-♭5-♭6-♭7. Locrian with natural 2nd. Less dissonant than pure Locrian. Used over half-diminished (m7♭5) chords in jazz. Provides more melodic options than standard Locrian. Common in jazz minor key ii-V-i progressions."
+    },
+    "Bhairav": {
+      "name": "Bhairav",
+      "description": "Morning raga, same as Double Harmonic scale: 1-♭2-3-4-5-♭6-7. Two augmented seconds (♭2-3 and ♭6-7) create distinctive dramatic tension. Associated with Shiva. Serious, devotional character. Used in North Indian classical music for morning meditation and spiritual contemplation. Creates exotic, intense, powerful atmosphere."
+    },
+    "Kafi": {
+      "name": "Kafi",
+      "description": "Afternoon/evening raga, same as Dorian mode: 1-2-♭3-4-5-6-♭7. One of ten parent (thaat) scales in Hindustani music. Creates peaceful, romantic character. The major 6th distinguishes it from natural minor. Used in devotional and light classical music for gentle, sweet, contemplative moods. Similar to Western Dorian but with Indian ornamentation."
+    },
+    "Yaman": {
+      "name": "Yaman",
+      "description": "Evening raga, same as Lydian mode: 1-2-3-♯4-5-6-7. One of most popular ragas in Hindustani classical. Creates peaceful, romantic, devotional character. The ♯4 (tivra ma) is characteristic. Associated with creation and spring. Used for serene, beautiful, uplifting expressions. Evokes tranquility and spiritual beauty."
+    },
+    "Bhairavi": {
+      "name": "Bhairavi",
+      "description": "Morning raga but performed anytime, same as Phrygian: 1-♭2-♭3-4-5-♭6-♭7. One of ten parent scales. Creates devotional, serious character with flexibility for ornamentation. Associated with Goddess Parvati. Used for morning prayers and farewell performances. Most flexible raga, allows chromatic variations. Evokes devotion and pathos."
+    },
+    "Todi": {
+      "name": "Todi",
+      "description": "Midday raga with unique scale: 1-♭2-♭3-♯4-5-♭6-7. Combines Phrygian ♭2, raised 4th (Lydian), and major 7th. Creates intense, yearning, passionate character. Considered one of most serious and devotional ragas. Associated with deep emotion and longing. Distinctive augmented intervals create haunting, spiritual atmosphere."
+    },
+    "Double Harmonic": {
+      "name": "Double Harmonic",
+      "description": "Exotic scale with two augmented seconds: 1-♭2-3-4-5-♭6-7 (same as Bhairav). \"Double\" refers to augmented 2nds between ♭2-3 and ♭6-7. Creates dramatic, Middle Eastern/Indian character. Used in metal, progressive rock, and world music fusion for maximum exotic flavor and tension. Extremely distinctive and unmistakable sound."
+    },
+    "Hungarian Minor": {
+      "name": "Hungarian Minor",
+      "description": "Harmonic minor with raised 4th: 1-2-♭3-♯4-5-♭6-7. Three augmented seconds create exotic Gypsy character. More chromatic than harmonic minor. Used in Hungarian folk music, Gypsy jazz, classical music (Liszt), and metal. Creates passionate, dramatic, Eastern European atmosphere. Signature scale of Django Reinhardt-style jazz."
+    },
+    "Neapolitan Major": {
+      "name": "Neapolitan Major",
+      "description": "Major scale with lowered 2nd: 1-♭2-3-4-5-6-7. Creates bright scale with dark, chromatic twist from ♭2. Used in classical music (especially Neapolitan cadence IV6 of ♭II). The ♭2 creates tension against tonic while maintaining major character. Used for sophisticated chromatic color in classical and film music."
+    },
+    "Neapolitan Minor": {
+      "name": "Neapolitan Minor",
+      "description": "Harmonic minor with lowered 2nd: 1-♭2-♭3-4-5-♭6-7. Combines harmonic minor drama with Phrygian ♭2. Two augmented seconds create extreme tension. Very dark, exotic character. Used in classical music for dramatic, ominous passages. More intense and chromatic than harmonic minor. Creates foreboding, sinister atmosphere."
+    },
+    "Phrygian Dominant": {
+      "name": "Phrygian Dominant",
+      "description": "Fifth mode of harmonic minor: 1-♭2-3-4-5-♭6-♭7. Combines Phrygian ♭2 with major third. Augmented second between ♭2 and 3 creates distinctive Spanish/Middle Eastern sound. Foundation of flamenco music. Used in metal, progressive rock, and world music for exotic, dramatic flavor. Instantly recognizable sound."
+    },
+    "Persian": {
+      "name": "Persian",
+      "description": "Exotic scale approximating Persian music: 1-♭2-3-4-♭5-♭6-7. Combines Phrygian ♭2, major 3rd, diminished 5th, and major 7th. Multiple augmented and diminished intervals create complex, tense character. Used for Middle Eastern flavor with additional chromaticism. Creates mysterious, ancient, exotic atmosphere beyond standard Phrygian Dominant."
+    },
+    "Hirajoshi": {
+      "name": "Hirajoshi",
+      "description": "Japanese pentatonic scale: 1-2-♭3-5-♭6. Five-note scale with no perfect 5th. Creates distinctly Japanese character - neither purely major nor minor. Used in traditional Japanese music and modern compositions seeking Japanese flavor. The unique intervals create peaceful, contemplative, exotic atmosphere. Signature sound of koto and shamisen."
+    },
+    "Insen": {
+      "name": "Insen",
+      "description": "Japanese pentatonic scale: 1-♭2-4-5-♭7. Dark, minor character with Phrygian ♭2. Creates melancholic Japanese atmosphere. Used in Japanese traditional music and modern soundtracks. The ♭2 gives exotic edge to minor pentatonic structure. Evokes ancient Japan, meditation, and introspection. Popular in video game and anime music."
+    },
+    "Kumoi": {
+      "name": "Kumoi",
+      "description": "Japanese pentatonic scale: 1-2-♭3-5-6. Minor pentatonic with natural 6th. Brighter than standard minor pentatonic, darker than major pentatonic. Creates gentle Japanese character. Used in traditional music and folk songs. The major 6th provides lift within minor context. Evokes natural beauty and pastoral Japanese landscapes."
+    },
+    "Egyptian Pentatonic": {
+      "name": "Egyptian Pentatonic",
+      "description": "Ancient suspended pentatonic: 1-2-4-5-♭7. No 3rd, creates suspended, ambiguous character. Used in ancient Egyptian music (theoretical reconstruction) and Middle Eastern folk music. Similar to minor pentatonic but with major 2nd instead of ♭3. Creates neutral, ancient, timeless atmosphere. Popular for world music and ethnic fusion."
+    }
+  },
+  "progressionCategories": {
+    "Pop/Rock": "Pop/Rock",
+    "Blues/Soul": "Blues/Soul",
+    "Jazz/Functional": "Jazz/Functional",
+    "Classical/Modal": "Classical/Modal",
+    "Electronic/Modern": "Electronic/Modern",
+    "R&B/Neo-Soul": "R&B/Neo-Soul",
+    "Funk/Groove": "Funk/Groove",
+    "Gospel/Worship": "Gospel/Worship",
+    "Hip-Hop/Trap": "Hip-Hop/Trap",
+    "Latin/Bossa": "Latin/Bossa",
+    "Film/Cinematic": "Film/Cinematic",
+    "Folk/Singer-Songwriter": "Folk/Singer-Songwriter",
+    "Metal/Rock": "Metal/Rock",
+    "Trance/Psytrance/Goa": "Trance/Psytrance/Goa",
+    "Jungle/Drum'n'Bass": "Jungle/Drum'n'Bass",
+    "Italo-Disco/House": "Italo-Disco/House",
+    "Synthwave/Retrowave": "Synthwave/Retrowave",
+    "African Dance": "African Dance",
+    "UK Bass": "UK Bass",
+    "Reggae/Dub": "Reggae/Dub",
+    "Acid/EBM": "Acid/EBM",
+    "Modal Interchange": "Modal Interchange"
+  },
+  "progressions": {
+    "Pop/Rock": {
+      "I—V—vi—IV": {
+        "name": "I—V—vi—IV",
+        "nickname": "Axis of Awesome",
+        "description": "The most popular progression in modern pop. Tonic to dominant creates forward motion, deceptive resolution to vi adds emotion, IV provides gentle return. Used in hundreds of hits from \"Let It Be\" to \"Don't Stop Believin'.\""
+      },
+      "I—IV—V—I": {
+        "name": "I—IV—V—I",
+        "nickname": "Classic Rock",
+        "description": "The foundation of rock and roll. Moves from tonic through subdominant to dominant, creating satisfying tension and release. The backbone of blues, country, and early rock from Chuck Berry to The Beatles."
+      },
+      "vi—IV—I—V": {
+        "name": "vi—IV—I—V",
+        "nickname": "Pop Punk",
+        "description": "Starts on the relative minor for immediate emotional impact, then cycles through subdominant, tonic, and dominant. Creates anthemic, singalong feel. Popularized by bands like Blink-182 and Green Day."
+      },
+      "I—vi—IV—V": {
+        "name": "I—vi—IV—V",
+        "nickname": "50s Doo-Wop",
+        "description": "The classic \"doo-wop\" changes from 1950s vocal groups. Tonic to relative minor creates gentle melancholy, subdominant and dominant complete the circle. Think \"Stand By Me\" or \"Blue Moon.\""
+      },
+      "I—V—vi—iii—IV": {
+        "name": "I—V—vi—iii—IV",
+        "nickname": "Canon Progression",
+        "description": "Pachelbel's Canon sequence extended. Descends through scale, creating inevitable forward momentum. Used in \"Basket Case,\" \"Hook,\" countless ballads. The iii chord adds romantic complexity."
+      },
+      "IV—I—V—vi": {
+        "name": "IV—I—V—vi",
+        "nickname": "Despacito",
+        "description": "Starts with subdominant for immediate lift, resolves to tonic, then moves through dominant to relative minor. Creates circular, hypnotic feel perfect for Latin pop and reggaeton grooves."
+      },
+      "vi—V—IV—V": {
+        "name": "vi—V—IV—V",
+        "nickname": "Grenade",
+        "description": "Minor tonic to dominant creates dramatic tension, subdominant offers brief respite before dominant builds again. Perfect for power ballads and emotional climaxes like Bruno Mars' \"Grenade.\""
+      },
+      "I—III—IV—iv": {
+        "name": "I—III—IV—iv",
+        "nickname": "Creep",
+        "description": "Made famous by Radiohead. Major tonic to major III is unexpected, IV is familiar, then iv (borrowed from minor) adds haunting melancholy. The chromatic bass movement creates distinctive descending feeling."
+      },
+      "I—V—♭VII—IV": {
+        "name": "I—V—♭VII—IV",
+        "nickname": "Sweet Home",
+        "description": "Mixolydian flavor from borrowed ♭VII creates bluesy, Southern rock sound. The major subdominant after flat seven provides satisfying lift. Iconic in \"Sweet Home Alabama\" and classic rock anthems."
+      },
+      "I—♭VII—IV—I": {
+        "name": "I—♭VII—IV—I",
+        "nickname": "Mixolydian Vamp",
+        "description": "Circular Mixolydian progression. Borrowed ♭VII from parallel minor adds rock edge, IV to I provides traditional perfect cadence. Creates driving, modal rock feel without dominant V chord."
+      },
+      "i—V—♭VII—IV—♭VI—♭III—iv—V": {
+        "name": "i—V—♭VII—IV—♭VI—♭III—iv—V",
+        "nickname": "Hotel California",
+        "description": "The Eagles' progression, Bm F♯ A E G D Em F♯ on the record. Three pairs, each rising a fifth, whose first chords step down from the tonic, i-V, ♭VII-IV, ♭VI-♭III, then a iv-V cadence back to the top. The major V comes from harmonic minor and the major IV from Dorian; the rest is natural minor. One of rock's most analyzed progressions."
+      }
+    },
+    "Blues/Soul": {
+      "12-bar-blues": {
+        "name": "12-bar-blues",
+        "nickname": "12-Bar Blues",
+        "description": "The foundation of blues, rock, and jazz. Four bars of tonic establish home, IV chord creates tension, return to I provides relief, V-IV creates \"turnaround\" back to I. The most important progression in American music."
+      },
+      "I—vi—ii—V": {
+        "name": "I—vi—ii—V",
+        "nickname": "Turnaround",
+        "description": "Classic jazz turnaround. Descends from I through relative minor (vi), then ii-V creates strong pull back to I. Used at the end of 12-bar blues and in countless jazz standards to cycle smoothly back to the beginning."
+      },
+      "ii—V—I—VI": {
+        "name": "ii—V—I—VI",
+        "nickname": "Rhythm Changes A",
+        "description": "From Gershwin's \"I Got Rhythm,\" the most common chord changes in jazz after blues. The ii-V-I is the strongest resolution in functional harmony, VI creates chromatic movement and leads into the next cycle."
+      },
+      "I—VI—ii—V": {
+        "name": "I—VI—ii—V",
+        "nickname": "I Got Rhythm",
+        "description": "Another variation of rhythm changes. I to VI (major chord on sixth scale degree) creates chromatic bass movement, then ii-V prepares return to I. The VI chord is often played as V7/ii, creating even stronger forward motion."
+      },
+      "i—♭III—♭VII—IV": {
+        "name": "i—♭III—♭VII—IV",
+        "nickname": "Dorian Vamp",
+        "description": "Modal blues in Dorian mode. Minor tonic to major ♭III creates hopeful lift, ♭VII adds bluesy flavor, IV (major in Dorian) brings brightness. Creates sophisticated minor blues sound popularized by Miles Davis and modal jazz."
+      },
+      "i—IV—i—V": {
+        "name": "i—IV—i—V",
+        "nickname": "Minor Blues",
+        "description": "The minor blues progression. Minor tonic to major IV creates dramatic shift, return to i establishes minor tonality, major V creates tension begging for resolution. More dramatic and melancholic than standard major blues."
+      }
+    },
+    "Jazz/Functional": {
+      "ii—V—I": {
+        "name": "ii—V—I",
+        "nickname": "2-5-1",
+        "description": "The most fundamental progression in jazz. The ii (supertonic) prepares the V (dominant), which strongly resolves to I (tonic). This circle-of-fifths movement is the building block of functional harmony and appears in nearly every jazz standard."
+      },
+      "ii—V—I—vi": {
+        "name": "ii—V—I—vi",
+        "nickname": "Jazz Standard",
+        "description": "Extended ii-V-I cadence with deceptive resolution. After the strong ii-V-I, the vi chord surprises the ear instead of staying on I, creating continued forward momentum. Perfect for looping in jazz improvisations and standards."
+      },
+      "iii—vi—ii—V": {
+        "name": "iii—vi—ii—V",
+        "nickname": "Circle Progression",
+        "description": "Descending circle of fifths: iii to vi to ii to V. Each chord is a fifth below the previous, creating inevitable gravitational pull toward tonic. Demonstrates pure functional harmony in action - used extensively in bebop and hard bop."
+      },
+      "IVM7—V7—iii7—vi": {
+        "name": "IVM7—V7—iii7—vi",
+        "nickname": "Fly Me To The Moon",
+        "description": "From Bart Howard's jazz standard. IV-V creates strong motion, iii-vi continues descending by thirds (plagal cascade). Rich maj7 and dom7 voicings create sophisticated, romantic jazz sound perfect for ballads."
+      },
+      "IM7—ii7—iii7—IVM7": {
+        "name": "IM7—ii7—iii7—IVM7",
+        "nickname": "Ascending Jazz",
+        "description": "Stepwise ascending progression through diatonic 7th chords. Creates gentle, uplifting motion. Avoids strong functional resolutions, instead painting with color and texture. Common in modal jazz and contemporary jazz compositions."
+      },
+      "vi—ii—V—I": {
+        "name": "vi—ii—V—I",
+        "nickname": "Minor Turnaround",
+        "description": "Begins on relative minor (vi) for darker emotional start, then cycles through ii-V-I to resolve to major tonic. The contrast between minor beginning and major resolution creates satisfying emotional arc common in jazz ballads."
+      },
+      "I—vi—IV—♯iv°—V": {
+        "name": "I—vi—IV—♯iv°—V",
+        "nickname": "Chromatic Turnaround",
+        "description": "Classic turnaround with passing diminished chord. The ♯iv° (raised four diminished) creates chromatic bass line (I-vi-IV-♯iv°-V), adding harmonic sophistication. The diminished chord functions as dominant of dominant, strengthening resolution to V."
+      },
+      "iv—♭VII—I": {
+        "name": "iv—♭VII—I",
+        "nickname": "Backdoor",
+        "description": "The \"backdoor progression\" - approaches tonic from ♭VII instead of V. Borrowed iv from parallel minor adds color, ♭VII creates whole-step resolution to I (plagal motion). Provides relief from constant ii-V-I, adds unexpected freshness to jazz harmony."
+      },
+      "I—♯I°—ii—♯II°": {
+        "name": "I—♯I°—ii—♯II°",
+        "nickname": "Chromatic Walk",
+        "description": "Chromatically ascending bassline using passing diminished chords. Each diminished chord connects diatonic chords a whole step apart. Creates smooth voice leading and sophisticated sound used in jazz intros and interludes."
+      },
+      "IM7—♭IIIM7—♭VIM7—♭II7": {
+        "name": "IM7—♭IIIM7—♭VIM7—♭II7",
+        "nickname": "Giant Steps",
+        "description": "John Coltrane's revolutionary \"Giant Steps\" changes. Moves through three tonal centers divided into major thirds (I, ♭III, ♭VI). The ♭II7 is tritone substitution. Creates maximum harmonic movement, defining moment in jazz evolution."
+      },
+      "ii—V—I—IV—vii°—III7—vi": {
+        "name": "ii—V—I—IV—vii°—III7—vi",
+        "nickname": "Autumn Leaves",
+        "description": "The quintessential jazz standard progression from Joseph Kosma's \"Autumn Leaves.\" Opens with ii-V-I in major, then IV-vii°-III7-vi shifts to relative minor. The III7 is secondary dominant (V/vi). Perfect for learning jazz improvisation and voice leading. One of the most recorded jazz compositions."
+      },
+      "i—i(maj7)—i7—i6": {
+        "name": "i—i(maj7)—i7—i6",
+        "nickname": "Line Cliché",
+        "description": "Descending chromatic inner voice over static minor chord. The 7th descends: root → major 7th → minor 7th → 6th, creating smooth voice leading. Used in 'My Funny Valentine', 'Stairway to Heaven', countless film scores. One of the most elegant harmonic devices."
+      },
+      "IM7—♭VII7—♭VIM7—V7": {
+        "name": "IM7—♭VII7—♭VIM7—V7",
+        "nickname": "Tadd Dameron Turnaround",
+        "description": "Bebop composer Tadd Dameron's signature turnaround. Chromatic descent through borrowed ♭VII7 and ♭VIM7 creates sophisticated voice leading before resolving to V7. A more colorful alternative to the standard I-vi-ii-V turnaround."
+      },
+      "IM7—♭IIIM7—♭VIM7—♭II7—IM7": {
+        "name": "IM7—♭IIIM7—♭VIM7—♭II7—IM7",
+        "nickname": "Lady Bird",
+        "description": "Tadd Dameron's 'Lady Bird' changes. Moves through three tonal centers a major third apart (I, ♭III, ♭VI), similar to Coltrane changes but predating them. The ♭II7 tritone sub resolves back to I. A bebop masterpiece of harmonic movement."
+      },
+      "V7/ii—V7/V—V7—I": {
+        "name": "V7/ii—V7/V—V7—I",
+        "nickname": "Secondary Dominant Chain",
+        "description": "Chain of secondary dominants cascading down in fifths. Each V7 resolves to the next target, creating irresistible forward momentum. Demonstrates how secondary dominants can extend and enrich basic progressions."
+      },
+      "I—V7/vi—vi—V7/V—V7—I": {
+        "name": "I—V7/vi—vi—V7/V—V7—I",
+        "nickname": "Extended Turnaround",
+        "description": "Standard turnaround enhanced with secondary dominants. V7/vi (III7) targets the vi chord, V7/V (II7) targets V. Creates more harmonic interest than basic I-vi-ii-V while maintaining strong functional movement."
+      },
+      "I—♯I°—ii—♯II°—iii": {
+        "name": "I—♯I°—ii—♯II°—iii",
+        "nickname": "Chromatic Ascent",
+        "description": "Ascending diatonic progression connected by diminished passing chords. Each diminished chord creates smooth chromatic bass line between scale degrees. Classic jazz intro and interlude device for sophisticated voice leading."
+      },
+      "I—I°—ii—♯II°—iii—III°—IV": {
+        "name": "I—I°—ii—♯II°—iii—III°—IV",
+        "nickname": "Full Chromatic Walk",
+        "description": "Extended chromatic walk-up using multiple diminished passing chords. Creates completely chromatic bass line from I to IV. Maximum voice leading smoothness - every chord connects by half step. Jazz arranging staple."
+      },
+      "III7—VI7—II7—V7": {
+        "name": "III7—VI7—II7—V7",
+        "nickname": "Ragtime Cycle",
+        "description": "Four dominant 7ths chained around the circle of fifths, each one tonicising the next. The engine of ragtime and early jazz, and still the standard bridge of countless rhythm-changes tunes."
+      },
+      "V7/ii—ii—V7—I": {
+        "name": "V7/ii—ii—V7—I",
+        "nickname": "Extended Turnaround",
+        "description": "A secondary dominant announces the ii before the usual ii-V-I. Starting one step further around the circle of fifths gives a cadence twice the length and twice the pull."
+      },
+      "♭II7—I": {
+        "name": "♭II7—I",
+        "nickname": "Tritone Cadence",
+        "description": "The dominant replaced by the 7th chord a tritone away. Same guide tones, but the root slides down a half step into the tonic instead of leaping a fifth - the signature jazz reharmonisation."
+      },
+      "ii7—♭II7—IM7": {
+        "name": "ii7—♭II7—IM7",
+        "nickname": "Tritone ii-V-I",
+        "description": "A ii-V-I with the V substituted by its tritone partner, so the bass walks down chromatically from ii to I. Ubiquitous in bebop and bossa nova endings."
+      }
+    },
+    "Classical/Modal": {
+      "I—IV—vii°—iii—vi—ii—V—I": {
+        "name": "I—IV—vii°—iii—vi—ii—V—I",
+        "nickname": "Circle of Fifths",
+        "description": "Complete circle of fifths progression. Each chord root descends by perfect fifth (or ascends by perfect fourth), demonstrating the gravitational pull of functional harmony. Fundamental teaching progression showing how all diatonic chords relate."
+      },
+      "I—V—vi—iii—IV—I—IV—V": {
+        "name": "I—V—vi—iii—IV—I—IV—V",
+        "nickname": "Pachelbel Canon",
+        "description": "Johann Pachelbel's famous Canon in D progression. Descending stepwise bassline creates elegant voice leading. The sequence became a cliché from overuse but remains pedagogically valuable for teaching baroque counterpoint and ground bass technique."
+      },
+      "i—♭VII—♭VI—V": {
+        "name": "i—♭VII—♭VI—V",
+        "nickname": "Andalusian",
+        "description": "The \"Andalusian cadence\" from Phrygian mode. Descending tetrachord (four-note pattern) creates tragic, Spanish character. Minor tonic to borrowed ♭VII and ♭VI, ending on major V. Used in flamenco, classical, and film music for Mediterranean flavor."
+      },
+      "i—♭VII—i—V": {
+        "name": "i—♭VII—i—V",
+        "nickname": "Passamezzo Antico",
+        "description": "Renaissance dance progression, \"old passamezzo.\" Minor tonic to borrowed ♭VII creates modal ambiguity, return to i confirms minor, major V provides tension. Early example of i-V minor harmony predating common practice period."
+      },
+      "I—V—I—IV": {
+        "name": "I—V—I—IV",
+        "nickname": "Passamezzo Moderno",
+        "description": "Renaissance \"modern passamezzo\" - the major version. Tonic-dominant assertion, return to tonic, then subdominant. Simple but effective major-mode dance progression. Shows evolution from modal to tonal thinking in early Baroque period."
+      },
+      "iv—♭VII—♭III—♭VI": {
+        "name": "iv—♭VII—♭III—♭VI",
+        "nickname": "Plagal Cascade",
+        "description": "Descending plagal (subdominant) motion through borrowed chords. No dominant present - all \"soft\" resolutions. Creates dark, modal atmosphere avoiding functional V-I cadences. Popular in film scores and progressive rock for ambiguous, drifting quality."
+      },
+      "i—iv—♭VII—♭III": {
+        "name": "i—iv—♭VII—♭III",
+        "nickname": "Natural Minor",
+        "description": "Pure natural minor (Aeolian mode) progression using diatonic chords. Minor tonic and subdominant establish minor feel, ♭VII and ♭III are characteristic of natural minor versus harmonic minor. Creates melancholic, modal atmosphere without leading tone resolution."
+      }
+    },
+    "Electronic/Modern": {
+      "i—♭VI—♭III—♭VII": {
+        "name": "i—♭VI—♭III—♭VII",
+        "nickname": "EDM Drop",
+        "description": "The \"drop\" progression in modern EDM. Minor tonic to borrowed ♭VI creates immediate lift, ♭III adds hopeful color, ♭VII provides driving Mixolydian energy. Avoids dominant V for hypnotic, non-functional loop. Perfect for build-ups and bass drops."
+      },
+      "i—♭VII—♭VI—♭VII": {
+        "name": "i—♭VII—♭VI—♭VII",
+        "nickname": "Dark House",
+        "description": "Dark minor house progression. Borrowed ♭VII and ♭VI from parallel major create modal ambiguity, avoiding traditional minor harmony. The ♭VII oscillates, creating tension without resolution. Used in tech house and dark progressive house for brooding atmosphere."
+      },
+      "vi—IV—I—V": {
+        "name": "vi—IV—I—V",
+        "nickname": "Pop Loop",
+        "description": "Optimized for electronic looping. Starts on relative minor for immediate emotion, cycles through familiar pop changes but ends on V instead of IV, creating stronger pull back to beginning. Perfect for seamless 4-bar loops in electronic pop and future bass."
+      },
+      "I—V—vi—IV—I—V—iii—IV": {
+        "name": "I—V—vi—IV—I—V—iii—IV",
+        "nickname": "Extended Pop",
+        "description": "Eight-bar extended pop progression. First four bars are classic \"Axis of Awesome\" I-V-vi-IV, second four bars substitute iii for vi, creating variation while maintaining familiarity. Allows longer builds and more complex arrangements in electronic pop production."
+      },
+      "i—♭III—♭VII—i": {
+        "name": "i—♭III—♭VII—i",
+        "nickname": "Modal Interchange",
+        "description": "Demonstrates modal interchange concept. All borrowed chords from parallel major (♭III, ♭VII) mixed with natural minor i. Creates modern, ambiguous tonality avoiding traditional V-i resolution. Cornerstone of contemporary electronic music harmony, from synthwave to future bass."
+      },
+      "I—♭III—IV—♭VI": {
+        "name": "I—♭III—IV—♭VI",
+        "nickname": "Chromatic Mediant",
+        "description": "Explores chromatic mediant relationships. I to ♭III is dramatic shift (roots a major third apart, not in key), IV is familiar, ♭VI is another chromatic mediant. Creates cinematic, unexpected harmonic movement. Used in progressive house and melodic dubstep for emotional impact."
+      },
+      "i—iv—v": {
+        "name": "i—iv—v",
+        "nickname": "Techno Minimal",
+        "description": "Sparse, mechanical palette. Minor triads and quartal voicings for hypnotic loops."
+      },
+      "I—IV—V": {
+        "name": "I—IV—V",
+        "nickname": "Deep House",
+        "description": "Warm, jazzy palette. Rich 7th chords for soulful, groovy deep house vibes."
+      },
+      "IM7—IVM7—VM7": {
+        "name": "IM7—IVM7—VM7",
+        "nickname": "Ambient Wash",
+        "description": "Open, floating palette. Major/minor 7ths and quartal voicings for ethereal soundscapes."
+      }
+    },
+    "R&B/Neo-Soul": {
+      "ii—V—IM7—vi": {
+        "name": "ii—V—IM7—vi",
+        "nickname": "Neo-Soul Standard",
+        "description": "Jazz-influenced neo-soul changes. Opens with ii-V borrowed from jazz, resolves to IM7 (not plain I) for sophisticated color, deceptive vi chord adds melancholy. Rich 7th chord voicings essential. Defines the sound of D'Angelo, Erykah Badu, and modern R&B."
+      },
+      "IM7—iii7—vi7—ii7": {
+        "name": "IM7—iii7—vi7—ii7",
+        "nickname": "Smooth R&B",
+        "description": "Descending diatonic 7th chords create lush, sophisticated sound. All major and minor 7ths, no dominant tension - smooth, floating quality. Descends by thirds then fourths, creating gentle forward motion. Perfect for slow jams and contemporary R&B ballads."
+      },
+      "I—IV—ii—V": {
+        "name": "I—IV—ii—V",
+        "nickname": "Classic R&B",
+        "description": "Combines pop simplicity with jazz sophistication. I-IV is familiar plagal motion, ii-V is classic jazz cadence. The ii chord transforms familiar I-IV-V into something more refined. Foundation of Motown, Stax, and classic soul from the 60s and 70s."
+      },
+      "vi—ii—iii—IV": {
+        "name": "vi—ii—iii—IV",
+        "nickname": "Emotional Ballad",
+        "description": "Starts on relative minor for immediate vulnerability, ascends through ii and iii (increasing tension), resolves to IV (subdominant). Avoids obvious I and V chords, creating sophisticated emotional arc. Common in modern R&B and neo-soul ballads, allows melodic freedom."
+      },
+      "IM7—V7/IV—IVM7—iv": {
+        "name": "IM7—V7/IV—IVM7—iv",
+        "nickname": "Chromatic Soul",
+        "description": "Advanced chromatic harmony. V7/IV is secondary dominant (dominant of IV), creating temporary tonicization. Major IV to minor iv is chromatic shift borrowed from parallel minor. Creates sophisticated voice leading and harmonic color characteristic of Stevie Wonder and modern neo-soul."
+      },
+      "i—iv—♭VII—♭VI": {
+        "name": "i—iv—♭VII—♭VI",
+        "nickname": "Minor Soul",
+        "description": "Minor mode R&B progression. Natural minor i-iv establishes dark foundation, borrowed ♭VII and ♭VI from Dorian/Aeolian create modal ambiguity. Descending plagal motion avoids dominant resolution. Used in contemporary R&B for darker, moodier atmosphere."
+      },
+      "I—♯iv°—ii—V": {
+        "name": "I—♯iv°—ii—V",
+        "nickname": "Gospel Soul",
+        "description": "Gospel-influenced chromatic passing chord. The ♯iv° (raised four diminished) creates smooth chromatic bass line connecting I to ii, then classic ii-V cadence. The diminished chord functions as dominant of dominant, adding harmonic sophistication borrowed from Black church tradition."
+      }
+    },
+    "Funk/Groove": {
+      "I7": {
+        "name": "I7",
+        "nickname": "One-Chord Funk",
+        "description": "The essence of funk - a single dominant 9th chord vamping indefinitely. James Brown, Parliament-Funkadelic, and countless funk tracks prove you only need one chord with the right rhythm. The dom9 provides the perfect blend of tension and groove."
+      },
+      "i7": {
+        "name": "i7",
+        "nickname": "Minor Funk Vamp",
+        "description": "Minor variation of the one-chord vamp. Minor 9th and 11th chords create a darker, moodier funk feel. Think Herbie Hancock's 'Chameleon' or modern neo-soul grooves."
+      },
+      "I7—IV7": {
+        "name": "I7—IV7",
+        "nickname": "Two-Chord Funk",
+        "description": "Classic funk oscillation between I7 and IV7. Both chords are dominant creating perpetual tension that never resolves. The backbone of funk from James Brown to Bruno Mars."
+      },
+      "i7—IV7": {
+        "name": "i7—IV7",
+        "nickname": "Minor-Major Funk",
+        "description": "Minor tonic with major IV creates modal ambiguity characteristic of Dorian funk. The contrast between minor and major adds harmonic interest while maintaining groove simplicity."
+      },
+      "I7—♭VII7—I7": {
+        "name": "I7—♭VII7—I7",
+        "nickname": "Mixolydian Funk",
+        "description": "Borrowed ♭VII7 from Mixolydian mode adds rock-funk edge. The whole-step drop creates signature funk movement. Used extensively in funk-rock fusion and modern R&B."
+      },
+      "ii7—V7": {
+        "name": "ii7—V7",
+        "nickname": "Jazz-Funk Turnaround",
+        "description": "The ii-V turnaround applied to funk. Creates forward momentum while maintaining groove. Common in jazz-funk fusion from Headhunters to modern producers."
+      },
+      "I7—ii7—iii7—IV7": {
+        "name": "I7—ii7—iii7—IV7",
+        "nickname": "Ascending Funk",
+        "description": "Stepwise ascending progression with all dominant and minor 7th chords. Creates building energy perfect for funk breakdowns and builds. Each chord pushes toward the next."
+      },
+      "I7—♯IV7—IV7—I7": {
+        "name": "I7—♯IV7—IV7—I7",
+        "nickname": "Chromatic Funk",
+        "description": "Chromatic passing chord (♯IV7) creates smooth voice leading between I and IV. The unexpected ♯IV7 adds harmonic sophistication while maintaining funk simplicity. Stevie Wonder signature move."
+      }
+    },
+    "Gospel/Worship": {
+      "I—V/ii—ii—V": {
+        "name": "I—V/ii—ii—V",
+        "nickname": "Gospel Turnaround",
+        "description": "Classic gospel turnaround with secondary dominant. V/ii (dominant of ii) creates chromatic approach to ii chord, then traditional ii-V cadence back to I. The secondary dominant adds harmonic sophistication and forward momentum characteristic of Black church music and traditional gospel."
+      },
+      "IV—V—iii—vi": {
+        "name": "IV—V—iii—vi",
+        "nickname": "Praise Progression",
+        "description": "Uplifting praise and worship progression. Starts on IV (subdominant) for immediate lift rather than I, V adds energy, descends through iii to vi creating gentle resolution. Avoids arriving on I, keeping energy moving forward. Common in contemporary worship and praise choruses."
+      },
+      "I—IV—V/vi—vi": {
+        "name": "I—IV—V/vi—vi",
+        "nickname": "Contemporary Worship",
+        "description": "Modern worship progression with secondary dominant. Familiar I-IV opening, V/vi (dominant of vi) chromatically approaches relative minor, creating smooth voice leading. The arrival on vi adds introspection and emotion. Defines contemporary Christian music from Hillsong to Bethel."
+      },
+      "ii—V—I—IV": {
+        "name": "ii—V—I—IV",
+        "nickname": "Church Cadence",
+        "description": "Combines jazz and hymn harmony. Opens with strong ii-V-I cadence borrowed from jazz (common in gospel), adds plagal IV-I motion from traditional hymnody. The two cadence types create satisfying double resolution. Fundamental to gospel piano and Hammond organ playing."
+      },
+      "I—V/V—V—vi—IV": {
+        "name": "I—V/V—V—vi—IV",
+        "nickname": "Gospel Rock",
+        "description": "Gospel-rock fusion progression. V/V (dominant of dominant) creates chromatic intensity approaching V, then deceptive vi adds emotion, IV completes plagal motion. Combines gospel chromaticism with rock energy. Used in contemporary Christian rock and gospel-influenced pop."
+      },
+      "IV—I—V—vi—IV—♭VII": {
+        "name": "IV—I—V—vi—IV—♭VII",
+        "nickname": "Extended Worship",
+        "description": "Six-bar extended worship progression. Opens on subdominant for lift, cycles through familiar changes, adds borrowed ♭VII at end for modal color and Mixolydian flavor. The extension allows longer melodic and dynamic builds common in modern worship production and live settings."
+      }
+    },
+    "Hip-Hop/Trap": {
+      "i—♭VI—♭VII": {
+        "name": "i—♭VI—♭VII",
+        "nickname": "Trap Minor",
+        "description": "Essential modern trap progression. Minor tonic with borrowed ♭VI and ♭VII creates dark, modal atmosphere. Short three-chord loop perfect for 808 basslines and hi-hat rolls. Avoids traditional cadences for hypnotic, menacing trap sound from Metro Boomin to Southside."
+      },
+      "i—♭III—♭VI—♭VII": {
+        "name": "i—♭III—♭VI—♭VII",
+        "nickname": "Dark Trap",
+        "description": "Extended dark trap progression. All borrowed chords from natural minor - ♭III adds hopeful moment before descending to ♭VI and ♭VII. Four-chord loop provides more harmonic movement while maintaining menacing atmosphere. Used in melodic trap and dark hip-hop production."
+      },
+      "vi—IV—I": {
+        "name": "vi—IV—I",
+        "nickname": "Sad Trap",
+        "description": "Emotional \"sad trap\" progression. Starts on relative minor for melancholy, IV-I provides familiar resolution. Three-chord simplicity allows focus on melody and 808s. Defines emo-trap and melodic rap from Lil Peep to Juice WRLD, combining hip-hop production with emotional vulnerability."
+      },
+      "i—♭VII—♭VI": {
+        "name": "i—♭VII—♭VI",
+        "nickname": "Lofi Hip-Hop",
+        "description": "Quintessential lofi hip-hop progression. Minor tonic descends through borrowed ♭VII to ♭VI, creating melancholic, nostalgic atmosphere. Modal ambiguity avoids functional resolution. Perfect for jazzy samples, vinyl crackle, and chill beats to study/relax to. Foundation of YouTube lofi aesthetic."
+      },
+      "i—iv—i—♭VI": {
+        "name": "i—iv—i—♭VI",
+        "nickname": "Boom Bap",
+        "description": "Classic boom bap hip-hop progression. Minor i-iv establishes somber mood, return to i confirms tonality, borrowed ♭VI adds color before loop. Simple, cyclical changes support focus on drums and sampling. Defines golden age hip-hop from Premier to Pete Rock."
+      },
+      "i—♭III—iv—♭VI": {
+        "name": "i—♭III—iv—♭VI",
+        "nickname": "Emo Rap",
+        "description": "Emo rap emotional progression. Minor tonic to ♭III creates hopeful lift, minor iv adds vulnerability, ♭VI provides melancholic color. Mix of borrowed chords and diatonic minor creates emotionally complex atmosphere. Used in modern emo rap and alternative hip-hop for introspective lyrics."
+      },
+      "I—♭III—♭VII—IV": {
+        "name": "I—♭III—♭VII—IV",
+        "nickname": "West Coast",
+        "description": "West Coast G-funk progression. Major tonic with chromatic ♭III (major third below root), ♭VII adds funk flavor, IV is traditional subdominant. Mix of major tonality with modal borrowing creates laid-back, Parliament-influenced sound of Dr. Dre, Snoop Dogg, and G-funk era."
+      },
+      "ii7—V7—IM7": {
+        "name": "ii7—V7—IM7",
+        "nickname": "Lofi Jazz",
+        "description": "Jazzy, nostalgic palette. All 7th chords, no plain triads - warm, dusty, vinyl vibes."
+      },
+      "i—♭VII—iv": {
+        "name": "i—♭VII—iv",
+        "nickname": "Footwork Juke",
+        "description": "Frenetic Chicago palette. Simple harmony for complex 160bpm chopped rhythms."
+      }
+    },
+    "Latin/Bossa": {
+      "IM7—VI7—ii7—V7": {
+        "name": "IM7—VI7—ii7—V7",
+        "nickname": "Bossa Nova",
+        "description": "Classic bossa nova changes. IM7 establishes jazzy tonality, VI7 is chromatic secondary dominant (dominant of ii), then traditional ii7-V7. All 7th chords create sophisticated Brazilian sound. The VI7-ii7 creates smooth chromatic voice leading. Foundation of João Gilberto and Antonio Carlos Jobim."
+      },
+      "i—iv—V—i": {
+        "name": "i—iv—V—i",
+        "nickname": "Tango",
+        "description": "Traditional Argentine tango progression. Minor i-iv establishes melancholic character, major V creates tension (harmonic minor flavor), resolves to i. The dramatic minor to major V resolution creates passionate, yearning quality essential to tango. Think Piazzolla and traditional milonga."
+      },
+      "I—♭II—I—V": {
+        "name": "I—♭II—I—V",
+        "nickname": "Flamenco",
+        "description": "Flamenco Phrygian cadence. Major I to ♭II creates characteristic semitone clash (Phrygian mode), return to I, then V. The ♭II is most distinctive flamenco sound, creating Spanish/Moorish character. Used in rumba flamenca, bulerías, and Spanish guitar traditions."
+      },
+      "i—V—i—♭VII": {
+        "name": "i—V—i—♭VII",
+        "nickname": "Samba",
+        "description": "Brazilian samba progression. Minor i-V-i establishes home, then the subtonic ♭VII, the natural minor's seventh chord, a major triad a whole step below the tonic, adds brightness and leads back to i. Choosing the subtonic over the leading tone gives the modal, less European sound of samba and pagode."
+      },
+      "I—V/ii—ii—V/V—V": {
+        "name": "I—V/ii—ii—V/V—V",
+        "nickname": "Latin Jazz",
+        "description": "Advanced Latin jazz progression with double secondary dominants. V/ii approaches ii chromatically, V/V (dominant of dominant) intensifies approach to V. Creates maximum harmonic movement through chromatic voice leading. Used in Latin jazz, salsa, and Afro-Cuban jazz for sophisticated color."
+      },
+      "i—♭VII—♭VI—V": {
+        "name": "i—♭VII—♭VI—V",
+        "nickname": "Bolero",
+        "description": "Romantic bolero progression. Minor i with borrowed ♭VII and ♭VI creates melancholic descent, then major V provides dramatic tension. The modal borrowed chords combined with harmonic minor V creates passionate character. Foundation of Mexican and Cuban bolero tradition from Trio Los Panchos to Luis Miguel."
+      }
+    },
+    "Film/Cinematic": {
+      "I—♭VI—♭III—♭VII": {
+        "name": "I—♭VI—♭III—♭VII",
+        "nickname": "Epic Trailer",
+        "description": "Modern epic trailer progression. Major tonic with all borrowed flat chords creates massive, cinematic sound. Chromatic mediants (♭VI, ♭III) provide dramatic harmonic shifts, ♭VII adds Mixolydian power. Defines Two Steps From Hell, Hans Zimmer trailers, and modern action film marketing."
+      },
+      "i—♭VI—♭VII—i": {
+        "name": "i—♭VI—♭VII—i",
+        "nickname": "Dark Cinematic",
+        "description": "Dark, ominous film scoring progression. Minor tonic with borrowed ♭VI and ♭VII creates foreboding atmosphere, returns to i for cyclical tension. Modal ambiguity avoids resolution. Used in thriller, horror, and dark drama scoring for sustained psychological tension without traditional cadences."
+      },
+      "I—V—vi—♭VI—IV": {
+        "name": "I—V—vi—♭VI—IV",
+        "nickname": "Emotional Score",
+        "description": "Emotional orchestral progression. Starts with familiar I-V-vi pop changes, then ♭VI (chromatic mediant) creates unexpected emotional shift before IV resolves. The ♭VI is the \"twist\" - dramatic moment in narrative. Common in emotional climaxes, character revelations, and romantic film scores."
+      },
+      "i—♭III—♭VII—♭VI—V": {
+        "name": "i—♭III—♭VII—♭VI—V",
+        "nickname": "Heroic Theme",
+        "description": "Heroic rising action progression. Minor i to major ♭III creates hopeful lift, ♭VII and ♭VI add color, major V (harmonic minor) creates dramatic resolution. Mix of modal borrowing and functional V-i provides both epic scope and satisfying resolution. Used for hero themes and triumphant moments."
+      },
+      "I—♭VII—♭VI—♭VII": {
+        "name": "I—♭VII—♭VI—♭VII",
+        "nickname": "Adventure",
+        "description": "Adventure and exploration progression. Major I with Mixolydian ♭VII creates optimistic, open sound. The ♭VI adds mysterious color, ♭VII oscillates creating forward motion. Avoids minor chords for pure adventurous feeling. Think Indiana Jones, adventure comedies, and expedition montages."
+      },
+      "i—iv—♭VI—♭III": {
+        "name": "i—iv—♭VI—♭III",
+        "nickname": "Suspense",
+        "description": "Suspense and mystery progression. Minor i-iv establishes tension, ♭VI adds darkness, ♭III provides brief hope before looping. All borrowed/diatonic minor chords avoid resolution, maintaining constant unease. Perfect for detective work, stalking scenes, and psychological thriller underscore."
+      },
+      "I—♭III—♭VI—♭II": {
+        "name": "I—♭III—♭VI—♭II",
+        "nickname": "Chromatic Film",
+        "description": "Extreme chromatic mediant progression. All roots are chromatic mediants (major or minor thirds apart). Creates maximum harmonic instability and surprise. The ♭II (Neapolitan) is particularly striking. Used for surreal scenes, dream sequences, psychological breaks, and avant-garde film scoring."
+      },
+      "I—♭VI—I—III": {
+        "name": "I—♭VI—I—III",
+        "nickname": "Major Third Mediants",
+        "description": "Chromatic mediants a major third either side of the tonic: C A♭ C E. Each pair shares one note and both chords are major, so the ear accepts the shift as color rather than modulation. The drop to ♭VI is the classic spy and fantasy move, the lift to III its brighter mirror image."
+      },
+      "I—♭III—I—VI": {
+        "name": "I—♭III—I—VI",
+        "nickname": "Minor Third Mediants",
+        "description": "Chromatic mediants a minor third either side of the tonic: C E♭ C A. Both are major and each shares one note with I. ♭III darkens without leaving major, VI brightens; alternating them around the tonic gives the floating, scene-change quality of adventure scoring."
+      },
+      "i—♭vi—i—iii": {
+        "name": "i—♭vi—i—iii",
+        "nickname": "Minor Mediants",
+        "description": "The minor-key form of the mediant trick: Cm A♭m Cm Em. A minor tonic shifting to the minor chords a major third below and above, each sharing one note with it. Darker and more unsettled than the major form; the shift to ♭vi in particular is a horror and creature-theme staple."
+      },
+      "I—♭vi—♭VI—I": {
+        "name": "I—♭vi—♭VI—I",
+        "nickname": "Hexatonic Pole",
+        "description": "C A♭m A♭ C. A major triad moving to the minor triad a major third below shares no note with it and flips quality, the most remote relation two triads can have while every voice moves by a semitone. The ♭VI major that follows explains the strange chord, and the return to I closes the loop. The signature uncanny change of fantasy and science-fiction scoring."
+      },
+      "I—II": {
+        "name": "I—II",
+        "nickname": "Lydian Vamp",
+        "description": "Two chords, C D: a major tonic and the major chord a whole step above it. The II contains the raised fourth that defines the Lydian mode, so the vamp floats without pulling anywhere. The open, airborne sound of flight and wonder cues."
+      },
+      "I—II—iii—II": {
+        "name": "I—II—iii—II",
+        "nickname": "Lydian Float",
+        "description": "C D Em D. A Lydian loop that never visits a dominant: the major II and the minor iii circle the tonic, and the raised fourth inside II keeps the progression open. Add the major seventh and the sixth the palette offers for the suspended, time-slowing character of modern space scoring."
+      },
+      "i—v—♭VII—IV": {
+        "name": "i—v—♭VII—IV",
+        "nickname": "Dorian Drift",
+        "description": "Cm Gm B♭ F. Minor tonic, minor dominant, subtonic and the major IV that marks Dorian. Every chord is diatonic to C Dorian and none is a leading-tone dominant, so the loop returns to i by a plagal IV-i step instead of resolving. The endless-motion feel of slow-build electronic and film cues."
+      },
+      "i—♭III—V—i": {
+        "name": "i—♭III—V—i",
+        "nickname": "Minor Lift",
+        "description": "Cm E♭ G Cm. Minor tonic up to the relative major ♭III, then to a major V from harmonic minor before returning home. The rising third followed by the dominant turns a dark loop hopeful without leaving the key: the brief lift before a resolution."
+      },
+      "i—♭VI—IV—♭VI": {
+        "name": "i—♭VI—IV—♭VI",
+        "nickname": "Wandering Fifth",
+        "description": "Cm A♭ F A♭. Minor tonic, ♭VI and the Dorian major IV: the three chords that let a single inner voice climb by semitones over a held bass. With C kept under all three, the fifth G rises to A♭ and then to A. The Smooth variant finds that voicing; keep the first chord's bass for the swelling, heroic effect."
+      },
+      "I—♭VI—♭VII—I": {
+        "name": "I—♭VI—♭VII—I",
+        "nickname": "Hero Cadence",
+        "description": "C A♭ B♭ C. The tonic, then the two major triads a whole step apart below it, ♭VI and ♭VII, climbing back home. Both come from the parallel minor and stand in for IV and V, a move known as the backdoor IV-V. The triumphant ending formula of adventure scores and victory themes, here as a loop so the tonic is both departure and arrival."
+      },
+      "i—i♯5—i6—i♯5": {
+        "name": "i—i♯5—i6—i♯5",
+        "nickname": "Ascending Line Cliché",
+        "description": "Em E G C E G C♯ and back, as chords: the fifth of a minor triad climbs by semitones over a held root and third, i, i♯5, i6, i♯5. The spy-theme harmonization and a staple of heroic and suspense scoring. The i6 pad keeps the fifth alongside the sixth; for the pure single-voice line, play only the top note change from the i♯5 pad."
+      }
+    },
+    "Folk/Singer-Songwriter": {
+      "I—IV—I—V": {
+        "name": "I—IV—I—V",
+        "nickname": "Folk Standard",
+        "description": "Simple, timeless folk progression. I-IV establishes home, return to I confirms tonality, V creates tension for next cycle. Two-bar phrase structure perfect for verse-chorus songs. Foundation of American folk from Woody Guthrie to Bob Dylan, emphasizes lyrics over harmonic complexity."
+      },
+      "vi—IV—V—I": {
+        "name": "vi—IV—V—I",
+        "nickname": "Sad Folk",
+        "description": "Melancholic singer-songwriter progression. Starts on relative minor for introspective opening, IV-V-I creates ascending emotional arc toward resolution. Common in confessional folk and indie. The arc from sadness (vi) to hope (I) mirrors narrative storytelling. Think Elliott Smith, Iron & Wine."
+      },
+      "I—V—IV—I": {
+        "name": "I—V—IV—I",
+        "nickname": "Country",
+        "description": "Classic country progression. I-V creates tension, IV-I provides plagal \"amen\" cadence resolution. The IV-I (subdominant-tonic) is gentler than V-I, creating warm, familiar country feel. Foundation of traditional country, bluegrass, and honky-tonk from Hank Williams to modern Nashville."
+      },
+      "I—iii—IV—V": {
+        "name": "I—iii—IV—V",
+        "nickname": "Classic Folk",
+        "description": "Ascending folk progression. I to iii creates gentle upward motion (mediant relationship), IV-V continues ascending toward I. All diatonic chords create pure, consonant sound. The iii chord adds sophistication beyond simple I-IV-V. Used in traditional folk ballads and singer-songwriter classics."
+      },
+      "IV—V—I—vi": {
+        "name": "IV—V—I—vi",
+        "nickname": "Americana",
+        "description": "Americana roots progression. Starts on IV (subdominant) for open, yearning feel, V-I provides strong cadence, deceptive vi adds melancholy before loop. Mix of optimism (IV-V-I) and sadness (vi) captures bittersweet Americana character. Common in alt-country and Americana from Wilco to Jason Isbell."
+      },
+      "I—V—vi—iii": {
+        "name": "I—V—vi—iii",
+        "nickname": "Irish Folk",
+        "description": "Celtic folk progression. Familiar I-V opening, descends to vi then iii. Avoids IV chord, creating different color than typical pop progressions. The descending thirds pattern (V-vi, vi-iii) creates flowing, melodic motion characteristic of Irish ballads and Celtic music traditions."
+      },
+      "i—♭III—IV—♭VI": {
+        "name": "i—♭III—IV—♭VI",
+        "nickname": "House of the Rising Sun",
+        "description": "The Animals' progression: Am C D F, then Am C E. Minor tonic to the relative major ♭III lifts immediately, the major IV borrowed from Dorian keeps rising, and ♭VI colors the turn before the return. The arpeggiated guitar over these changes defined 1960s folk-rock."
+      },
+      "I—IV—I—IV—I—V—I": {
+        "name": "I—IV—I—IV—I—V—I",
+        "nickname": "Hallelujah",
+        "description": "Leonard Cohen's iconic progression from \"Hallelujah.\" Simple I-IV oscillation builds spiritual tension, V provides release before final I. The repetitive I-IV motion creates hypnotic, meditative quality. One of the most covered songs in history, proving the power of harmonic simplicity."
+      },
+      "I—V—vi—IV": {
+        "name": "I—V—vi—IV",
+        "nickname": "Post-Rock Build",
+        "description": "Open, evolving palette. Major chords, quartal voicings, maj7s for textural builds."
+      }
+    },
+    "Metal/Rock": {
+      "i—♭VI—♭VII—i": {
+        "name": "i—♭VI—♭VII—i",
+        "nickname": "Power Metal",
+        "description": "Classic power metal progression. Natural minor i with borrowed ♭VI and ♭VII, returns to i for cycling. All power chords (no thirds) create ambiguous major/minor quality. Driving, anthemic feel perfect for galloping rhythms. Foundation of Iron Maiden, Helloween, and European power metal."
+      },
+      "i—♭III—♭VI—♭VII": {
+        "name": "i—♭III—♭VI—♭VII",
+        "nickname": "Doom Metal",
+        "description": "Doom metal descending progression. Minor i to major ♭III creates brief hope, descends through ♭VI to ♭VII, avoiding resolution. Slow, crushing tempo emphasizes modal darkness. All borrowed/natural minor chords create oppressive atmosphere. Characteristic of Black Sabbath and doom metal tradition."
+      },
+      "i—v—♭VII—iv": {
+        "name": "i—v—♭VII—iv",
+        "nickname": "Prog Metal",
+        "description": "Progressive metal progression. Minor i and v (natural minor v, not major V) establish modal sound, ♭VII adds color, minor iv creates plagal motion. Avoids traditional V-i resolution for more sophisticated, modal harmony. Used in prog metal and djent for complex, ambiguous tonality."
+      },
+      "i—♭II—i": {
+        "name": "i—♭II—i",
+        "nickname": "Thrash",
+        "description": "Aggressive thrash metal progression. Minor i to Neapolitan ♭II creates semitone clash and extreme tension, returns to i. Chromatic, dissonant character perfect for fast tempos and aggressive riffs. The ♭II provides maximum darkness. Characteristic of Slayer, Metallica, and thrash metal intensity."
+      },
+      "i—♭VII—♭VI—V": {
+        "name": "i—♭VII—♭VI—V",
+        "nickname": "Melodic Metal",
+        "description": "Melodic metal progression with harmonic minor resolution. Descends through borrowed ♭VII and ♭VI, ends on major V (from harmonic minor) creating strong pull to i. Combines modal color with functional cadence. Used in melodic death metal and neoclassical metal for dramatic, European classical-influenced sound."
+      },
+      "i—iv—v—i": {
+        "name": "i—iv—v—i",
+        "nickname": "Minor Rock",
+        "description": "Pure natural minor rock progression. Minor i-iv-v (all minor/diminished from natural minor scale) avoids harmonic minor's major V. Creates darker, more modal sound than classical minor. The natural minor v instead of V reduces tension, creating heavier, less resolved atmosphere for heavy rock and metal."
+      },
+      "i—V—♭VI—♭VII": {
+        "name": "i—V—♭VI—♭VII",
+        "nickname": "Epic Metal",
+        "description": "Dramatic progression combining harmonic minor V (major chord creating tension) with borrowed ♭VI and ♭VII. The major V lifts out of natural minor darkness before descending through borrowed chords. Creates epic, cinematic metal sound."
+      },
+      "i—iv—♭VII—♭III—♭VI—♭II—V": {
+        "name": "i—iv—♭VII—♭III—♭VI—♭II—V",
+        "nickname": "Neoclassical Descent",
+        "description": "Yngwie Malmsteen-style progression descending through the harmonic minor scale. Combines classical voice leading with metal power. The ♭II (Neapolitan) adds dramatic tension before resolving to V. Bach meets Marshall amplifiers."
+      },
+      "i—V/iv—iv—V": {
+        "name": "i—V/iv—iv—V",
+        "nickname": "Secondary Metal",
+        "description": "Uses secondary dominant V/iv (major I7) to approach the iv chord, creating classical-influenced voice leading. The return to major V at the end provides authentic cadence. Common in power metal and symphonic metal."
+      },
+      "i—♭II—♭VII—i": {
+        "name": "i—♭II—♭VII—i",
+        "nickname": "Phrygian Crush",
+        "description": "Phrygian-influenced progression with menacing ♭II (Neapolitan). The semitone relationship between i and ♭II creates maximum tension. ♭VII provides modal relief before returning to tonic. Thrash and death metal staple."
+      },
+      "i—iv—V—i—♭VI—♭III—♭VII—V": {
+        "name": "i—iv—V—i—♭VI—♭III—♭VII—V",
+        "nickname": "Extended Shred",
+        "description": "Extended progression combining classical minor cadence (i-iv-V-i) with descending natural minor sequence (♭VI-♭III-♭VII). Returns to V for repeat. Perfect for extended neoclassical shred solos and progressive metal sections."
+      },
+      "♭VI—♭VII—i": {
+        "name": "♭VI—♭VII—i",
+        "nickname": "Power Cadence",
+        "description": "Ascending approach to the minor tonic through ♭VI and ♭VII, two whole steps up to i: F G Am in A minor. Often played as parallel power chords in metal. The Aeolian cadence, the minor-key twin of the ♭VI-♭VII-I ending in major."
+      }
+    },
+    "Trance/Psytrance/Goa": {
+      "i—♭VII—i—♭VI": {
+        "name": "i—♭VII—i—♭VI",
+        "nickname": "Classic Goa",
+        "description": "Quintessential Goa trance progression. Minor i oscillates with borrowed ♭VII and ♭VI, creating hypnotic modal atmosphere. Avoids functional resolution, emphasizing cyclical, meditative quality. The borrowed chords from natural minor create psychedelic character. Foundation of early Goa trance from Goa Gil to Astral Projection."
+      },
+      "i—♭II—♭VII—i": {
+        "name": "i—♭II—♭VII—i",
+        "nickname": "Phrygian Dominant",
+        "description": "Exotic Phrygian Dominant scale progression. Minor i to ♭II (Neapolitan) creates Middle Eastern/Indian character, ♭VII adds modal color, returns to i. The ♭II semitone clash creates mystical, spiritual atmosphere perfect for psychedelic trance. Used in psytrance for ethnic, transcendent sound."
+      },
+      "i—V—♭VI—♭VII": {
+        "name": "i—V—♭VI—♭VII",
+        "nickname": "Uplifting Trance",
+        "description": "Uplifting trance emotional arc. Minor i to major V (harmonic minor) creates hope, then ♭VI and ♭VII add modal color before cycling. Mix of functional V and modal borrowing creates euphoric lift and release. Defines uplifting trance from Armin van Buuren to Above & Beyond for emotional peaks and breakdowns."
+      },
+      "i—iv—V—♭VI": {
+        "name": "i—iv—V—♭VI",
+        "nickname": "Harmonic Minor Psy",
+        "description": "Pure harmonic minor: Am Dm E F in A minor. The major V carries the raised seventh that gives harmonic minor its augmented-second color, and the deceptive step from V up to ♭VI keeps the loop from resolving. Dramatic, Eastern-European character for psytrance leads built on the harmonic minor scale."
+      },
+      "i—♭VI—♭III—♭VII": {
+        "name": "i—♭VI—♭III—♭VII",
+        "nickname": "Dark Psy",
+        "description": "Dark psytrance progression in natural minor: Am F C G. Rising from ♭VI through the relative major ♭III to the subtonic ♭VII builds intensity without ever touching a leading tone, so the loop never resolves. Used in dark psy and forest trance for an ominous, suspended atmosphere."
+      },
+      "i—♭III—♭VI—V": {
+        "name": "i—♭III—♭VI—V",
+        "nickname": "Progressive Psy",
+        "description": "Progressive psytrance with functional resolution. Borrowed ♭III and ♭VI from natural minor create modal color, major V (harmonic minor) provides strong pull to i. Combines psychedelic modal sound with satisfying resolution. Used in progressive psytrance for structured builds and releases."
+      },
+      "i—♭VII—♭VI—♭VII": {
+        "name": "i—♭VII—♭VI—♭VII",
+        "nickname": "Full-On",
+        "description": "Full-on psytrance loop in natural minor: Am G F G. The subtonic ♭VII oscillates against ♭VI for driving, pendular energy, and the two major triads brighten the minor tonic without resolving it. Characteristic of full-on psytrance's euphoric sound at 140-148 BPM."
+      },
+      "i—♭II—♭VII—V": {
+        "name": "i—♭II—♭VII—V",
+        "nickname": "Goa Classic",
+        "description": "Classic Goa trance mixing modes: Am B♭ G E. The ♭II is Phrygian color, ♭VII is the natural minor's subtonic, and the major V with its raised seventh comes from harmonic minor. Three scales in four chords produce the exotic, Eastern-leaning sound of the original Goa scene."
+      },
+      "i—iv—i—♭VII": {
+        "name": "i—iv—i—♭VII",
+        "nickname": "Forest Psy",
+        "description": "Organic forest psytrance progression: Am Dm Am G. Simple i-iv establishes the minor character, the return to i grounds it, and the subtonic ♭VII adds a brighter exit before the loop restarts. Minimal harmonic motion leaves room for the organic textures and complex rhythms of forest and minimal psy."
+      },
+      "i—♭III—♭VII—IV": {
+        "name": "i—♭III—♭VII—IV",
+        "nickname": "Morning Trance",
+        "description": "Bright morning psytrance progression in Dorian: Am C G D. The relative major ♭III and the subtonic ♭VII lift the minor tonic, and the major IV, Dorian's signature chord, lands with sunrise optimism. The same degrees as the Dorian vamp of film and game scores, at psytrance tempo."
+      },
+      "i—v—♭VII": {
+        "name": "i—v—♭VII",
+        "nickname": "Minimal Trance",
+        "description": "Hypnotic, driving palette. Minor and major triads with 7ths for repetitive loops."
+      }
+    },
+    "Jungle/Drum'n'Bass": {
+      "i—♭VII—♭VI—V": {
+        "name": "i—♭VII—♭VI—V",
+        "nickname": "Liquid DnB",
+        "description": "Liquid drum and bass progression. Descends through borrowed ♭VII and ♭VI, resolves with major V (harmonic minor). Creates emotional, melodic atmosphere over fast breakbeats. The functional V-i resolution provides satisfying closure despite dark chords. Defines liquid funk and atmospheric DnB for soulful, jazzy character."
+      },
+      "i—♭III—♭VII—iv": {
+        "name": "i—♭III—♭VII—iv",
+        "nickname": "Neurofunk",
+        "description": "Dark neurofunk progression. Minor i to ♭III creates chromatic shift, ♭VII and minor iv add modal darkness. Avoids major V for unresolved, mechanical atmosphere. Creates sci-fi, dystopian sound over complex reece basslines. Characteristic of neurofunk and tech step DnB from Noisia to Phace for aggressive, futuristic sound."
+      },
+      "i—v—♭VII—iv": {
+        "name": "i—v—♭VII—iv",
+        "nickname": "Jump-Up",
+        "description": "Jump-up drum and bass progression. All minor/diminished chords from natural minor - i, v (not major V), ♭VII, iv. Creates bouncy, rolling bassline character. Avoids resolution for continuous energy. Simple, functional harmony supports focus on bass wobbles and ragga samples in jump-up and roller DnB styles."
+      },
+      "ii7—V7—IM7—vi7": {
+        "name": "ii7—V7—IM7—vi7",
+        "nickname": "Jazzstep",
+        "description": "Jazz-influenced intelligent drum and bass. Classic ii7-V7-IM7 jazz progression with deceptive vi7. All 7th chords create sophisticated, atmospheric sound. Jazz harmony over fast breakbeats defines intelligent DnB and jazzstep. Used by LTJ Bukem, Calibre, and atmospheric jungle producers for refined, musical approach to 170+ BPM."
+      }
+    },
+    "Italo-Disco/House": {
+      "I—vi—IV—V": {
+        "name": "I—vi—IV—V",
+        "nickname": "Classic Italo",
+        "description": "1950s doo-wop progression repurposed for Italo disco. I-vi creates gentle melancholy, IV-V completes circle. Simple, romantic changes perfect for synthesizer arpeggios and vocoders. Foundation of 1980s Italo disco from Gazebo to Baltimora, combining nostalgia with futuristic production."
+      },
+      "I—iii—vi—IV": {
+        "name": "I—iii—vi—IV",
+        "nickname": "Italo Romantic",
+        "description": "Romantic Italo progression. Descends from I through iii to vi (all by thirds), then IV provides lift. Gentle, flowing motion creates dreamy European character. The iii chord adds sophistication beyond typical pop. Used in romantic Italo ballads and emotional house tracks for wistful, nostalgic atmosphere."
+      },
+      "I—IV—V—iii": {
+        "name": "I—IV—V—iii",
+        "nickname": "Italo House",
+        "description": "Italo house progression. Classic I-IV-V with unexpected iii instead of returning to I. Creates surprise ending before loop, adding interest to four-on-the-floor grooves. The iii chord maintains energy while varying the expected I resolution. Bridge between 80s Italo and 90s Italian house production."
+      },
+      "vi—IV—I—V": {
+        "name": "vi—IV—I—V",
+        "nickname": "Italo Pop",
+        "description": "Pop-influenced Italo progression. Starts on relative minor for emotion, familiar vi-IV-I sequence, ends on V for strong pull to beginning. Creates perfect loop for dance floor. This progression became ubiquitous in 2000s Europop and EDM, connecting Italo disco tradition to modern electronic pop."
+      },
+      "I—V—vi—iii—IV—I": {
+        "name": "I—V—vi—iii—IV—I",
+        "nickname": "Extended Italo",
+        "description": "Six-bar extended Italo progression. Pachelbel-inspired descending sequence I-V-vi-iii, then IV-I provides closure. Longer form allows more elaborate melodic and rhythmic development. Used in extended Italo disco tracks and progressive house for building tension and release over longer periods."
+      },
+      "IM7—vi7—IVM7—V7": {
+        "name": "IM7—vi7—IVM7—V7",
+        "nickname": "Smooth Italo",
+        "description": "Sophisticated Italo with jazz voicings. Classic I-vi-IV-V with all 7th chords creates lush, smooth sound. Major and minor 7ths add harmonic richness beyond simple triads. Represents evolution of Italo toward more refined production. Used in smooth house and nu-disco for sophisticated dancefloor appeal."
+      },
+      "i—iv": {
+        "name": "i—iv",
+        "nickname": "Minimal House",
+        "description": "Hypnotic, stripped-back palette. Clean minor chords with subtle 7th extensions."
+      }
+    },
+    "Synthwave/Retrowave": {
+      "i—♭VII—♭VI—V": {
+        "name": "i—♭VII—♭VI—V",
+        "nickname": "Outrun",
+        "description": "Classic outrun synthwave progression. Descends through borrowed ♭VII and ♭VI from natural minor, resolves with major V from harmonic minor. Creates nostalgic 80s atmosphere with modern production. The V-i resolution provides satisfying cadence. Defines synthwave from Kavinsky to Mitch Murder for retro-futuristic sound."
+      },
+      "i—♭III—♭VII—♭VI": {
+        "name": "i—♭III—♭VII—♭VI",
+        "nickname": "Darkwave",
+        "description": "Dark synthwave progression. Minor i with all borrowed chords from natural minor creates brooding atmosphere. ♭III provides brief hope before descending to ♭VII and ♭VI. Avoids major V for darker, unresolved character. Used in darksynth and horror synth for menacing, cyberpunk dystopian soundscapes."
+      },
+      "I—V—vi—IV": {
+        "name": "I—V—vi—IV",
+        "nickname": "Synthpop",
+        "description": "Modern synthpop progression. The ubiquitous \"Axis of Awesome\" I-V-vi-IV reimagined with vintage synthesizers. Major tonality creates optimistic 80s nostalgia. Simple, catchy changes perfect for vocal hooks and synth melodies. Connects 80s new wave to modern synthpop revival and indie electronic."
+      },
+      "i—v—♭VI—♭VII": {
+        "name": "i—v—♭VI—♭VII",
+        "nickname": "Cyberpunk",
+        "description": "Cyberpunk synthwave progression. Natural minor i-v (minor v, not major V) establishes dark modal foundation, borrowed ♭VI and ♭VII add dystopian color. Avoids functional resolution for mechanical, futuristic atmosphere. Perfect for sci-fi themes, neon-lit cityscapes, and blade runner-inspired productions."
+      },
+      "I—♭VII—♭VI—I": {
+        "name": "I—♭VII—♭VI—I",
+        "nickname": "Dreamwave",
+        "description": "Dreamwave progression with Mixolydian flavor. Major I with borrowed ♭VII and ♭VI creates hazy, nostalgic atmosphere, returns to I. The major tonic with flat chords creates bittersweet character. Circular, meditative quality perfect for ambient synthwave and chillwave for dreamy, ethereal retro soundscapes."
+      },
+      "vi—IV—I—V": {
+        "name": "vi—IV—I—V",
+        "nickname": "Retrowave Pop",
+        "description": "Pop-influenced retrowave progression. Starts on relative minor for emotional depth, cycles through familiar changes with 80s production. Accessible, singalong quality connects synthwave to mainstream pop. Used in radio-friendly retrowave and synthpop for commercial appeal while maintaining retro aesthetic."
+      },
+      "i—♭VI—♭III—♭VII": {
+        "name": "i—♭VI—♭III—♭VII",
+        "nickname": "Dark Synth",
+        "description": "Aggressive dark synth progression in natural minor: Am F C G. ♭VI darkens, the relative major ♭III lifts, and the subtonic ♭VII powers the return. Played with saw-wave stabs and side-chained pads, the most common minor loop in synthwave turns menacing rather than nostalgic."
+      },
+      "IM7—iii7—vi7—IVM7": {
+        "name": "IM7—iii7—vi7—IVM7",
+        "nickname": "Vaporwave Dream",
+        "description": "Nostalgic, dreamy palette. All 7th chords for slowed-down smooth jazz aesthetic."
+      }
+    },
+    "African Dance": {
+      "I—IV—V—IV": {
+        "name": "I—IV—V—IV",
+        "nickname": "Soukous Sebene",
+        "description": "Soukous \"sebene\" (instrumental break) progression. Major I-IV-V with returning IV creates circular, driving energy. Simple three-chord funk perfect for intricate interlocking guitar lines. The oscillating V-IV creates perpetual motion for dancing. Foundation of Congolese rumba and soukous from Franco to Papa Wemba."
+      },
+      "I—IV—I—V": {
+        "name": "I—IV—I—V",
+        "nickname": "Soukous Classic",
+        "description": "Classic soukous progression. I-IV establishes tonic-subdominant relationship, return to I confirms home, V creates tension for next cycle. Simple, repetitive changes allow focus on polyrhythmic percussion and guitar interplay. Fundamental to Congolese and East African dance music for hypnotic, celebratory groove."
+      },
+      "I—♭VII—IV—I": {
+        "name": "I—♭VII—IV—I",
+        "nickname": "Soukous Modern",
+        "description": "Modern soukous with modal color. Major I to borrowed ♭VII creates Mixolydian flavor, IV to I completes plagal cadence. The ♭VII adds contemporary edge while maintaining dancefloor accessibility. Represents evolution of soukous toward Afrobeat and contemporary African pop with Western influences."
+      },
+      "I—IV—♭VII—I": {
+        "name": "I—IV—♭VII—I",
+        "nickname": "Makossa Funk",
+        "description": "Cameroonian makossa funk progression. I-IV is traditional, borrowed ♭VII adds funk flavor before returning to I. Major tonality with modal ♭VII creates optimistic, danceable character. The plagal motion (IV and ♭VII to I) avoids dominant, creating smooth, grooving quality. Foundation of makossa from Manu Dibango to modern Afropop."
+      }
+    },
+    "UK Bass": {
+      "i—♭VII—♭VI": {
+        "name": "i—♭VII—♭VI",
+        "nickname": "UK Garage",
+        "description": "Soulful, skippy palette: Am G F. Minor tonic stepping down through the subtonic ♭VII to ♭VI, two of the natural minor's three major chords, for skippy 2-step grooves."
+      },
+      "i—♭VI": {
+        "name": "i—♭VI",
+        "nickname": "Dubstep Wobble",
+        "description": "Dark, aggressive palette. Minor, diminished, dom7 for maximum menace and bass."
+      },
+      "i—♭VII—i": {
+        "name": "i—♭VII—i",
+        "nickname": "Breakbeat",
+        "description": "Energetic Big Beat palette. Minor and dominant 7ths for sample-heavy breaks."
+      }
+    },
+    "Reggae/Dub": {
+      "I—IV—I—V": {
+        "name": "I—IV—I—V",
+        "nickname": "Roots Dub",
+        "description": "Foundation roots palette. Major and dominant 7ths for heavy bassline workouts."
+      },
+      "I—V—IV": {
+        "name": "I—V—IV",
+        "nickname": "One Drop",
+        "description": "Classic reggae foundation. Major triads and dom7s, no minor for authentic feel."
+      },
+      "i—♭VII—♭VI": {
+        "name": "i—♭VII—♭VI",
+        "nickname": "Steppers Dub",
+        "description": "Deep, meditative palette. Minor and major mix for steppers 4/4 dub sessions."
+      },
+      "I—IV": {
+        "name": "I—IV",
+        "nickname": "Two-Chord Reggae",
+        "description": "Simplest reggae foundation - just I and IV oscillating. The offbeat 'skank' rhythm makes even two chords groove hard. Bob Marley's 'One Love' territory. Simple triads and dom7s maintain authentic roots sound."
+      },
+      "i—♭VI—♭VII—i": {
+        "name": "i—♭VI—♭VII—i",
+        "nickname": "Lovers Rock",
+        "description": "Minor-key lovers rock progression. The borrowed ♭VI and ♭VII create romantic, melancholic atmosphere. Softer than roots reggae, perfect for lover's rock ballads and conscious reggae."
+      },
+      "I—vi—IV—V": {
+        "name": "I—vi—IV—V",
+        "nickname": "Reggae Pop",
+        "description": "Pop-influenced reggae progression. Classic 50s changes given reggae treatment. Creates more accessible sound for crossover tracks. UB40 and pop-reggae territory."
+      },
+      "i—iv—i—V": {
+        "name": "i—iv—i—V",
+        "nickname": "Rockers Minor",
+        "description": "Minor rockers progression with major V for authentic tension. The oscillation between i and iv creates hypnotic minor groove, V provides release. Classic minor-key dub foundation."
+      },
+      "I—V—vi—IV": {
+        "name": "I—V—vi—IV",
+        "nickname": "Reggae Axis",
+        "description": "The 'Axis of Awesome' progression given reggae treatment. Works beautifully with offbeat rhythm and creates familiar yet fresh sound. Modern reggae-pop crossover staple."
+      }
+    },
+    "Acid/EBM": {
+      "i—iv—♭VII—i": {
+        "name": "i—iv—♭VII—i",
+        "nickname": "EBM Classic",
+        "description": "Dark, tense palette. Minor, diminished, dom7 for industrial body music."
+      },
+      "i—♭VII—iv": {
+        "name": "i—♭VII—iv",
+        "nickname": "Acid 303",
+        "description": "Classic acid palette. Minor 7ths and quartal voicings for TB-303 squelch."
+      },
+      "i—♭VI—♭VII": {
+        "name": "i—♭VI—♭VII",
+        "nickname": "Industrial Climb",
+        "description": "Three minor-key chords rising by whole steps with no resolution back to i. The open ending keeps a loop turning forever, which is why it underpins so much EBM and industrial techno."
+      }
+    },
+    "Modal Interchange": {
+      "♭VI—♭VII—I": {
+        "name": "♭VI—♭VII—I",
+        "nickname": "Borrowed Ascent",
+        "description": "Ascending borrowed chords resolving to major tonic. The ♭VI and ♭VII create a dramatic build using chords borrowed from the parallel minor, creating a powerful arrival on I. Common in rock and pop for pre-chorus builds."
+      },
+      "I—♭VII—IV—I": {
+        "name": "I—♭VII—IV—I",
+        "nickname": "Mixolydian Loop",
+        "description": "Major tonic with borrowed ♭VII creating Mixolydian flavor, then plagal motion IV-I. The ♭VII from the parallel minor adds a rock edge to an otherwise bright progression. Popular in modern rock and indie for accessible modal color."
+      },
+      "I—♭III—♭VII—IV": {
+        "name": "I—♭III—♭VII—IV",
+        "nickname": "Modal Mix",
+        "description": "Major tonic with multiple borrowed chords creating rich modal interchange. ♭III and ♭VII from parallel minor add darkness, IV provides stability. Creates ambiguous, modern tonality common in contemporary pop and electronic music."
+      },
+      "i—IV—i—V": {
+        "name": "i—IV—i—V",
+        "nickname": "Minor Brightening",
+        "description": "Minor tonic with borrowed major IV creates Dorian flavor, traditional V adds pull. The major IV borrowed from parallel major brightens the minor mode. Common in folk, singer-songwriter, and indie for bittersweet character."
+      },
+      "I—iv—I—V": {
+        "name": "I—iv—I—V",
+        "nickname": "Major Darkening",
+        "description": "Major tonic with borrowed minor iv creates dramatic contrast before resolution. The minor iv from parallel minor adds melancholy to bright major, then V-I provides traditional cadence. Popular in soul, R&B, and sophisticated pop."
+      },
+      "♭VI—iv—I": {
+        "name": "♭VI—iv—I",
+        "nickname": "Borrowed Cadence",
+        "description": "Two borrowed chords resolving to major tonic. ♭VI and iv from parallel minor create dramatic, unexpected arrival on I. Avoids traditional V-I for modern, modal resolution. Used in contemporary pop and R&B for sophisticated harmony."
+      }
+    }
+  },
+  "analysis": {
+    "modalInterchange": "Modal Interchange",
+    "secondaryDominants": "Secondary Dominants",
+    "extendedHarmony": "Extended Harmony",
+    "chromatic": "Chromatic",
+    "diatonic": "Diatonic progression"
+  }
+}
