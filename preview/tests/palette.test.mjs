@@ -308,6 +308,31 @@ test('the Jazz style leaves an entered chord as entered', () => {
     }
 });
 
+test('entering a chord never changes how a style plays the progression', () => {
+    // Hotel California: the Jazz style plays its iv, on pad 7, as Fm7
+    const palettes = requirements => buildPalettes({ key: 0, mode: 'Major', progression: 'i—V—♭VII—IV—♭VI—♭III—iv—V', category: 'Pop/Rock', generationMode: 'template', chordRequirements: requirements });
+    const progressionOf = variant => variant.chords.filter(c => c.isProgressionChord).map(c => `${c.name} ${c.notes}`);
+    const plain = palettes([]);
+    const jazz = variants => variants.find(v => v.name.split(' + ').includes('Jazz'));
+    assert.equal(jazz(plain).chords[6].name, 'Fm7');
+    for (const entered of [[req('F', 'minor')], [req('F', 'm7')], [req('G#', '6')]]) {
+        const variants = palettes(entered);
+        for (const variant of variants) {
+            const same = plain.find(v => v.name.split(' + ').some(style => variant.name.split(' + ').includes(style)));
+            assert.deepEqual(progressionOf(variant), progressionOf(same), `${variant.name} with ${requirementName(entered[0])}`);
+        }
+        const flagged = jazz(variants).chords.filter(c => c.isChordMatcherChord);
+        if (entered[0].quality === 'minor') {
+            // Fm is written, not played: it gets a pad of its own
+            assert.deepEqual(flagged.map(c => [c.name, c.isProgressionChord]), [['Fm', false]]);
+        } else {
+            // Fm7, or G♯6 which sounds it, is flagged on the progression's Fm7
+            assert.deepEqual(flagged.map(c => [c.name, c.isProgressionChord]), [['Fm7', true]]);
+            assert.deepEqual(jazz(variants).chords.map(c => c.name), jazz(plain).chords.map(c => c.name));
+        }
+    }
+});
+
 test('up to eight entered chords always fit beside the progression', () => {
     // Eight chords, none of them in this eight-chord progression
     const entered = [req('D', 'minor'), req('D', '7'), req('B', 'dim'), req('D#', 'major'), req('G#', 'major'),
