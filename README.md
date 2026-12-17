@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/liotier/Ouarpeggiator/main/Screenshot_Ouarpeggiator.png" width="420" align="right" alt="Ouarpeggiator screenshot: Euclidean circle, chord pads and piano roll">
+
 # Ouarpeggiator
 
 **Euclidean rhythm arpeggiator for chord progressions**
@@ -10,6 +12,8 @@
 
 - **Production**: [https://liotier.github.io/Ouarpeggiator/](https://liotier.github.io/Ouarpeggiator/)
 - **Development Preview**: [https://liotier.github.io/Ouarpeggiator/preview/](https://liotier.github.io/Ouarpeggiator/preview/) - whichever development branch was pushed last; may be broken
+
+<br clear="right">
 
 ## Quick Start: Batteries Included&nbsp;!&nbsp;🔋
 
