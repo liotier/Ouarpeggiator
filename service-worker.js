@@ -9,7 +9,7 @@
  * Bump CACHE_VERSION to force old caches to be discarded on the next activate.
  */
 
-const CACHE_VERSION = 'ouarp-v3';
+const CACHE_VERSION = 'ouarp-v4';
 
 // App shell — precached on install so the app opens offline.
 const PRECACHE = [

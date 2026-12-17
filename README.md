@@ -79,7 +79,7 @@ The core innovation is combining:
 - 4x4 MPC-style pad display with color-coded chord families. A progression palette holds the progression's chords first and chords extrapolated from it after; the line under the grid says which pads are which. Each pad shows the spelled chord name with its bass note, the roman numeral, the notes and what the chord does, as the generator describes them
 - Real-time chord position tracking
 - Click-to-jump chord selection, live while playing
-- **Chord Matcher** (optional panel at the top): enter chords you already have, for instance from a sample, in any of 14 qualities, to list every key and mode, among the 34, in which all of them can be played; click one to load it. The entered chords then go to the grid, where the generator places and flags them: in Progression Palette Mode right after the progression, in the order entered, whatever their root (up to eight always fit; one the progression already plays is flagged on its own pad); in Scale Mode every one the scale holds, in place of a colour chord or a seventh. Chords are recognised by their notes: an F6 is the Dm7 already on a C major grid. They are not saved with the other settings, as in the generator
+- **Chord Matcher** (optional panel at the top): enter chords you already have, for instance from a sample, in any of 14 qualities, to list every key and mode, among the 34, in which all of them can be played; click one to load it. The entered chords then go to the grid, where the generator places and flags them: in Progression Palette Mode right after the progression, in the order entered, whatever their root (up to eight always fit; one the progression already plays is flagged on its own pad, and entering chords never changes how the chosen style plays the progression); in Scale Mode every one the scale holds, in place of a colour chord or a seventh. Chords are recognised by their notes: an F6 is the Dm7 already on a C major grid. They are not saved with the other settings, as in the generator
 - Settings persist in `localStorage` and in a shareable `?c=` link; installable as a PWA and usable offline
 
 ## Known Limitations
@@ -219,7 +219,7 @@ What Ouarpeggiator plays is decided by the [Chord Progression Generator](https:/
 | `js/modules/generation.js` | `modules/generation.js` |
 | `locales/en.json` | `locales/en.json` |
 
-They were last copied from AkaiMPC commit `834dab9`. Never edit them here: a change goes into the generator, then gets copied over. To sync from a checkout of AkaiMPC beside this one:
+They were last copied from AkaiMPC commit `48eae98`. Never edit them here: a change goes into the generator, then gets copied over. To sync from a checkout of AkaiMPC beside this one:
 
 ```bash
 CPG=../AkaiMPC/AkaiMPCChordProgressionGenerator
