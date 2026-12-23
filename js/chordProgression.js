@@ -166,6 +166,7 @@ function generateProgression() {
             name: 'Error',
             description: 'Generation failed - see the browser console',
             chords,
+            tonicIndex: 0,
             baseChordCount: chords.length,
             progressionChords: chords.map(c => ({ notes: c.notes.slice(), symbol: c.symbol }))
         }];
@@ -240,34 +241,29 @@ function escapeHtml(text) {
     return String(text ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
+const DISTANCE_CLASSES = ['vl-smooth', 'vl-moderate', 'vl-leap'];
+
+/** The class of a pad for its chord's distance from another, as in the generator. */
+function distanceClass(reference, chord) {
+    const voiceLeading = analyzeVoiceLeading(reference?.notes, chord?.notes);
+    if (!voiceLeading) return '';
+    return DISTANCE_CLASSES[voiceLeading.smoothness >= 4 ? 0 : voiceLeading.smoothness >= 2 ? 1 : 2];
+}
+
 function renderChordGrid() {
     const grid = document.getElementById('chordGrid');
 
     // Use DocumentFragment to batch DOM manipulations (reduces reflows from 16 to 1)
     const fragment = document.createDocumentFragment();
 
-    // Find tonic chord for voice leading analysis
-    const tonicChord = appState.chordProgression.find(p =>
-        p.symbol && p.symbol.toUpperCase().startsWith('I') && !p.symbol.includes('V')
-    ) || appState.chordProgression[0];
+    // Until a pad is chosen, colours show the distance from the tonic
+    const tonicIndex = appState.variants[appState.currentVariantIndex]?.tonicIndex ?? 0;
+    const tonicChord = appState.chordProgression[tonicIndex];
 
     appState.chordProgression.forEach((chord, index) => {
         const pad = document.createElement('div');
 
-        // Determine voice leading class relative to tonic
-        let voiceLeadingClass = '';
-        if (tonicChord && chord.notes && tonicChord.notes && index !== 0) {
-            const vlAnalysis = analyzeVoiceLeading(tonicChord.notes, chord.notes);
-            if (vlAnalysis) {
-                if (vlAnalysis.smoothness >= 4) {
-                    voiceLeadingClass = 'vl-smooth';
-                } else if (vlAnalysis.smoothness >= 2) {
-                    voiceLeadingClass = 'vl-moderate';
-                } else {
-                    voiceLeadingClass = 'vl-leap';
-                }
-            }
-        }
+        const voiceLeadingClass = index === tonicIndex ? '' : distanceClass(tonicChord, chord);
 
         // Build class list
         const classes = ['chord-pad'];
@@ -288,6 +284,10 @@ function renderChordGrid() {
         pad.dataset.padId = index + 1;
         pad.dataset.originalVlClass = voiceLeadingClass;
         if (chord.phrase) pad.title = chord.phrase;
+        // One tab stop for the grid, on the first pad: see initChordGrid()
+        pad.setAttribute('role', 'button');
+        pad.tabIndex = index === 0 ? 0 : -1;
+        pad.setAttribute('aria-label', `${displayName} (${chord.symbol}), pad ${index + 1}`);
 
         pad.innerHTML = `
             <div class="chord-pad-row">
@@ -315,8 +315,17 @@ function renderChordGrid() {
         fragment.appendChild(pad);
     });
 
+    // The grid is drawn again at each chord change: a pad reached by keyboard
+    // keeps the focus
+    const focused = [...grid.children].indexOf(document.activeElement);
+
     // Single DOM update instead of 16 individual appendChild calls
     grid.replaceChildren(fragment);
+    if (grid.children[focused]) {
+        grid.children[0].tabIndex = -1;
+        grid.children[focused].tabIndex = 0;
+        grid.children[focused].focus({ preventScroll: true });
+    }
 }
 
 function showChordProximity(referenceIndex) {
@@ -326,49 +335,40 @@ function showChordProximity(referenceIndex) {
     const pads = document.querySelectorAll('.chord-pad');
 
     pads.forEach((pad, index) => {
-        // Clear previous proximity classes
-        pad.classList.remove('vl-smooth', 'vl-moderate', 'vl-leap', 'vl-reference');
-
-        if (index === referenceIndex) {
-            pad.classList.add('vl-reference');
-            return;
-        }
-
-        const chord = appState.chordProgression[index];
-        if (!chord || !chord.notes) return;
-
-        // Calculate voice leading distance
-        const distance = calculateVoiceLeadingDistance(referenceChord.notes, chord.notes);
-
-        if (distance <= 4) {
-            pad.classList.add('vl-smooth');
-        } else if (distance <= 8) {
-            pad.classList.add('vl-moderate');
-        } else {
-            pad.classList.add('vl-leap');
-        }
+        pad.classList.remove(...DISTANCE_CLASSES, 'vl-reference');
+        const added = index === referenceIndex ? 'vl-reference' : distanceClass(referenceChord, appState.chordProgression[index]);
+        if (added) pad.classList.add(added);
     });
 }
 
-function calculateVoiceLeadingDistance(notes1, notes2) {
-    if (!notes1 || !notes2) return 999;
+const ARROWS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 };
 
-    // Sum of minimum semitone distances between voices
-    let totalDistance = 0;
-    const len = Math.min(notes1.length, notes2.length);
+/**
+ * Pads by keyboard, once at start-up: Tab reaches the grid, the arrows move
+ * inside it, Enter and Space do what a click does.
+ */
+function initChordGrid() {
+    document.getElementById('chordGrid').addEventListener('keydown', event => {
+        const pad = event.target.closest('.chord-pad');
+        if (!pad || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
 
-    for (let i = 0; i < len; i++) {
-        // Find closest note in notes2 to notes1[i]
-        let minDist = 999;
-        for (const note2 of notes2) {
-            const dist = Math.abs((notes1[i] % 12) - (note2 % 12));
-            const wrappedDist = Math.min(dist, 12 - dist);
-            minDist = Math.min(minDist, wrappedDist);
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            if (!event.repeat) pad.click();
+            return;
         }
-        totalDistance += minDist;
-    }
-
-    return totalDistance;
+        const step = ARROWS[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const pads = [...pad.parentElement.children];
+        const from = pads.indexOf(pad);
+        const target = pads[from + step];
+        const leavesRow = Math.abs(step) === 1 && Math.floor(from / 4) !== Math.floor((from + step) / 4);
+        if (!target || leavesRow) return;
+        pad.tabIndex = -1;
+        target.tabIndex = 0;
+        target.focus();
+    });
 }
 
 function playChordWithFeedback(index, padElement) {
@@ -417,6 +417,7 @@ export {
     updateVariantSelector,
     switchVariant,
     renderChordGrid,
+    initChordGrid,
     playChordWithFeedback,
     populateSelects,
     selectProgression
