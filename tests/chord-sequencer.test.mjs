@@ -92,6 +92,16 @@ test('small and empty palettes are survived by every method', () => {
     }
 });
 
+test('a random walk stays among the roots, however few', () => {
+    // Regression: a step of three down from the first of two roots left the list
+    for (const count of [1, 2, 3]) {
+        for (let run = 0; run < 50; run++) {
+            const heard = play(sequencer({ method: 'root-melody', rootMelodyPattern: 'random-walk', patternLength: 16 }), OVER_C.slice(0, count), 16);
+            assert.ok(heard.every(Boolean));
+        }
+    }
+});
+
 test('the preview names chords, and promises a loop only when there is one', () => {
     const seq = sequencer({ method: 'root-melody', patternLength: 4 });
     seq.regenerate(OVER_C);

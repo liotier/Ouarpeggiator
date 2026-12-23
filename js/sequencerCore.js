@@ -35,7 +35,7 @@ export const TICKS_PER_BAR = 96;
 // Tick math
 // ============================================================================
 
-export function getTicksPerChordChange(state) {
+function getTicksPerChordChange(state) {
     return TICKS_PER_BAR * state.barsPerChord;
 }
 
@@ -353,6 +353,31 @@ function computeHumanizeOffset(state) {
     return Math.max(0, (Math.random() - 0.5) * 2 * state.humanization);
 }
 
+/** Outside-in: lowest, highest, next lowest, next highest, ... */
+function converge(ascending) {
+    const notes = [];
+    let low = 0, high = ascending.length - 1;
+    while (low <= high) {
+        notes.push(ascending[low]);
+        if (low !== high) notes.push(ascending[high]);
+        low++;
+        high--;
+    }
+    return notes;
+}
+
+/** Inside-out: from the middle outward, the lower of each pair first. */
+function diverge(ascending) {
+    const notes = [];
+    let low = Math.floor((ascending.length - 1) / 2);
+    let high = low + 1;
+    while (low >= 0 || high < ascending.length) {
+        if (low >= 0) notes.push(ascending[low--]);
+        if (high < ascending.length) notes.push(ascending[high++]);
+    }
+    return notes;
+}
+
 /**
  * Build the ordered list of candidate notes for one chord, spanning the octave
  * spread, in the requested note-order. 'up'/'down' and the compound orders work
@@ -362,8 +387,8 @@ function computeHumanizeOffset(state) {
  */
 function buildArpSequence(chordNotes, octaveSpread, order) {
     const layered = [];
-    for (let o = 0; o < octaveSpread; o++) {
-        for (let i = 0; i < chordNotes.length; i++) layered.push(chordNotes[i] + o * 12);
+    for (let octave = 0; octave < octaveSpread; octave++) {
+        for (const note of chordNotes) layered.push(note + octave * 12);
     }
     if (order === 'asplayed') return layered;
 
@@ -373,30 +398,12 @@ function buildArpSequence(chordNotes, octaveSpread, order) {
             return ascending.reverse();
         case 'updown':  // ascend then descend, endpoints not repeated
             return ascending.concat(ascending.slice(1, -1).reverse());
-        case 'downup': {
-            const desc = ascending.slice().reverse();
-            return desc.concat(ascending.slice(1, -1));
-        }
-        case 'converge': {  // outside-in: low, high, next-low, next-high, ...
-            const res = [];
-            let lo = 0, hi = ascending.length - 1;
-            while (lo <= hi) {
-                res.push(ascending[lo]);
-                if (lo !== hi) res.push(ascending[hi]);
-                lo++; hi--;
-            }
-            return res;
-        }
-        case 'diverge': {  // inside-out: middle outward
-            const res = [];
-            let lo = Math.floor((ascending.length - 1) / 2);
-            let hi = lo + 1;
-            while (lo >= 0 || hi < ascending.length) {
-                if (lo >= 0) res.push(ascending[lo--]);
-                if (hi < ascending.length) res.push(ascending[hi++]);
-            }
-            return res;
-        }
+        case 'downup':
+            return ascending.slice().reverse().concat(ascending.slice(1, -1));
+        case 'converge':
+            return converge(ascending);
+        case 'diverge':
+            return diverge(ascending);
         case 'up':
         case 'random':
         default:
@@ -479,7 +486,7 @@ function currentPlayChord(state) {
         return state.chordProgression[override];
     }
     if (state.chordOrderMode === 'inOrder' && !isStabSequencerActive(state) &&
-        state.orderedProgression && state.orderedProgression.length > 0) {
+        state.orderedProgression?.length > 0) {
         return state.orderedProgression[state.progressionPos % state.orderedProgression.length];
     }
     return state.chordProgression[state.currentChordIndex];
