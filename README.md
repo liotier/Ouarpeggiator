@@ -227,7 +227,7 @@ What Ouarpeggiator plays is decided by the [Chord Progression Generator](https:/
 | `js/modules/generation.js` | `modules/generation.js` |
 | `locales/en.json` | `locales/en.json` |
 
-They were last copied from AkaiMPC commit `2e45df1`. Never edit them here: a change goes into the generator, then gets copied over. To sync from a checkout of AkaiMPC beside this one:
+They were last copied from AkaiMPC commit `a7f0111`. Never edit them here: a change goes into the generator, then gets copied over. To sync from a checkout of AkaiMPC beside this one:
 
 ```bash
 CPG=../AkaiMPC/AkaiMPCChordProgressionGenerator
