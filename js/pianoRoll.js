@@ -429,13 +429,13 @@ function renderKeyboard() {
     ctx.fillRect(0, 0, width, height);
 
     // White and black key patterns (matches generateKeyboardSVG)
-    const whiteKeyPattern = [0, 2, 4, 5, 7, 9, 11]; // C D E F G A B
-    const blackKeyPattern = [1, 3, 6, 8, 10]; // C# D# F# G# A#
+    const whiteKeyPattern = new Set([0, 2, 4, 5, 7, 9, 11]); // C D E F G A B
+    const blackKeyPattern = new Set([1, 3, 6, 8, 10]); // C# D# F# G# A#
 
     // Build list of white keys in range (top to bottom = high to low pitch)
     const whiteKeys = [];
     for (let pitch = pianoRoll.maxPitch; pitch >= pianoRoll.minPitch; pitch--) {
-        if (whiteKeyPattern.includes(pitch % 12)) {
+        if (whiteKeyPattern.has(pitch % 12)) {
             whiteKeys.push(pitch);
         }
     }
@@ -475,7 +475,7 @@ function renderKeyboard() {
     whiteKeys.forEach((pitch, index) => {
         // Check if there's a black key above this white key (higher pitch)
         const blackKeyAbove = pitch + 1;
-        if (blackKeyPattern.includes(blackKeyAbove % 12) && blackKeyAbove <= pianoRoll.maxPitch) {
+        if (blackKeyPattern.has(blackKeyAbove % 12) && blackKeyAbove <= pianoRoll.maxPitch) {
             const isCurrentlyPlaying = pianoRoll.currentNotes.has(blackKeyAbove);
 
             // Position black key centered between this white key and the previous one
@@ -537,12 +537,6 @@ export function stopPianoRoll() {
     render();
 }
 
-export function resetPianoRoll() {
-    pianoRoll.currentTime = 0;
-    pianoRoll.playbackStartTime = 0;
-    clearNotes();
-}
-
 export function setBPM(bpm) {
     pianoRoll.bpm = bpm;
     // Update pixels per beat to maintain visual consistency
@@ -553,16 +547,6 @@ export function setEuclideanPattern(pattern, steps, freeRunning = false) {
     pianoRoll.euclideanPattern = pattern;
     pianoRoll.euclideanSteps = steps;
     pianoRoll.euclideanFreeRunning = !!freeRunning;
-}
-
-export function setScrollSpeed(speed) {
-    pianoRoll.pixelsPerSecond = speed;
-}
-
-export function setPitchRange(minPitch, maxPitch) {
-    pianoRoll.minPitch = minPitch;
-    pianoRoll.maxPitch = maxPitch;
-    resizePianoRoll();
 }
 
 export function setOctaveSpread(octaveSpread) {
@@ -577,18 +561,6 @@ export function setOctaveSpread(octaveSpread) {
     if (pianoRoll.ctx) {
         render();
     }
-}
-
-// ============================================================================
-// Cleanup
-// ============================================================================
-
-export function destroyPianoRoll() {
-    if (pianoRoll.animationFrame) {
-        cancelAnimationFrame(pianoRoll.animationFrame);
-        pianoRoll.animationFrame = null;
-    }
-    window.removeEventListener('resize', resizePianoRoll);
 }
 
 // ============================================================================

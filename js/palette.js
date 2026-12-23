@@ -40,7 +40,7 @@ export function keyName(keyIndex) {
  * colour, as it always has.
  */
 function colourFamily(chordType) {
-    return /^dom/.test(chordType) ? 'dominant' : getChordFamily(chordType);
+    return chordType?.startsWith('dom') ? 'dominant' : getChordFamily(chordType);
 }
 
 /**
@@ -168,15 +168,17 @@ export function buildPalettes({ key, mode, progression, category = null, generat
 
 /** '1-4', '7', '9-12' from sorted pad numbers. */
 function ranges(numbers) {
-    const out = [];
-    for (let i = 0; i < numbers.length; i++) {
-        let j = i;
-        while (j + 1 < numbers.length && numbers[j + 1] === numbers[j] + 1) j++;
-        out.push(i === j ? `${numbers[i]}` : `${numbers[i]}-${numbers[j]}`);
-        i = j;
+    const runs = [];
+    for (const n of numbers) {
+        const run = runs.at(-1);
+        if (run && n === run.last + 1) run.last = n;
+        else runs.push({ first: n, last: n });
     }
-    return out.join(', ');
+    return runs.map(({ first, last }) => (first === last ? `${first}` : `${first}-${last}`)).join(', ');
 }
+
+/** The whole numbers from one to another. */
+const span = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => first + i);
 
 /**
  * Which pads hold what, for the line under the grid.
@@ -189,7 +191,7 @@ export function describePads(variant, generationMode) {
     let text = '';
     if (generationMode === 'scale') {
         const n = variant.baseChordCount;
-        if (n > 0 && n < total) text = `Pads ${ranges([...Array(n).keys()].map(i => i + 1))}: one chord on each degree of the scale, ${ranges([...Array(total - n).keys()].map(i => i + n + 1))}: more chords from it. `;
+        if (n > 0 && n < total) text = `Pads ${ranges(span(1, n))}: one chord on each degree of the scale, ${ranges(span(n + 1, total))}: more chords from it. `;
     } else {
         const flagged = variant.chords.map((c, i) => (c.isProgressionChord ? i + 1 : 0)).filter(Boolean);
         const contiguous = flagged.every((n, i) => n === i + 1);

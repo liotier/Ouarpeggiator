@@ -108,7 +108,6 @@ let masterClockInterval = null;
 let nextTickTime = 0;
 let scheduleAheadTime = 0.2;
 let schedulerLookahead = 25;
-let currentTick = 0;
 
 // Tick-driven note-off queue (immune to setTimeout throttling in background tabs)
 const pendingNoteOffs = [];
@@ -297,7 +296,6 @@ function startPlayback() {
         const audioTime = Audio.getCurrentTime();
         if (audioTime !== null) {
             nextTickTime = audioTime;
-            currentTick = 0;
         }
 
         masterClockInterval = setInterval(() => {
@@ -314,7 +312,6 @@ function startPlayback() {
             while (nextTickTime < audioTime + scheduleAheadTime) {
                 scheduleTickAtTime(nextTickTime);
                 nextTickTime += 60 / (appState.bpm * 24);
-                currentTick++;
             }
         }, schedulerLookahead);
     }
@@ -363,7 +360,6 @@ function stopPlayback() {
 
     appState.isPlaying = false;
     nextTickTime = 0;
-    currentTick = 0;
 
     // Stop piano roll
     PianoRoll.stopPianoRoll();

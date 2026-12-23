@@ -148,20 +148,14 @@ export function analyzeVoiceLeading(notes1, notes2) {
     }
 
     const pc1 = notes1.map(n => n % 12);
-    const pc2 = notes2.map(n => n % 12);
-    const commonTones = pc1.filter(pc => pc2.includes(pc));
-    const movements = [];
+    const pc2 = new Set(notes2.map(n => n % 12));
+    const commonTones = pc1.filter(pc => pc2.has(pc)).length;
 
+    let stepMotion = 0;
     for (let i = 0; i < Math.min(notes1.length, notes2.length); i++) {
         const interval = Math.abs(notes2[i] - notes1[i]);
-        movements.push(interval === 0 ? 'common tone' :
-            interval <= 2 ? 'step motion' :
-                interval <= 4 ? 'skip' : 'leap');
+        if (interval === 1 || interval === 2) stepMotion++;
     }
 
-    return {
-        commonTones: commonTones.length,
-        stepMotion: movements.filter(m => m === 'step motion').length,
-        smoothness: commonTones.length + movements.filter(m => m === 'step motion').length
-    };
+    return { commonTones, stepMotion, smoothness: commonTones + stepMotion };
 }
