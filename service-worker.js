@@ -9,7 +9,7 @@
  * Bump CACHE_VERSION to force old caches to be discarded on the next activate.
  */
 
-const CACHE_VERSION = 'ouarp-v4';
+const CACHE_VERSION = 'ouarp-v5';
 
 // App shell — precached on install so the app opens offline.
 const PRECACHE = [
@@ -35,6 +35,7 @@ const PRECACHE = [
     './js/persistence.js',
     './js/pianoRoll.js',
     './js/sequencerCore.js',
+    './js/settingsSchema.js',
     './js/transport.js',
     './js/ui.js',
     './js/modules/audio.js',

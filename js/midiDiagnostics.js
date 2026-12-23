@@ -178,6 +178,16 @@ export function updateDeviceLists() {
     updateOutputDeviceList();
 }
 
+/** Fill a list with device names, as text: a device can call itself anything. */
+function listDevices(listElement, devices, selectedId) {
+    listElement.replaceChildren(...devices.map(device => {
+        const item = document.createElement('li');
+        item.classList.toggle('device-selected', device.id === selectedId);
+        item.textContent = device.name;
+        return item;
+    }));
+}
+
 function updateInputDeviceList() {
     const countElement = document.getElementById('inputDeviceCount');
     const listElement = document.getElementById('inputDeviceList');
@@ -192,10 +202,7 @@ function updateInputDeviceList() {
     if (devices.length === 0) {
         listElement.innerHTML = '<li class="no-devices">No devices detected</li>';
     } else {
-        listElement.innerHTML = devices.map(device => {
-            const selected = MIDI.getSelectedInput()?.id === device.id;
-            return `<li class="${selected ? 'device-selected' : ''}">${device.name}</li>`;
-        }).join('');
+        listDevices(listElement, devices, MIDI.getSelectedInput()?.id);
 
         log(`📥 Found ${devices.length} input device(s): ${devices.map(d => d.name).join(', ')}`, 'success');
     }
@@ -218,10 +225,7 @@ function updateOutputDeviceList() {
         listElement.innerHTML = '<li class="no-devices">No devices detected</li>';
         if (testBtn) testBtn.disabled = true;
     } else {
-        listElement.innerHTML = devices.map(device => {
-            const selected = MIDI.getSelectedOutput()?.id === device.id;
-            return `<li class="${selected ? 'device-selected' : ''}">${device.name}</li>`;
-        }).join('');
+        listDevices(listElement, devices, MIDI.getSelectedOutput()?.id);
 
         if (testBtn) testBtn.disabled = !MIDI.hasOutputDevice();
 

@@ -54,7 +54,7 @@ The core innovation is combining:
 
 ### Playback Modes
 - **Arpeggio mode**: one chord tone per hit, walking through the chord in the chosen note order
-- **Chord Stab mode**: every hit plays the whole chord, optionally strummed (0-100 ms between notes, up, down or alternating). Chord changes then follow a second Euclidean rhythm - the gold outer ring of the circle - whose pulses, rotation and optionally independent step count ("flams") are set beside the circle. Which chord comes next is chosen by a sequence method: random, circle of fifths, functional harmony, root melody or voice leading, over a pattern of 2-16 chords that can be locked or regenerated
+- **Chord Stab mode**: every hit plays the whole chord, optionally strummed (spread over up to 100 ms in all, up, down or alternating from one hit to the next). Chord changes then follow a second Euclidean rhythm - the gold outer ring of the circle - whose pulses, rotation and optionally independent step count ("flams") are set beside the circle. Which chord comes next is chosen by a sequence method: random, circle of fifths, functional harmony, root melody or voice leading, over a pattern of 2-16 chords. A locked pattern repeats; an unlocked one is replaced by a new one each time it ends
 
 ### Timing
 - Internal clock, 40-240 BPM, changeable live
@@ -82,7 +82,7 @@ The core innovation is combining:
 - Up to six voicing variants per palette (Smooth, Classic, Jazz, Modal, Experimental, Pedal); styles that would give the same voicings are merged into one variant, such as "Smooth + Classic"
 - 4x4 MPC-style pad display with color-coded chord families. A progression palette holds the progression's chords first and chords extrapolated from it after; the line under the grid says which pads are which. Each pad shows the spelled chord name with its bass note, the roman numeral, the notes and what the chord does, as the generator describes them
 - Real-time chord position tracking
-- Click-to-jump chord selection, live while playing
+- Click-to-jump chord selection, live while playing; or Tab to the pads, then the arrows and Enter
 - **Chord Matcher** (optional panel at the top): enter chords you already have, for instance from a sample, in any of 14 qualities, to list every key and mode, among the 34, in which all of them can be played; click one to load it. The entered chords then go to the grid, where the generator places and flags them: in Progression Palette Mode right after the progression, in the order entered, whatever their root (up to eight always fit; one the progression already plays is flagged on its own pad, and entering chords never changes how the chosen style plays the progression); in Scale Mode every one the scale holds, in place of a colour chord or a seventh. Chords are recognised by their notes: an F6 is the Dm7 already on a C major grid. They are not saved with the other settings, as in the generator
 - Settings persist in `localStorage` and in a shareable `?c=` link; installable as a PWA and usable offline
 
@@ -112,7 +112,7 @@ Sharp edges worth knowing before you start:
 - While the Ouarpeggiator tab is in the background, Browser tone and MIDI play humanization and strum offsets as zero (browsers throttle the timers that would delay them). The Juno-106 path runs its sequencer in a worker and is not affected.
 
 **Settings**
-- Every change is saved in the browser and mirrored into the address bar as `?c=<settings>`: copying the URL shares the whole setup. A shared link wins over what is saved locally.
+- Every change is saved in the browser and mirrored into the address bar as `?c=<settings>`: copying the URL shares the whole setup. A shared link wins over what is saved locally. Values that a link gets wrong are ignored, or brought back into the range of the control they set.
 - There is no reset button: open [`?c={}`](https://liotier.github.io/Ouarpeggiator/?c=%7B%7D) to return to the defaults.
 - The settings format may change in later versions; old links may then restore only part of their settings.
 
@@ -144,6 +144,7 @@ Ouarpeggiator/
 │   ├── transport.js              # Clock, playback, output routing, Juno-106
 │   ├── ui.js                     # Control bindings
 │   ├── persistence.js            # localStorage + shareable ?c= URL
+│   ├── settingsSchema.js         # Checks saved and shared settings
 │   ├── euclidean.js              # Bjorklund algorithm
 │   ├── chordProgression.js       # Template and mode dropdowns, 4x4 pad grid
 │   ├── palette.js                # Generator pads -> Ouarpeggiator chords
@@ -166,6 +167,8 @@ Ouarpeggiator/
 │   └── en.json                   # Inherited verbatim: names and descriptions
 ├── tests/                        # node --test, no dependencies (`npm test`)
 │   ├── sequencer-core.test.mjs
+│   ├── chord-sequencer.test.mjs
+│   ├── settings-schema.test.mjs
 │   ├── euclidean.test.mjs
 │   ├── palette.test.mjs
 │   ├── harmony.test.mjs
@@ -202,9 +205,10 @@ npm run coverage  # the same, plus a coverage table and lcov.info for SonarCloud
 ```
 
 The suite covers the sequencer core (step timing in both bar-locked and
-free-running modes, note order, swing, gate, chord motion, transpose) and the
-Euclidean generator (hit counts, even distribution, rotation) and the
-harmonic chord choice; it sweeps every template and mode of the generator's
+free-running modes, note order, swing, gate, chord motion, transpose), the
+Euclidean generator (hit counts, even distribution, rotation), the harmonic
+chord choice, the Chord Stab sequence methods and the checks on saved and
+shared settings; it sweeps every template and mode of the generator's
 catalogue through `palette.js`, and pins the close and spread voicings of
 `musicTheory.js`. It has no
 dependencies and no browser: `sequencerCore.js` is deliberately free of DOM,
@@ -223,7 +227,7 @@ What Ouarpeggiator plays is decided by the [Chord Progression Generator](https:/
 | `js/modules/generation.js` | `modules/generation.js` |
 | `locales/en.json` | `locales/en.json` |
 
-They were last copied from AkaiMPC commit `48eae98`. Never edit them here: a change goes into the generator, then gets copied over. To sync from a checkout of AkaiMPC beside this one:
+They were last copied from AkaiMPC commit `1c4f095`. Never edit them here: a change goes into the generator, then gets copied over. To sync from a checkout of AkaiMPC beside this one:
 
 ```bash
 CPG=../AkaiMPC/AkaiMPCChordProgressionGenerator

@@ -164,6 +164,20 @@ function padIndexForSymbol(state, symbol) {
 }
 
 /**
+ * Put "in order" playback at the first chord of the progression, and the grid
+ * highlight on that chord's pad: at Start, and when the mode is chosen. The
+ * harmonic mode has no first chord and carries on from the current one.
+ */
+export function restartProgression(state) {
+    clearChordOverride(state);
+    state.progressionPos = 0;
+    if (state.chordOrderMode === 'inOrder') {
+        state.currentChordIndex = 0;
+        state.currentChordIndex = padIndexForSymbol(state, state.orderedProgression?.[0]?.symbol);
+    }
+}
+
+/**
  * Bar-based chord advancement. Mutates state.currentChordIndex.
  * @returns {boolean} true if the progression (>1 chord) was advanced — the
  *   host should refresh the chord-grid highlight in that case.
@@ -255,14 +269,14 @@ export function advanceStabChord(state, sequencer) {
 
 /**
  * Position within the pattern cycle, as a fraction [0, 1). Drives curve modes.
- * When curveSyncRotation is on, the curve's phase 0 is shifted by the same
- * rotation applied to the Euclidean pattern, so the curve's shape rotates
- * along with the pattern instead of staying pinned to raw array position 0.
+ * When curveSyncRotation is on, the curve's phase 0 moves to where the rotation
+ * put the pattern's first step (step 4 for a rotation of 4), so the curve's
+ * shape turns along with the pattern instead of staying pinned to step 0.
  */
 function curvePhase(state) {
     const steps = state.euclidean.steps;
     const shift = state.curveSyncRotation ? state.euclidean.rotation : 0;
-    return (((state.euclideanStepIndex + shift) % steps) + steps) % steps / steps;
+    return (((state.euclideanStepIndex - shift) % steps) + steps) % steps / steps;
 }
 
 /** Maps phase [0,1) to shape value [0,1] for a named curve type. */
@@ -424,16 +438,29 @@ export function applyTranspose(note, state) {
     return Math.max(0, Math.min(127, shifted));
 }
 
-function orderStabNotes(state, notes) {
-    const orderedNotes = [...notes];
-    if (state.strumDirection === 'down') {
-        orderedNotes.reverse();
-    } else if (state.strumDirection === 'alternating') {
-        if (state.euclideanStepIndex % 2 === 1) {
-            orderedNotes.reverse();
-        }
-    }
-    return orderedNotes;
+/**
+ * How many of the pattern's hits came before the current step since Start.
+ * Counted from the position rather than kept in a counter, so both hosts agree
+ * and a pattern with an odd number of hits alternates across its loop point.
+ */
+function hitsBefore(state) {
+    const pattern = state.euclidean.pattern;
+    const hits = pattern.filter(Boolean).length;
+    const cycles = Math.floor(state.absoluteStepIndex / state.euclidean.steps);
+    return cycles * hits + pattern.slice(0, state.euclideanStepIndex).filter(Boolean).length;
+}
+
+/**
+ * The notes of one stab, in the order they are strummed: the chord, doubled at
+ * the octave above for each further octave of spread, low to high or high to
+ * low. Transposing clamps to the MIDI range, where two notes can become one.
+ */
+function stabNotes(state, chordNotes) {
+    const layered = buildArpSequence(chordNotes, Math.max(1, state.octaveSpread), 'up');
+    const notes = [...new Set(layered.map(note => applyTranspose(note, state)))];
+    const descending = state.strumDirection === 'down' ||
+        (state.strumDirection === 'alternating' && hitsBefore(state) % 2 === 1);
+    return descending ? notes.reverse() : notes;
 }
 
 /**
@@ -442,7 +469,8 @@ function orderStabNotes(state, notes) {
  *      makes its next scheduled chord change;
  *   2. in-order mode: the literal progression entry (repeats preserved), which
  *      carries its own per-position voicing and so is not interchangeable with
- *      the collapsed palette pad;
+ *      the collapsed palette pad - unless the Stab-mode chord sequencer is
+ *      choosing the chords, since it moves currentChordIndex only;
  *   3. otherwise the current palette pad.
  */
 function currentPlayChord(state) {
@@ -450,7 +478,7 @@ function currentPlayChord(state) {
     if (override != null && state.chordProgression[override]) {
         return state.chordProgression[override];
     }
-    if (state.chordOrderMode === 'inOrder' &&
+    if (state.chordOrderMode === 'inOrder' && !isStabSequencerActive(state) &&
         state.orderedProgression && state.orderedProgression.length > 0) {
         return state.orderedProgression[state.progressionPos % state.orderedProgression.length];
     }
@@ -494,10 +522,10 @@ export function computeStepNotes(state) {
 
     let notes;
     if (state.playbackMode === 'stab') {
-        const ordered = orderStabNotes(state, chord.notes);
+        const ordered = stabNotes(state, chord.notes);
         const strumDelay = state.strumSpeed / Math.max(1, ordered.length - 1);
         notes = ordered.map((note, idx) => ({
-            note: applyTranspose(note, state),
+            note,
             velocity,
             gateLength,
             offset: baseOffset + idx * strumDelay

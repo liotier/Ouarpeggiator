@@ -26,7 +26,7 @@ import {
     getChordSuffix,
     MATCHER_QUALITY_TYPES
 } from './modules/musicTheory.js';
-import { generateVariants, compatibleKeysAndModes } from './modules/generation.js';
+import { generateVariants, compatibleKeysAndModes, tonicPad } from './modules/generation.js';
 import { t, has } from './locale.js';
 
 /** The generator's name for a key index 0-11 ('C', 'C♯/D♭', ...). */
@@ -62,10 +62,23 @@ function phraseText(pad) {
     return `${t(keysOf.name)} ${t(keysOf.degree)}`;
 }
 
+const LETTER_PITCH_CLASSES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/** The pitch class of a spelled root: 'A' is 9, 'D♭' 1, 'F#' 6. */
+function rootPitchClass(root) {
+    if (!root) return undefined;
+    const [letter, ...accidentals] = root;
+    const shift = accidentals.reduce((sum, a) => sum + ({ '#': 1, '♯': 1, '𝄪': 2, x: 2, b: -1, '♭': -1, '𝄫': -2 }[a] ?? 0), 0);
+    return (LETTER_PITCH_CLASSES[letter] + shift + 12) % 12;
+}
+
 /** One generator pad as one of Ouarpeggiator's chords. */
 export function padToChord(pad, tonality) {
     return {
         notes: pad.notes.slice(),
+        // The chord sequencer goes by the root, which an inversion or a
+        // voice-led pad does not have at the bottom
+        root: rootPitchClass(pad.spelling?.root),
         name: pad.chordName,
         inversion: getInversionNotation(pad.spelling),
         symbol: pad.romanNumeral,
@@ -112,7 +125,8 @@ function writtenProgression(progression, key, mode, tonality, chords) {
  *   The Chord Matcher's chords: the generator puts them on the pads and flags
  *   them (isChordMatcherChord)
  * @returns {Array<{name: string, description: string, chords: Object[],
- *   baseChordCount: number, progressionChords: Object[]}>}
+ *   tonicIndex: number, baseChordCount: number, progressionChords: Object[]}>}
+ *   tonicIndex: the pad the others are coloured against
  */
 export function buildPalettes({ key, mode, progression, category = null, generationMode, chordRequirements = [] }) {
     const name = keyName(key);
@@ -127,6 +141,7 @@ export function buildPalettes({ key, mode, progression, category = null, generat
             name: say('variants.scaleExploration.label', 'Scale'),
             description: say('variants.scaleExploration.tooltip'),
             chords,
+            tonicIndex: variant.pads.indexOf(tonicPad(variant.pads)),
             baseChordCount: degrees,
             progressionChords: chords.slice(0, degrees).map(c => ({ notes: c.notes.slice(), symbol: c.symbol }))
         }];
@@ -144,6 +159,7 @@ export function buildPalettes({ key, mode, progression, category = null, generat
             name: styles.join(' + '),
             description: styles.map(style => say(`variants.${style}.tooltip`)).filter(Boolean).join(' '),
             chords,
+            tonicIndex: variant.pads.indexOf(tonicPad(variant.pads)),
             baseChordCount: chords.filter(c => c.isProgressionChord).length,
             progressionChords: writtenProgression(progression, name, mode, tonality, chords)
         };
