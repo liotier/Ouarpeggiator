@@ -54,7 +54,7 @@ The core innovation is combining:
 
 ### Playback Modes
 - **Arpeggio mode**: one chord tone per hit, walking through the chord in the chosen note order
-- **Chord Stab mode**: every hit plays the whole chord, optionally strummed (0-100 ms between notes, up, down or alternating). Chord changes then follow a second Euclidean rhythm - the gold outer ring of the circle - whose pulses, rotation and optionally independent step count ("flams") are set beside the circle. Which chord comes next is chosen by a sequence method: random, circle of fifths, functional harmony, root melody or voice leading, over a pattern of 2-16 chords that can be locked or regenerated
+- **Chord Stab mode**: every hit plays the whole chord, optionally strummed (spread over up to 100 ms in all, up, down or alternating from one hit to the next). Chord changes then follow a second Euclidean rhythm - the gold outer ring of the circle - whose pulses, rotation and optionally independent step count ("flams") are set beside the circle. Which chord comes next is chosen by a sequence method: random, circle of fifths, functional harmony, root melody or voice leading, over a pattern of 2-16 chords. A locked pattern repeats; an unlocked one is replaced by a new one each time it ends
 
 ### Timing
 - Internal clock, 40-240 BPM, changeable live
@@ -112,7 +112,7 @@ Sharp edges worth knowing before you start:
 - While the Ouarpeggiator tab is in the background, Browser tone and MIDI play humanization and strum offsets as zero (browsers throttle the timers that would delay them). The Juno-106 path runs its sequencer in a worker and is not affected.
 
 **Settings**
-- Every change is saved in the browser and mirrored into the address bar as `?c=<settings>`: copying the URL shares the whole setup. A shared link wins over what is saved locally.
+- Every change is saved in the browser and mirrored into the address bar as `?c=<settings>`: copying the URL shares the whole setup. A shared link wins over what is saved locally. Values that a link gets wrong are ignored, or brought back into the range of the control they set.
 - There is no reset button: open [`?c={}`](https://liotier.github.io/Ouarpeggiator/?c=%7B%7D) to return to the defaults.
 - The settings format may change in later versions; old links may then restore only part of their settings.
 
@@ -144,6 +144,7 @@ Ouarpeggiator/
 │   ├── transport.js              # Clock, playback, output routing, Juno-106
 │   ├── ui.js                     # Control bindings
 │   ├── persistence.js            # localStorage + shareable ?c= URL
+│   ├── settingsSchema.js         # Checks saved and shared settings
 │   ├── euclidean.js              # Bjorklund algorithm
 │   ├── chordProgression.js       # Template and mode dropdowns, 4x4 pad grid
 │   ├── palette.js                # Generator pads -> Ouarpeggiator chords
@@ -166,6 +167,8 @@ Ouarpeggiator/
 │   └── en.json                   # Inherited verbatim: names and descriptions
 ├── tests/                        # node --test, no dependencies (`npm test`)
 │   ├── sequencer-core.test.mjs
+│   ├── chord-sequencer.test.mjs
+│   ├── settings-schema.test.mjs
 │   ├── euclidean.test.mjs
 │   ├── palette.test.mjs
 │   ├── harmony.test.mjs
@@ -202,9 +205,10 @@ npm run coverage  # the same, plus a coverage table and lcov.info for SonarCloud
 ```
 
 The suite covers the sequencer core (step timing in both bar-locked and
-free-running modes, note order, swing, gate, chord motion, transpose) and the
-Euclidean generator (hit counts, even distribution, rotation) and the
-harmonic chord choice; it sweeps every template and mode of the generator's
+free-running modes, note order, swing, gate, chord motion, transpose), the
+Euclidean generator (hit counts, even distribution, rotation), the harmonic
+chord choice, the Chord Stab sequence methods and the checks on saved and
+shared settings; it sweeps every template and mode of the generator's
 catalogue through `palette.js`, and pins the close and spread voicings of
 `musicTheory.js`. It has no
 dependencies and no browser: `sequencerCore.js` is deliberately free of DOM,

@@ -18,6 +18,8 @@ import {
     isChordChangeTick,
     isStabSequencerActive,
     advanceBarChord,
+    advanceStabChord,
+    restartProgression,
     computeStepNotes,
     applyTranspose
 } from '../js/sequencerCore.js';
@@ -399,4 +401,81 @@ test('strum direction reorders the stab', () => {
     const down = makeState({ playbackMode: 'stab', strumDirection: 'down' });
     down.tickCount = 0;
     assert.deepEqual(computeStepNotes(down).notes.map(n => n.note), [67, 64, 60]);
+});
+
+/** The notes of each stab over the pattern's steps, rests left out. */
+function stabs(state, steps) {
+    const out = [];
+    for (let i = 0; i < steps; i++) {
+        state.tickCount = i * TICKS_PER_BAR / state.euclidean.steps;
+        const r = computeStepNotes(state);
+        if (!r.isRest) out.push(r.notes.map(n => n.note));
+    }
+    return out;
+}
+
+test('octave spread doubles the stab at each octave above', () => {
+    // Regression: the slider did nothing in Chord Stab.
+    const at = octaveSpread => stabs(makeState({ playbackMode: 'stab', octaveSpread }), 1)[0];
+    assert.deepEqual(at(1), [60, 64, 67]);
+    assert.deepEqual(at(2), [60, 64, 67, 72, 76, 79]);
+    assert.equal(at(4).length, 12);
+
+    const high = makeState({ playbackMode: 'stab', octaveSpread: 4, transposeOctaves: 3 });
+    const notes = stabs(high, 1)[0];
+    assert.equal(new Set(notes).size, notes.length, 'notes clamped to the top of the MIDI range are not sent twice');
+});
+
+test('an alternating strum changes direction at every hit', () => {
+    // Regression: it went by the parity of the step, so a rhythm whose hits all
+    // fall on even steps never alternated.
+    const direction = notes => (notes[0] < notes[1] ? 'up' : 'down');
+    const rhythm = (pattern, steps) => stabs(makeState({
+        playbackMode: 'stab', strumDirection: 'alternating', steps: pattern.length,
+        euclidean: { steps: pattern.length, hits: pattern.filter(Boolean).length, rotation: 0, pattern }
+    }), steps).map(direction);
+    const four = Array.from({ length: 16 }, (_, i) => i % 4 === 0);
+    assert.deepEqual(rhythm(four, 16), ['up', 'down', 'up', 'down']);
+    const tresillo = [true, false, false, true, false, false, true, false];
+    assert.deepEqual(rhythm(tresillo, 16), ['up', 'down', 'up', 'down', 'up', 'down'], 'across the loop point too');
+});
+
+test('a curve that follows the rotation starts where the pattern does', () => {
+    // Regression: it turned the opposite way.
+    for (const rotation of [0, 2, 5, 10]) {
+        const s = makeState({
+            steps: 16, curveSyncRotation: true,
+            velocity: { mode: 'curve', curveType: 'linear-ascending', curveMin: 1, curveMax: 127 }
+        });
+        s.euclidean.rotation = rotation;
+        const velocities = Array.from({ length: 16 }, (_, i) => { s.tickCount = i * 6; return computeStepNotes(s).notes[0].velocity; });
+        assert.equal(velocities.indexOf(Math.min(...velocities)), rotation, `rotation ${rotation}`);
+    }
+});
+
+test('starting over puts the in-order progression and the highlight on its first chord', () => {
+    // Regression: Start reset the position but not the highlighted pad.
+    const s = bluesState();
+    for (let i = 0; i < 5; i++) advanceBarChord(s);
+    s.chordOverrideIndex = 3;
+    restartProgression(s);
+    assert.deepEqual([s.progressionPos, s.currentChordIndex, s.chordOverrideIndex], [0, 0, null]);
+
+    const harmonic = bluesState();
+    harmonic.chordOrderMode = 'harmonic';
+    harmonic.currentChordIndex = 2;
+    restartProgression(harmonic);
+    assert.equal(harmonic.currentChordIndex, 2, 'the harmonic mode carries on from where it is');
+});
+
+test('in stab mode the chord sequencer is heard even when the order is "in order"', () => {
+    // Regression: the in-order chord won over the sequencer's and never moved.
+    const s = bluesState();
+    s.playbackMode = 'stab';
+    s.chordSequencing = { enabled: true, euclidean: { hits: 2, steps: 2, rotation: 0, pattern: [true, true] }, stepIndex: 0 };
+    const heard = [2, 1].map(index => {
+        advanceStabChord(s, { getNextChord: () => index });
+        return stabs(s, 1)[0][0];
+    });
+    assert.deepEqual(heard, [67, 65]);
 });

@@ -13,9 +13,50 @@
  * 3. Functional Harmony: Music theory-based transitions
  * 4. Root Melody: Arpeggio pattern through root notes
  * 5. Voice Leading: Optimize voice leading distance
+ *
+ * A pattern plays to its end before anything else happens. Then it repeats
+ * if Lock Pattern is on, and a new one is generated otherwise.
+ *
+ * A palette often holds one chord on several pads (the template's own, then
+ * another voicing of it), and many chords over one bass note. So the methods
+ * go by a chord's root, not its lowest note, and treat pads that sound the
+ * same chord as that one chord.
  */
 
 import { analyzeVoiceLeading } from './modules/harmony.js';
+
+/**
+ * Pitch class (0-11) of a chord's root. palette.js states it; a chord without
+ * one falls back to its lowest note, which is right in root position only.
+ */
+export function chordRoot(chord) {
+    if (Number.isInteger(chord?.root)) return chord.root;
+    if (!chord?.notes?.length) return 0;
+    return Math.min(...chord.notes) % 12;
+}
+
+/** The same string for two pads that sound the same chord, in any voicing. */
+function chordIdentity(chord) {
+    const pitchClasses = [...new Set((chord?.notes ?? []).map(n => n % 12))].sort((a, b) => a - b);
+    return `${chordRoot(chord)}:${pitchClasses.join()}`;
+}
+
+/**
+ * One pad for each root in the palette: the first that has it, so that the
+ * progression's own chords come before the extrapolated ones.
+ * @returns {Array<{idx: number, root: number}>} In pad order
+ */
+function padsByRoot(chordPalette) {
+    const seen = new Set();
+    const pads = [];
+    chordPalette.forEach((chord, idx) => {
+        const root = chordRoot(chord);
+        if (seen.has(root)) return;
+        seen.add(root);
+        pads.push({ idx, root });
+    });
+    return pads;
+}
 
 // ============================================================================
 // Chord Progression Sequencer Class
@@ -74,18 +115,46 @@ export class ChordProgressionSequencer {
      * @returns {number} - Next chord index
      */
     getNextChord(chordPalette) {
-        // Generate sequence if needed
-        if (!this.lockPattern || this.sequence.length === 0) {
-            this.sequence = this.generateSequence(chordPalette);
+        if (this.sequencePosition >= this.sequence.length) {
+            // The pattern has been played through (or there is none yet)
+            if (!this.lockPattern || this.sequence.length === 0) {
+                this.sequence = this.generateSequence(chordPalette);
+            }
             this.sequencePosition = 0;
         }
+        if (this.sequence.length === 0) return 0;
 
-        // Get next chord from sequence
         const chordIndex = this.sequence[this.sequencePosition];
-        this.sequencePosition = (this.sequencePosition + 1) % this.sequence.length;
+        this.sequencePosition++;
         this.lastChordIndex = chordIndex;
 
         return chordIndex;
+    }
+
+    /** Settings and current pattern, for another instance's applySettings(). */
+    exportSettings() {
+        return {
+            method: this.method,
+            patternLength: this.patternLength,
+            lockPattern: this.lockPattern,
+            rootMelodyPattern: this.rootMelodyPattern,
+            circleFifthsDirection: this.circleFifthsDirection,
+            voiceLeadingOptimization: this.voiceLeadingOptimization,
+            sequence: this.sequence.slice()
+        };
+    }
+
+    /**
+     * Take over another instance's settings and pattern: the page's instance
+     * shows the pattern, the scheduler worker's plays it. A pattern that is
+     * already playing carries on where it is; a different one starts over.
+     */
+    applySettings({ sequence, ...settings }) {
+        Object.assign(this, settings);
+        if (sequence && sequence.join() !== this.sequence.join()) {
+            this.sequence = sequence.slice();
+            this.sequencePosition = 0;
+        }
     }
 
     /**
@@ -112,15 +181,12 @@ export class ChordProgressionSequencer {
     generateRandomSequence(chordPalette, length) {
         const sequence = [];
         const availableIndices = chordPalette.map((_, i) => i);
+        const identities = chordPalette.map(chordIdentity);
 
         for (let i = 0; i < length; i++) {
             // Weighted random: avoid immediate repeats
-            let weights = availableIndices.map(idx => {
-                if (sequence.length > 0 && idx === sequence[sequence.length - 1]) {
-                    return 0.1; // Low weight for immediate repeat
-                }
-                return 1;
-            });
+            const last = sequence.length > 0 ? identities[sequence[sequence.length - 1]] : null;
+            const weights = identities.map(identity => (identity === last ? 0.1 : 1));
 
             const selected = this.weightedRandom(availableIndices, weights);
             sequence.push(selected);
@@ -134,14 +200,13 @@ export class ChordProgressionSequencer {
     // ========================================================================
 
     generateCircleFifthsSequence(chordPalette, length) {
-        // Sort chords by circle of fifths position
-        const indexed = chordPalette.map((chord, idx) => ({
-            idx,
-            root: this.getChordRoot(chord),
-            fifthPosition: this.getCircleOfFifthsPosition(this.getChordRoot(chord))
+        // One chord per root, by position on the circle clockwise from pad 1's
+        const origin = this.getCircleOfFifthsPosition(chordRoot(chordPalette[0]));
+        const indexed = padsByRoot(chordPalette).map(pad => ({
+            ...pad,
+            fifthPosition: (this.getCircleOfFifthsPosition(pad.root) - origin + 12) % 12
         }));
 
-        // Sort by fifth position
         indexed.sort((a, b) => a.fifthPosition - b.fifthPosition);
 
         const sequence = [];
@@ -191,6 +256,8 @@ export class ChordProgressionSequencer {
             function: this.determineChordFunction(chord, key)
         }));
 
+        const identities = chordPalette.map(chordIdentity);
+
         const sequence = [];
         let currentIdx = 0; // Start with first chord (usually tonic)
         sequence.push(currentIdx);
@@ -200,7 +267,7 @@ export class ChordProgressionSequencer {
 
             // Get weighted transitions based on function
             const weights = chordFunctions.map((cf, idx) => {
-                if (idx === currentIdx) return 0.1; // Avoid immediate repeat
+                if (identities[idx] === identities[currentIdx]) return 0.1; // Avoid immediate repeat
                 return this.getFunctionalTransitionWeight(currentFunc, cf.function);
             });
 
@@ -221,8 +288,7 @@ export class ChordProgressionSequencer {
         // Count root notes
         const rootCounts = new Array(12).fill(0);
         chordPalette.forEach(chord => {
-            const root = this.getChordRoot(chord);
-            rootCounts[root % 12]++;
+            rootCounts[chordRoot(chord)]++;
         });
 
         // Find most common root (likely tonic)
@@ -243,8 +309,7 @@ export class ChordProgressionSequencer {
      * Returns: 'tonic', 'subdominant', 'dominant', 'other'
      */
     determineChordFunction(chord, key) {
-        const root = this.getChordRoot(chord);
-        const degreeFromKey = (root - key + 12) % 12;
+        const degreeFromKey = (chordRoot(chord) - key + 12) % 12;
 
         // Map scale degrees to functions
         const functionMap = {
@@ -300,13 +365,11 @@ export class ChordProgressionSequencer {
     // ========================================================================
 
     generateRootMelodySequence(chordPalette, length) {
-        // Sort chords by root pitch
-        const indexed = chordPalette.map((chord, idx) => ({
-            idx,
-            root: this.getChordRoot(chord)
-        }));
-
-        indexed.sort((a, b) => (a.root % 12) - (b.root % 12));
+        // One chord per root, by pitch upwards from pad 1's root: the melody
+        // keeps its shape when the key changes
+        const origin = chordRoot(chordPalette[0]);
+        const height = pad => (pad.root - origin + 12) % 12;
+        const indexed = padsByRoot(chordPalette).sort((a, b) => height(a) - height(b));
 
         const sequence = [];
 
@@ -398,6 +461,7 @@ export class ChordProgressionSequencer {
     generateVoiceLeadingSequence(chordPalette, length) {
         if (chordPalette.length === 0) return [];
 
+        const identities = chordPalette.map(chordIdentity);
         const sequence = [];
         let currentIdx = 0; // Start with first chord
         sequence.push(currentIdx);
@@ -405,9 +469,18 @@ export class ChordProgressionSequencer {
         for (let i = 1; i < length; i++) {
             const currentChord = chordPalette[currentIdx];
 
-            // Score all other chords by voice leading distance
+            // Prefer chords the pattern has not visited: the closest chord to
+            // the closest chord is the one just left, and the pattern would
+            // swing between the two
+            const visited = new Set(sequence.map(idx => identities[idx]));
+            if (identities.every(identity => visited.has(identity))) {
+                visited.clear();
+                visited.add(identities[currentIdx]);
+            }
+
+            // Score the others by voice leading distance
             const scores = chordPalette.map((chord, idx) => {
-                if (idx === currentIdx) return { idx, score: -Infinity }; // Avoid repeat
+                if (visited.has(identities[idx])) return { idx, score: -Infinity };
 
                 const analysis = analyzeVoiceLeading(currentChord.notes, chord.notes);
                 if (!analysis) return { idx, score: 0 };
@@ -418,6 +491,11 @@ export class ChordProgressionSequencer {
                     distance: this.calculateVoiceLeadingDistance(currentChord.notes, chord.notes)
                 };
             }).filter(s => s.score !== -Infinity);
+
+            if (scores.length === 0) { // A palette of one chord
+                sequence.push(currentIdx);
+                continue;
+            }
 
             // Select based on optimization goal
             let selected;
@@ -431,7 +509,7 @@ export class ChordProgressionSequencer {
                 case 'interesting':
                     // Not smoothest, but within threshold (variety with coherence)
                     scores.sort((a, b) => a.distance - b.distance);
-                    const threshold = Math.min(3, Math.floor(scores.length / 3));
+                    const threshold = Math.max(1, Math.min(3, Math.floor(scores.length / 3)));
                     selected = scores[Math.floor(Math.random() * threshold)].idx;
                     break;
 
@@ -477,17 +555,6 @@ export class ChordProgressionSequencer {
     // ========================================================================
 
     /**
-     * Get root note of a chord (lowest note pitch class)
-     */
-    getChordRoot(chord) {
-        if (!chord || !chord.notes || chord.notes.length === 0) {
-            return 0;
-        }
-        // Return lowest note as root
-        return Math.min(...chord.notes);
-    }
-
-    /**
      * Weighted random selection
      * @param {Array} items - Items to choose from
      * @param {Array} weights - Weights for each item
@@ -517,22 +584,10 @@ export class ChordProgressionSequencer {
             return 'No sequence';
         }
 
-        const chordNames = this.sequence.map(idx => {
-            const chord = chordPalette[idx];
-            if (!chord) return '?';
+        const chordNames = this.sequence.map(idx => chordPalette[idx]?.name || '?');
 
-            // Try to get chord name from analysis
-            if (chord.analysis && chord.analysis.name) {
-                return chord.analysis.name;
-            }
-
-            // Fallback: show root note
-            const root = this.getChordRoot(chord);
-            const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-            return noteNames[root % 12];
-        });
-
-        return chordNames.join(' → ') + ' → (loop)';
+        // Unlocked, the pattern is only good until its end
+        return chordNames.join(' → ') + (this.lockPattern ? ' → (loop)' : ' → …');
     }
 }
 

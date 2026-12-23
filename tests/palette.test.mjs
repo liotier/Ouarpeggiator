@@ -33,7 +33,18 @@ function assertChord(chord, where) {
     assert.ok(FAMILIES.has(chord.family), `${where}: family ${chord.family}`);
     assert.equal(chord.noteNames.length, chord.notes.length, `${where}: spelled notes`);
     assert.equal(chord.extrapolated, !chord.isProgressionChord, `${where}: flags`);
+    assert.ok(chord.notes.some(n => n % 12 === chord.root), `${where}: root ${chord.root} is not in the chord`);
 }
+
+test('the root is stated, whatever the inversion', () => {
+    const inKey = (key, i) => buildPalettes({ key, mode: 'Major', progression: 'I—V—vi—IV', generationMode: 'template' })
+        .map(variant => variant.chords[i].root);
+    for (let key = 0; key < 12; key++) {
+        [0, 7, 9, 5].forEach((degree, i) => {
+            for (const root of inKey(key, i)) assert.equal(root, (key + degree) % 12, `key ${key}, pad ${i + 1}`);
+        });
+    }
+});
 
 // ---------------------------------------------------------------------------
 // locale.js

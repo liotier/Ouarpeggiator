@@ -368,7 +368,7 @@
                         <div class="control-row stab-controls" id="stabControls" style="display: none;">
                             <div class="filter-group">
                                 <label for="strumSpeed">Strum Speed: <span id="strumSpeedValue">0</span>ms</label>
-                                <input type="range" id="strumSpeed" min="0" max="100" value="0" title="Delay between notes in a chord stab. 0 = instant, 100 = spread arpeggio-like">
+                                <input type="range" id="strumSpeed" min="0" max="100" value="0" title="Time from the first to the last note of a chord stab. 0 = all at once, 100 = spread like a slow strum">
                             </div>
                             <div class="filter-group">
                                 <span class="field-label" id="strumDirectionLabel">Strum Direction</span>
@@ -509,7 +509,7 @@
                         <div class="control-row">
                             <div class="filter-group">
                                 <label>
-                                    <input type="checkbox" id="lockPattern">
+                                    <input type="checkbox" id="lockPattern" title="Locked: the same chords repeat. Unlocked: new ones are chosen each time the pattern ends">
                                     Lock Pattern
                                 </label>
                                 <button id="regeneratePattern" class="secondary" title="Generate new chord sequence">🔄 Regenerate</button>
