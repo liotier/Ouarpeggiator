@@ -36,6 +36,17 @@ function assertChord(chord, where) {
     assert.ok(chord.notes.some(n => n % 12 === chord.root), `${where}: root ${chord.root} is not in the chord`);
 }
 
+test('colours are measured from the tonic, which need not be on pad 1', () => {
+    const symbolOf = v => v.chords[v.tonicIndex].symbol;
+    const build = (progression, category) => buildPalettes({ key: 2, mode: 'Major', progression, category, generationMode: 'template' });
+    for (const v of build('ii—V—I')) assert.match(symbolOf(v), /^I(?![IV])/, v.name);
+    for (const v of build('vi—IV—I—V')) assert.match(symbolOf(v), /^I(?![IV])/, v.name);
+    for (const mode of ['Dorian', 'Whole Tone']) {
+        const [v] = buildPalettes({ key: 0, mode, generationMode: 'scale' });
+        assert.equal(v.tonicIndex, 0, mode);
+    }
+});
+
 test('the root is stated, whatever the inversion', () => {
     const inKey = (key, i) => buildPalettes({ key, mode: 'Major', progression: 'I—V—vi—IV', generationMode: 'template' })
         .map(variant => variant.chords[i].root);

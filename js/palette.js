@@ -26,7 +26,7 @@ import {
     getChordSuffix,
     MATCHER_QUALITY_TYPES
 } from './modules/musicTheory.js';
-import { generateVariants, compatibleKeysAndModes } from './modules/generation.js';
+import { generateVariants, compatibleKeysAndModes, tonicPad } from './modules/generation.js';
 import { t, has } from './locale.js';
 
 /** The generator's name for a key index 0-11 ('C', 'C♯/D♭', ...). */
@@ -125,7 +125,8 @@ function writtenProgression(progression, key, mode, tonality, chords) {
  *   The Chord Matcher's chords: the generator puts them on the pads and flags
  *   them (isChordMatcherChord)
  * @returns {Array<{name: string, description: string, chords: Object[],
- *   baseChordCount: number, progressionChords: Object[]}>}
+ *   tonicIndex: number, baseChordCount: number, progressionChords: Object[]}>}
+ *   tonicIndex: the pad the others are coloured against
  */
 export function buildPalettes({ key, mode, progression, category = null, generationMode, chordRequirements = [] }) {
     const name = keyName(key);
@@ -140,6 +141,7 @@ export function buildPalettes({ key, mode, progression, category = null, generat
             name: say('variants.scaleExploration.label', 'Scale'),
             description: say('variants.scaleExploration.tooltip'),
             chords,
+            tonicIndex: variant.pads.indexOf(tonicPad(variant.pads)),
             baseChordCount: degrees,
             progressionChords: chords.slice(0, degrees).map(c => ({ notes: c.notes.slice(), symbol: c.symbol }))
         }];
@@ -157,6 +159,7 @@ export function buildPalettes({ key, mode, progression, category = null, generat
             name: styles.join(' + '),
             description: styles.map(style => say(`variants.${style}.tooltip`)).filter(Boolean).join(' '),
             chords,
+            tonicIndex: variant.pads.indexOf(tonicPad(variant.pads)),
             baseChordCount: chords.filter(c => c.isProgressionChord).length,
             progressionChords: writtenProgression(progression, name, mode, tonality, chords)
         };
