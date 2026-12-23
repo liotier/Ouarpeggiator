@@ -743,6 +743,9 @@ button:disabled {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     max-width: 100%;
+    /* A fieldset would otherwise have a border and refuse to shrink */
+    min-width: 0;
+    border: none;
 }
 
 .chord-pad {
@@ -1644,5 +1647,15 @@ button.primary.sparkle::before {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+
+    /* The rule above does not reach the inside of a slider */
+    input[type="range"]::-webkit-slider-thumb {
+        transition: none;
+    }
+
+    .chord-pad:active,
+    button:active {
+        transition: none;
     }
 }
