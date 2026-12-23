@@ -153,9 +153,13 @@ function selectInputDevice(deviceId) {
  */
 function selectOutputDevice(deviceId) {
     if (!midiAccess) {
-        console.warn('MIDI not initialized');
-        return false;
+        // Nothing to deselect, and nothing wrong with that
+        if (deviceId) console.warn('MIDI not initialized');
+        return !deviceId;
     }
+
+    // Leave nothing sounding on the port being left (a pad's preview, say)
+    if (midiOutput && midiOutput.id !== deviceId) stopAllNotes();
 
     if (!deviceId) {
         midiOutput = null;

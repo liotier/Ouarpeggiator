@@ -9,7 +9,7 @@
  *
  * NOTE: this module has runtime-safe circular imports with chordProgression
  * (renderChordGrid) and ui (renderChordChangeCircle / regenerateChordChangePattern
- * / updateProgressionPreview) — the sequencer notifies the view. These are only
+ * / updateProgressionPreview / showProgressionPreview) — the sequencer notifies the view. These are only
  * ever called at runtime (never during module evaluation), which ESM supports.
  */
 
@@ -20,6 +20,7 @@ import {
     isStabSequencerActive,
     advanceBarChord,
     advanceStabChord,
+    restartProgression,
     computeStepNotes
 } from './sequencerCore.js';
 import { euclidean, rotatePattern } from './euclidean.js';
@@ -29,7 +30,7 @@ import * as PianoRoll from './pianoRoll.js';
 import * as EuclideanCircle from './euclideanCircle.js';
 import ChordProgressionSequencer from './chordProgressionSequencer.js';
 import { renderChordGrid } from './chordProgression.js';
-import { renderChordChangeCircle, regenerateChordChangePattern, updateProgressionPreview } from './ui.js';
+import { renderChordChangeCircle, regenerateChordChangePattern, updateProgressionPreview, showProgressionPreview } from './ui.js';
 
 // Juno-106 window integration. The emulator only accepts messages from, and
 // only answers to, this origin (see README, "Juno-106 protocol").
@@ -142,6 +143,10 @@ function initNoteSchedulerWorker() {
         noteSchedulerWorker.onmessage = function(e) {
             const { type, note, velocity, gateLength, chordIndex } = e.data;
 
+            // Messages still under way when the output was changed. Note-offs
+            // go through all the same: the Juno-106 may be holding the note.
+            if (appState.outputMode !== 'juno106' && type !== 'noteOff') return;
+
             if (type === 'noteOn') {
                 sendToJuno106({ type: 'noteOn', value: note });
                 // Update piano roll visualization
@@ -159,6 +164,10 @@ function initNoteSchedulerWorker() {
                 if (e.data.chordSequencingStepIndex !== undefined) {
                     appState.chordSequencing.stepIndex = e.data.chordSequencingStepIndex;
                     renderChordChangeCircle();
+                }
+                if (e.data.sequence) {
+                    ChordProgressionSequencer.sequence = e.data.sequence;
+                    showProgressionPreview();
                 }
             } else if (type === 'tick') {
                 // Mirror the worker's step position so the Euclidean circle's
@@ -197,8 +206,8 @@ function startPlayback() {
     appState.isPlaying = true;
     appState.tickCount = 0;
     appState.euclideanStepIndex = 0;
-    appState.progressionPos = 0;
-    appState.chordOverrideIndex = null;
+    restartProgression(appState);
+    renderChordGrid();
 
     regeneratePattern();
 
@@ -264,14 +273,7 @@ function startPlayback() {
                     strumDirection: appState.strumDirection,
                     outputMode: appState.outputMode,
                     chordSequencing: appState.chordSequencing,
-                    sequencerSettings: {
-                        method: ChordProgressionSequencer.method,
-                        patternLength: ChordProgressionSequencer.patternLength,
-                        lockPattern: ChordProgressionSequencer.lockPattern,
-                        rootMelodyPattern: ChordProgressionSequencer.rootMelodyPattern,
-                        circleFifthsDirection: ChordProgressionSequencer.circleFifthsDirection,
-                        voiceLeadingOptimization: ChordProgressionSequencer.voiceLeadingOptimization
-                    }
+                    sequencerSettings: ChordProgressionSequencer.exportSettings()
                 }
             });
 
@@ -444,7 +446,10 @@ function executeStep() {
     // Stab-mode chord sequencer advancement (shared core decides; host renders)
     const stab = advanceStabChord(appState, ChordProgressionSequencer);
     if (stab.ran) {
-        if (stab.changed) renderChordGrid();
+        if (stab.changed) {
+            renderChordGrid();
+            showProgressionPreview();
+        }
         renderChordChangeCircle();
     }
 
@@ -620,16 +625,6 @@ function applyTempoChange() {
 }
 
 /**
- * The Stab Mode "Regenerate" button: the worker keeps its own sequencer
- * instance, so it has to be asked to regenerate too.
- */
-function regenerateWorkerSequencer() {
-    if (appState.isPlaying && noteSchedulerWorker) {
-        noteSchedulerWorker.postMessage({ type: 'regenerateSequencer' });
-    }
-}
-
-/**
  * Push a live parameter change to the note scheduler worker while playing.
  * Only sends user-facing params — never playback-position fields (tickCount,
  * euclideanStepIndex, currentChordIndex), which the worker owns and advances
@@ -642,25 +637,25 @@ function syncWorkerParam(data) {
 }
 
 /**
- * Push a freshly generated/switched chord progression to the worker, and force
- * its Stab Mode sequencer to regenerate — a stale sequence holds indices into
- * the OLD palette, which would point at the wrong chords once swapped in.
+ * Push a freshly generated/switched chord progression to the worker, with a new
+ * Stab Mode pattern — the old one, locked or not, holds indices into the OLD
+ * palette, which would point at the wrong chords once swapped in.
  */
 function syncChordProgressionToWorker() {
     // A pad-click override holds a palette *index*; after a regeneration that
     // index addresses a different chord, so it must not survive the swap.
     appState.chordOverrideIndex = null;
+    ChordProgressionSequencer.regenerate(appState.chordProgression);
+    showProgressionPreview();
     syncWorkerParam({
         chordProgression: appState.chordProgression,
         currentChordIndex: appState.currentChordIndex,
         progressionLength: appState.progressionLength,
         orderedProgression: appState.orderedProgression,
         progressionPos: appState.progressionPos,
-        chordOverrideIndex: null
+        chordOverrideIndex: null,
+        sequencerSettings: ChordProgressionSequencer.exportSettings()
     });
-    if (appState.isPlaying && noteSchedulerWorker) {
-        noteSchedulerWorker.postMessage({ type: 'regenerateSequencer' });
-    }
     // Clear the piano roll's rolling history so it doesn't show a blend of the
     // old and new progressions' notes for the ~6s until the old ones scroll off.
     if (appState.isPlaying) {
@@ -693,19 +688,37 @@ function jumpToChord(index) {
 
 /**
  * Push the Stab Mode chord sequencer's settings (method, pattern length, etc.)
- * to the worker's own ChordProgressionSequencer instance.
+ * and pattern to the worker's own ChordProgressionSequencer instance.
  */
 function syncSequencerSettings() {
+    syncWorkerParam({ sequencerSettings: ChordProgressionSequencer.exportSettings() });
+}
+
+/** The Chord Motion buttons: "in order" starts from the first chord. */
+function setChordOrderMode(mode) {
+    appState.chordOrderMode = mode;
+    restartProgression(appState);
+    renderChordGrid();
     syncWorkerParam({
-        sequencerSettings: {
-            method: ChordProgressionSequencer.method,
-            patternLength: ChordProgressionSequencer.patternLength,
-            lockPattern: ChordProgressionSequencer.lockPattern,
-            rootMelodyPattern: ChordProgressionSequencer.rootMelodyPattern,
-            circleFifthsDirection: ChordProgressionSequencer.circleFifthsDirection,
-            voiceLeadingOptimization: ChordProgressionSequencer.voiceLeadingOptimization
-        }
+        chordOrderMode: mode,
+        progressionPos: appState.progressionPos,
+        currentChordIndex: appState.currentChordIndex,
+        chordOverrideIndex: null
     });
+}
+
+/**
+ * Change the output. While playing, playback stops on the old output and starts
+ * again on the new one: the old one gets its note-offs and Stop, and the new one
+ * a Start on our first beat, without which a clock follower would run out of
+ * phase. The Juno-106 also runs on another clock (its worker) than the others.
+ * @param {() => void} select - Makes the new output current
+ */
+function switchOutput(select) {
+    const wasPlaying = appState.isPlaying;
+    if (wasPlaying) stopPlayback();
+    select();
+    if (wasPlaying) startPlayback();
 }
 
 function sendToJuno106(msg) {
@@ -717,7 +730,7 @@ function sendToJuno106(msg) {
         const wasReady = junoReady;
         junoReady = false;
 
-        if (!junoDisconnectNotified) {
+        if (!junoDisconnectNotified && appState.outputMode === 'juno106') {
             junoDisconnectNotified = true;
             setJunoStatus(
                 wasReady
@@ -785,7 +798,8 @@ export {
     syncSequencerSettings,
     jumpToChord,
     applyTempoChange,
-    regenerateWorkerSequencer,
+    setChordOrderMode,
+    switchOutput,
     launchJuno106,
     clearJunoStatus
 };

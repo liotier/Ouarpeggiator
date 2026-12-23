@@ -198,12 +198,15 @@ function processPendingNoteOffs() {
  */
 function executeStep() {
     // Stab-mode chord sequencer advancement (shared core decides; host reports)
+    const pattern = chordSequencer.sequence;
     const stab = advanceStabChord(state, chordSequencer);
     if (stab.ran) {
         self.postMessage({
             type: 'chordUpdate',
             currentChordIndex: state.currentChordIndex,
-            chordSequencingStepIndex: state.chordSequencing.stepIndex
+            chordSequencingStepIndex: state.chordSequencing.stepIndex,
+            // A new chord pattern: the page shows what is being played
+            sequence: chordSequencer.sequence === pattern ? undefined : chordSequencer.sequence
         });
     }
 
@@ -289,7 +292,7 @@ self.onmessage = function(e) {
             Object.assign(state, stateData);
 
             if (sequencerSettings) {
-                Object.assign(chordSequencer, sequencerSettings);
+                chordSequencer.applySettings(sequencerSettings);
             }
 
             // Regenerate Euclidean pattern if parameters changed
@@ -301,12 +304,6 @@ self.onmessage = function(e) {
             }
             break;
         }
-
-        case 'regenerateSequencer':
-            // Manual "regenerate" trigger — forces a fresh sequence even when
-            // lockPattern is on (mirrors ChordProgressionSequencer.regenerate()).
-            chordSequencer.regenerate(state.chordProgression);
-            break;
 
         case 'setBPM':
             state.bpm = data.bpm;

@@ -12,7 +12,7 @@ import * as MIDI from './midi.js';
 import * as PianoRoll from './pianoRoll.js';
 import * as EuclideanCircle from './euclideanCircle.js';
 import { updateSuggestions, initChordMatcherToggle, populateQualityOptions, renderSelectedChords } from './chordMatcher.js';
-import { generateProgression, populateSelects } from './chordProgression.js';
+import { generateProgression, populateSelects, initChordGrid } from './chordProgression.js';
 import { loadLocale } from './locale.js';
 import { regeneratePattern } from './transport.js';
 import { bindControls, regenerateChordChangePattern, renderVelocityControls, renderGateControls, updatePlaybackModeUI, renderSequenceMethodControls } from './ui.js';
@@ -29,6 +29,7 @@ async function initialize() {
     // Bind all controls first (no rendering)
     bindControls();
     initChordMatcherToggle();
+    initChordGrid();
 
     // The template and mode dropdowns, and every chord's name and description,
     // come from the Chord Progression Generator's catalogue and English texts.

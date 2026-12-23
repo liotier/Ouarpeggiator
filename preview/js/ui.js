@@ -15,7 +15,8 @@ import * as PianoRoll from './pianoRoll.js';
 import * as EuclideanCircle from './euclideanCircle.js';
 import ChordProgressionSequencer from './chordProgressionSequencer.js';
 import { generateProgression, switchVariant, triggerSparkle } from './chordProgression.js';
-import { switchGenerationMode } from './chordMatcher.js';
+import { switchGenerationMode, updateSuggestions } from './chordMatcher.js';
+import { wrapRotation } from './settingsSchema.js';
 import {
     startPlayback,
     stopPlayback,
@@ -23,7 +24,8 @@ import {
     syncWorkerParam,
     syncSequencerSettings,
     applyTempoChange,
-    regenerateWorkerSequencer,
+    setChordOrderMode,
+    switchOutput,
     launchJuno106,
     clearJunoStatus
 } from './transport.js';
@@ -69,6 +71,7 @@ function bindControls() {
     // Key select - auto-regenerate on change
     document.getElementById('keySelect').addEventListener('change', function() {
         appState.key = Number.parseInt(this.value);
+        updateSuggestions();
         if (appState.hasGeneratedOnce) {
             triggerSparkle();
             generateProgression();
@@ -88,6 +91,7 @@ function bindControls() {
     // Mode select - auto-regenerate on change
     document.getElementById('modeSelect').addEventListener('change', function() {
         appState.mode = this.value;
+        updateSuggestions();
         if (appState.hasGeneratedOnce) {
             triggerSparkle();
             generateProgression();
@@ -107,27 +111,29 @@ function bindControls() {
         const value = this.value;
         const audioConfig = document.getElementById('audioConfig');
 
-        if (value === 'audio') {
-            // Browser tone selected
-            appState.outputMode = 'audio';
-            MIDI.selectOutputDevice(''); // Deselect MIDI device
-            audioConfig.style.display = 'block';
-            Audio.initAudio();
-            clearJunoStatus();
-        } else if (value.startsWith('midi:')) {
-            // MIDI device selected
-            const deviceId = value.substring(5);
-            appState.outputMode = 'midi';
-            MIDI.selectOutputDevice(deviceId);
-            audioConfig.style.display = 'none';
-            clearJunoStatus();
-        } else if (value === 'juno106') {
-            // Juno-106 selected
-            appState.outputMode = 'juno106';
-            MIDI.selectOutputDevice('');
-            audioConfig.style.display = 'none';
-            launchJuno106();
-        }
+        switchOutput(() => {
+            if (value === 'audio') {
+                // Browser tone selected
+                appState.outputMode = 'audio';
+                MIDI.selectOutputDevice(''); // Deselect MIDI device
+                audioConfig.style.display = 'block';
+                Audio.initAudio();
+                clearJunoStatus();
+            } else if (value.startsWith('midi:')) {
+                // MIDI device selected
+                const deviceId = value.substring(5);
+                appState.outputMode = 'midi';
+                MIDI.selectOutputDevice(deviceId);
+                audioConfig.style.display = 'none';
+                clearJunoStatus();
+            } else if (value === 'juno106') {
+                // Juno-106 selected
+                appState.outputMode = 'juno106';
+                MIDI.selectOutputDevice('');
+                audioConfig.style.display = 'none';
+                launchJuno106();
+            }
+        });
     });
 
     // Synth waveform
@@ -146,21 +152,10 @@ function bindControls() {
     document.getElementById('stepsSlider').addEventListener('input', function() {
         appState.euclidean.steps = Number.parseInt(this.value);
         document.getElementById('stepsValue').textContent = this.value;
-        document.getElementById('rotationSlider').max = appState.euclidean.steps - 1;
+        fitToSteps(appState.euclidean, 'hits', 'rotation');
 
         // Sync chord progression steps ONLY if locked
-        if (appState.chordSequencing.stepsLocked) {
-            appState.chordSequencing.euclidean.steps = appState.euclidean.steps;
-        }
-
-        // Constrain hits to not exceed steps
-        const hitsSlider = document.getElementById('hitsSlider');
-        hitsSlider.max = appState.euclidean.steps;
-        if (appState.euclidean.hits > appState.euclidean.steps) {
-            appState.euclidean.hits = appState.euclidean.steps;
-            hitsSlider.value = appState.euclidean.steps;
-            document.getElementById('hitsValue').textContent = appState.euclidean.steps;
-        }
+        if (appState.chordSequencing.stepsLocked) lockChordSteps();
 
         regeneratePattern();
         regenerateChordChangePattern();
@@ -271,8 +266,7 @@ function bindControls() {
     document.querySelectorAll('.chord-order-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             setActiveRadioButton('.chord-order-btn', this);
-            appState.chordOrderMode = this.dataset.value;
-            syncWorkerParam({ chordOrderMode: appState.chordOrderMode });
+            setChordOrderMode(this.dataset.value);
         });
     });
 
@@ -358,6 +352,37 @@ function bindControls() {
 }
 
 /**
+ * After a change of steps, keep hits and rotation within them: ranges, values,
+ * labels and state. The rotation wraps, as the pattern does.
+ * @param {{hits: number, steps: number, rotation: number}} rhythm - In state
+ * @param {string} hitsId - The hits control: slider 'x' or 'xSlider', label 'xValue'
+ * @param {string} rotationId - The rotation control, likewise
+ */
+function fitToSteps(rhythm, hitsId, rotationId) {
+    rhythm.hits = Math.min(rhythm.hits, rhythm.steps);
+    rhythm.rotation = wrapRotation(rhythm.rotation, rhythm.steps);
+    for (const [id, max, value] of [[hitsId, rhythm.steps, rhythm.hits], [rotationId, rhythm.steps - 1, rhythm.rotation]]) {
+        const slider = document.getElementById(`${id}Slider`) || document.getElementById(id);
+        if (!slider) continue;
+        slider.max = max;
+        slider.value = value;
+        document.getElementById(`${id}Value`).textContent = value;
+    }
+}
+
+/** Give the chord changes the main pattern's step count. */
+function lockChordSteps() {
+    const rhythm = appState.chordSequencing.euclidean;
+    rhythm.steps = appState.euclidean.steps;
+    const slider = document.getElementById('chordChangeSteps');
+    if (slider) {
+        slider.value = rhythm.steps;
+        document.getElementById('chordChangeStepsValue').textContent = rhythm.steps;
+    }
+    fitToSteps(rhythm, 'chordChangePulses', 'chordChangeRotation');
+}
+
+/**
  * Bind chord progression sequencing controls
  */
 function bindChordProgressionControls() {
@@ -376,7 +401,7 @@ function bindChordProgressionControls() {
 
             // If locking, sync steps back to main
             if (!this.checked) {
-                appState.chordSequencing.euclidean.steps = appState.euclidean.steps;
+                lockChordSteps();
                 regenerateChordChangePattern();
                 renderChordChangeCircle();
             }
@@ -392,22 +417,7 @@ function bindChordProgressionControls() {
             appState.chordSequencing.euclidean.steps = Number.parseInt(this.value);
             stepsValue.textContent = this.value;
 
-            // Update max values for dependent sliders
-            const pulsesSlider = document.getElementById('chordChangePulses');
-            const rotationSlider = document.getElementById('chordChangeRotation');
-
-            if (pulsesSlider) {
-                pulsesSlider.max = appState.chordSequencing.euclidean.steps;
-                if (appState.chordSequencing.euclidean.hits > appState.chordSequencing.euclidean.steps) {
-                    appState.chordSequencing.euclidean.hits = appState.chordSequencing.euclidean.steps;
-                    pulsesSlider.value = appState.chordSequencing.euclidean.steps;
-                    document.getElementById('chordChangePulsesValue').textContent = appState.chordSequencing.euclidean.steps;
-                }
-            }
-
-            if (rotationSlider) {
-                rotationSlider.max = appState.chordSequencing.euclidean.steps - 1;
-            }
+            fitToSteps(appState.chordSequencing.euclidean, 'chordChangePulses', 'chordChangeRotation');
 
             regenerateChordChangePattern();
             renderChordChangeCircle();
@@ -468,6 +478,7 @@ function bindChordProgressionControls() {
     if (lockCheckbox) {
         lockCheckbox.addEventListener('change', function() {
             ChordProgressionSequencer.lockPattern = this.checked;
+            showProgressionPreview();
             syncSequencerSettings();
         });
     }
@@ -477,8 +488,8 @@ function bindChordProgressionControls() {
     if (regenerateBtn) {
         regenerateBtn.addEventListener('click', function() {
             ChordProgressionSequencer.regenerate(appState.chordProgression);
-            updateProgressionPreview();
-            regenerateWorkerSequencer();
+            showProgressionPreview();
+            syncSequencerSettings();
         });
     }
 
@@ -607,26 +618,18 @@ function renderSequenceMethodControls() {
     }
 }
 
-/**
- * Update progression preview display
- */
+/** Generate a new chord pattern, unless the present one is locked, and show it. */
 function updateProgressionPreview() {
-    const previewEl = document.getElementById('progressionPreviewText');
-    if (!previewEl) return;
-
-    if (!appState.chordProgression || appState.chordProgression.length === 0) {
-        previewEl.textContent = 'Generate chords first';
-        return;
-    }
-
-    // Regenerate sequence if not locked
-    if (!ChordProgressionSequencer.lockPattern) {
+    if (!ChordProgressionSequencer.lockPattern || ChordProgressionSequencer.sequence.length === 0) {
         ChordProgressionSequencer.regenerate(appState.chordProgression);
     }
+    showProgressionPreview();
+}
 
-    // Get preview string from sequencer
-    const preview = ChordProgressionSequencer.getPreviewString(appState.chordProgression);
-    previewEl.textContent = preview;
+/** Show the chord pattern as it stands. */
+function showProgressionPreview() {
+    const previewEl = document.getElementById('progressionPreviewText');
+    if (previewEl) previewEl.textContent = ChordProgressionSequencer.getPreviewString(appState.chordProgression);
 }
 
 /**
@@ -804,6 +807,7 @@ export {
     renderChordChangeCircle,
     renderSequenceMethodControls,
     updateProgressionPreview,
+    showProgressionPreview,
     updatePlaybackModeUI,
     renderVelocityControls,
     renderGateControls
