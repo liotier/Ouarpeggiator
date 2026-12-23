@@ -18,7 +18,7 @@ const MAX_CHORDS = 16;
 
 const say = (key, fallback) => (has(key) ? t(key) : fallback);
 
-export function toggleChordMatcher() {
+function toggleChordMatcher() {
     const matcher = document.getElementById('chordMatcher');
     const expanded = matcher.classList.toggle('expanded');
     document.getElementById('chordMatcherToggle')?.setAttribute('aria-expanded', String(expanded));
@@ -54,7 +54,7 @@ function chordsChanged() {
     if (appState.hasGeneratedOnce) generateProgression();
 }
 
-export function addChordRequirement() {
+function addChordRequirement() {
     const noteSelect = document.getElementById('chordNote');
     const qualitySelect = document.getElementById('chordQuality');
     if (!noteSelect.value || !qualitySelect.value) {
@@ -80,13 +80,13 @@ export function addChordRequirement() {
     chordsChanged();
 }
 
-export function removeChordRequirement(index) {
+function removeChordRequirement(index) {
     appState.selectedChords.splice(index, 1);
     showMatcherMessage('');
     chordsChanged();
 }
 
-export function clearChordRequirements() {
+function clearChordRequirements() {
     appState.selectedChords = [];
     showMatcherMessage('');
     chordsChanged();
@@ -164,7 +164,7 @@ export function updateSuggestions() {
 }
 
 /** Load a suggested key and mode, and rebuild the palette in them. */
-export function applySuggestion(key, mode) {
+function applySuggestion(key, mode) {
     const keySelect = document.getElementById('keySelect');
     const modeSelect = document.getElementById('modeSelect');
     keySelect.value = String(key);

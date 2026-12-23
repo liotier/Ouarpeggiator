@@ -135,8 +135,6 @@ function generateProgression() {
         const option = select.options[select.selectedIndex];
         appState.progressionTemplate = select.value;
         appState.progressionCategory = option?.dataset.genre || null;
-        const nickname = option?.textContent.match(/\(([^)]+)\)$/);
-        appState.progressionName = nickname ? nickname[1] : '';
     } else {
         appState.mode = document.getElementById('modeSelect').value;
     }
@@ -247,80 +245,74 @@ const DISTANCE_CLASSES = ['vl-smooth', 'vl-moderate', 'vl-leap'];
 function distanceClass(reference, chord) {
     const voiceLeading = analyzeVoiceLeading(reference?.notes, chord?.notes);
     if (!voiceLeading) return '';
-    return DISTANCE_CLASSES[voiceLeading.smoothness >= 4 ? 0 : voiceLeading.smoothness >= 2 ? 1 : 2];
+    if (voiceLeading.smoothness >= 4) return 'vl-smooth';
+    return voiceLeading.smoothness >= 2 ? 'vl-moderate' : 'vl-leap';
+}
+
+/**
+ * One pad of the grid.
+ * @param {Object} chord
+ * @param {number} index - Its place, from 0
+ * @param {string} voiceLeadingClass - Its distance from the tonic, '' on the tonic
+ */
+function createPad(chord, index, voiceLeadingClass) {
+    const pad = document.createElement('div');
+    pad.className = [
+        'chord-pad',
+        chord.isProgressionChord && 'progression-chord',
+        chord.isChordMatcherChord && 'chord-matcher-chord',
+        chord.extrapolated && 'extrapolated',
+        voiceLeadingClass,
+        index === appState.currentChordIndex && appState.isPlaying && 'current'
+    ].filter(Boolean).join(' ');
+
+    const displayName = (chord.name || '—') + (chord.inversion || '');
+
+    if (chord.phrase) pad.title = chord.phrase;
+    // One tab stop for the grid, on the first pad: see initChordGrid()
+    pad.setAttribute('role', 'button');
+    pad.tabIndex = index === 0 ? 0 : -1;
+    pad.setAttribute('aria-label', `${displayName} (${chord.symbol}), pad ${index + 1}`);
+
+    pad.innerHTML = `
+        <div class="chord-pad-row">
+            <div class="chord-text-column">
+                <div class="chord-name">${escapeHtml(displayName)}</div>
+                <div class="chord-quality quality-${chord.family || 'major'}">${escapeHtml(chord.quality)}</div>
+                <div class="chord-roman">${escapeHtml(chord.symbol)}</div>
+            </div>
+            <div class="chord-info-column">
+                <div class="chord-role">${escapeHtml(chord.description)}</div>
+                <div class="chord-notes">${escapeHtml((chord.noteNames || []).join(' '))}</div>
+            </div>
+        </div>
+        <div class="chord-keyboard">${generateKeyboardSVG(chord.notes)}</div>
+    `;
+
+    // Click to play chord and show proximity coloring
+    pad.addEventListener('click', () => {
+        if (chord.notes) {
+            playChordWithFeedback(index, pad);
+            showChordProximity(index);
+        }
+    });
+    return pad;
 }
 
 function renderChordGrid() {
     const grid = document.getElementById('chordGrid');
 
-    // Use DocumentFragment to batch DOM manipulations (reduces reflows from 16 to 1)
-    const fragment = document.createDocumentFragment();
-
     // Until a pad is chosen, colours show the distance from the tonic
     const tonicIndex = appState.variants[appState.currentVariantIndex]?.tonicIndex ?? 0;
     const tonicChord = appState.chordProgression[tonicIndex];
-
-    appState.chordProgression.forEach((chord, index) => {
-        const pad = document.createElement('div');
-
-        const voiceLeadingClass = index === tonicIndex ? '' : distanceClass(tonicChord, chord);
-
-        // Build class list
-        const classes = ['chord-pad'];
-        if (chord.isProgressionChord) classes.push('progression-chord');
-        if (chord.isChordMatcherChord) classes.push('chord-matcher-chord');
-        if (chord.extrapolated) classes.push('extrapolated');
-        if (voiceLeadingClass) classes.push(voiceLeadingClass);
-        if (index === appState.currentChordIndex && appState.isPlaying) classes.push('current');
-        pad.className = classes.join(' ');
-
-        const qualityClass = `quality-${chord.family || 'major'}`;
-        const displayName = (chord.name || '—') + (chord.inversion || '');
-
-        pad.dataset.notes = chord.notes ? chord.notes.join(',') : '';
-        pad.dataset.roman = chord.symbol || '';
-        pad.dataset.quality = chord.quality || '';
-        pad.dataset.role = chord.description || '';
-        pad.dataset.padId = index + 1;
-        pad.dataset.originalVlClass = voiceLeadingClass;
-        if (chord.phrase) pad.title = chord.phrase;
-        // One tab stop for the grid, on the first pad: see initChordGrid()
-        pad.setAttribute('role', 'button');
-        pad.tabIndex = index === 0 ? 0 : -1;
-        pad.setAttribute('aria-label', `${displayName} (${chord.symbol}), pad ${index + 1}`);
-
-        pad.innerHTML = `
-            <div class="chord-pad-row">
-                <div class="chord-text-column">
-                    <div class="chord-name">${escapeHtml(displayName)}</div>
-                    <div class="chord-quality ${qualityClass}">${escapeHtml(chord.quality)}</div>
-                    <div class="chord-roman">${escapeHtml(chord.symbol)}</div>
-                </div>
-                <div class="chord-info-column">
-                    <div class="chord-role">${escapeHtml(chord.description)}</div>
-                    <div class="chord-notes">${escapeHtml((chord.noteNames || []).join(' '))}</div>
-                </div>
-            </div>
-            <div class="chord-keyboard">${chord.notes ? generateKeyboardSVG(chord.notes) : ''}</div>
-        `;
-
-        // Click to play chord and show proximity coloring
-        pad.addEventListener('click', () => {
-            if (chord.notes) {
-                playChordWithFeedback(index, pad);
-                showChordProximity(index);
-            }
-        });
-
-        fragment.appendChild(pad);
-    });
+    const pads = appState.chordProgression.map((chord, index) =>
+        createPad(chord, index, index === tonicIndex ? '' : distanceClass(tonicChord, chord)));
 
     // The grid is drawn again at each chord change: a pad reached by keyboard
     // keeps the focus
     const focused = [...grid.children].indexOf(document.activeElement);
 
-    // Single DOM update instead of 16 individual appendChild calls
-    grid.replaceChildren(fragment);
+    grid.replaceChildren(...pads);
     if (grid.children[focused]) {
         grid.children[0].tabIndex = -1;
         grid.children[focused].tabIndex = 0;
@@ -330,7 +322,7 @@ function renderChordGrid() {
 
 function showChordProximity(referenceIndex) {
     const referenceChord = appState.chordProgression[referenceIndex];
-    if (!referenceChord || !referenceChord.notes) return;
+    if (!referenceChord?.notes) return;
 
     const pads = document.querySelectorAll('.chord-pad');
 
@@ -373,7 +365,7 @@ function initChordGrid() {
 
 function playChordWithFeedback(index, padElement) {
     const chord = appState.chordProgression[index];
-    if (!chord || !chord.notes) return;
+    if (!chord?.notes) return;
 
     // Visual feedback
     padElement.classList.add('playing');
@@ -410,15 +402,11 @@ function playChordWithFeedback(index, padElement) {
     }
 }
 
-
 export {
     triggerSparkle,
     generateProgression,
-    updateVariantSelector,
     switchVariant,
     renderChordGrid,
     initChordGrid,
-    playChordWithFeedback,
-    populateSelects,
-    selectProgression
+    populateSelects
 };

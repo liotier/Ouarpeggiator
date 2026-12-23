@@ -42,18 +42,14 @@ const setVal = (id, v) => {
 const setSpan = (id, v) => { const e = $(id); if (e && v != null) e.textContent = v; };
 const setChecked = (id, v) => { const e = $(id); if (e) e.checked = !!v; };
 const setMax = (id, v) => { const e = $(id); if (e && v != null) e.max = v; };
-const setActive = (selector, val) =>
-    document.querySelectorAll(selector).forEach(b => {
-        const isActive = b.dataset.value === String(val);
-        b.classList.toggle('active', isActive);
-        b.setAttribute('aria-checked', String(isActive));
-    });
+const setRadio = (name, val) =>
+    document.querySelectorAll(`input[name="${name}"]`).forEach(e => { e.checked = e.value === String(val); });
 
 // ============================================================================
 // Collect
 // ============================================================================
 
-export function collectSettings() {
+function collectSettings() {
     const s = appState;
     return {
         v: SCHEMA_VERSION,
@@ -95,111 +91,144 @@ export function collectSettings() {
 // Apply (every field optional; only what sanitizeSettings() let through)
 // ============================================================================
 
-export function applySettings(raw) {
-    const s = sanitizeSettings(raw, {
-        pattern: appState.euclidean,
-        chordPattern: appState.chordSequencing.euclidean
-    });
+/** Each slider's field: the state it sets, its control, its label and how that reads. */
+const SLIDER_FIELDS = [
+    ['oct', 'octaveSpread', 'octaveSpread', 'octaveValue'],
+    ['tr', 'transposeOctaves', 'transposeSlider', 'transposeValue', v => (v > 0 ? `+${v}` : String(v))],
+    ['bpm', 'bpm', 'bpmSlider', 'bpmValue'],
+    ['hum', 'humanization', 'humanization', 'humanizationValue'],
+    ['sw', 'swing', 'swing', 'swingValue'],
+    ['ha', 'harmonicAdherence', 'harmonicAdherence', 'harmonicAdherenceValue', v => `${v}%`],
+    ['hv', 'harmonicVariation', 'harmonicVariation', 'harmonicValue', v => `${v}%`],
+    ['rv', 'rhythmicVariation', 'rhythmicVariation', 'rhythmicValue', v => `${v}%`],
+    ['ss', 'strumSpeed', 'strumSpeed', 'strumSpeedValue']
+];
 
-    // Generation inputs (read at generate time from the DOM controls)
-    if (s.gm === 'template' || s.gm === 'scale') {
+/** Each radio group's field and the state it sets. */
+const RADIO_FIELDS = [
+    ['bpc', 'barsPerChord'], ['vl', 'voiceLeading'], ['com', 'chordOrderMode'], ['sd', 'strumDirection']
+];
+
+function applySlider(value, target, property, control, label, format = v => v) {
+    if (value == null) return;
+    target[property] = value;
+    setVal(control, value);
+    setSpan(label, format(value));
+}
+
+/** Key, mode and template: read from the controls when the palette is generated. */
+function applyGenerator(s) {
+    if (s.gm != null) {
         appState.generationMode = s.gm;
         setChecked('paletteModeRadio', s.gm === 'template');
         setChecked('scaleModeRadio', s.gm === 'scale');
-        const pc = $('paletteModeContainer'), sc = $('scaleModeContainer');
-        if (pc) pc.classList.toggle('active', s.gm === 'template');
-        if (sc) sc.classList.toggle('active', s.gm === 'scale');
+        $('paletteModeContainer')?.classList.toggle('active', s.gm === 'template');
+        $('scaleModeContainer')?.classList.toggle('active', s.gm === 'scale');
     }
-    if (s.key != null && setVal('keySelect', String(s.key))) appState.key = s.key;
-    if (s.mode != null && setVal('modeSelect', s.mode)) appState.mode = s.mode;
-    if (s.prog != null && setVal('progressionSelect', s.prog)) {
+    if (setVal('keySelect', s.key)) appState.key = s.key;
+    if (setVal('modeSelect', s.mode)) appState.mode = s.mode;
+    if (setVal('progressionSelect', s.prog)) {
         const sel = $('progressionSelect');
         const underGenre = [...sel.options].find(o => o.value === s.prog && o.dataset.genre === s.pg);
         if (underGenre) sel.selectedIndex = underGenre.index;
         appState.progressionTemplate = sel.value;
         appState.progressionCategory = sel.selectedOptions[0]?.dataset.genre || null;
     }
+}
 
-    // Euclidean pattern
-    if (s.st != null) {
-        appState.euclidean.steps = s.st;
-        setVal('stepsSlider', appState.euclidean.steps); setSpan('stepsValue', appState.euclidean.steps);
-        setMax('hitsSlider', appState.euclidean.steps);
-        setMax('rotationSlider', appState.euclidean.steps - 1);
+/**
+ * One Euclidean rhythm. The steps come first: they bound the other two
+ * sliders, which would refuse a value beyond their range.
+ * @param {{steps: number, hits: number, rotation: number}} values - All three or none
+ * @param {Object} rhythm - In state
+ * @param {Object} ids - Each control's id and its label's
+ */
+function applyRhythm(values, rhythm, ids) {
+    if (values.steps == null) return;
+    applySlider(values.steps, rhythm, 'steps', ...ids.steps);
+    setMax(ids.hits[0], values.steps);
+    setMax(ids.rotation[0], values.steps - 1);
+    applySlider(values.hits, rhythm, 'hits', ...ids.hits);
+    applySlider(values.rotation, rhythm, 'rotation', ...ids.rotation);
+}
+
+function applyChordChanges(s) {
+    if (s.cse != null) appState.chordSequencing.enabled = s.cse;
+    if (s.csl != null) {
+        appState.chordSequencing.stepsLocked = s.csl;
+        setChecked('unlockChordSteps', !s.csl);
+        const container = $('chordStepsSliderContainer');
+        if (container) container.style.display = s.csl ? 'none' : 'block';
     }
-    if (s.h != null) { appState.euclidean.hits = s.h; setVal('hitsSlider', appState.euclidean.hits); setSpan('hitsValue', appState.euclidean.hits); }
-    if (s.rot != null) { appState.euclidean.rotation = s.rot; setVal('rotationSlider', appState.euclidean.rotation); setSpan('rotationValue', appState.euclidean.rotation); }
-    if (s.oct != null) { appState.octaveSpread = s.oct; setVal('octaveSpread', appState.octaveSpread); setSpan('octaveValue', appState.octaveSpread); }
-    if (s.ano != null && setVal('noteOrder', s.ano)) appState.arpNoteOrder = s.ano;
-    if (s.fr != null) { appState.freeRunning = !!s.fr; setChecked('freeRunning', s.fr); }
-    if (s.tr != null) {
-        appState.transposeOctaves = s.tr;
-        setVal('transposeSlider', appState.transposeOctaves);
-        setSpan('transposeValue', appState.transposeOctaves > 0 ? `+${appState.transposeOctaves}` : String(appState.transposeOctaves));
+    applyRhythm({ steps: s.css, hits: s.csh, rotation: s.csr }, appState.chordSequencing.euclidean, {
+        steps: ['chordChangeSteps', 'chordChangeStepsValue'],
+        hits: ['chordChangePulses', 'chordChangePulsesValue'],
+        rotation: ['chordChangeRotation', 'chordChangeRotationValue']
+    });
+}
+
+function applySequencer(q) {
+    if (!q) return;
+    if (setVal('sequenceMethod', q.m)) ChordProgressionSequencer.method = q.m;
+    applySlider(q.pl, ChordProgressionSequencer, 'patternLength', 'patternLength', 'patternLengthValue');
+    if (q.lk != null) {
+        ChordProgressionSequencer.lockPattern = q.lk;
+        setChecked('lockPattern', q.lk);
+    }
+    // Their controls are drawn afterwards, from these values
+    if (q.rm != null) ChordProgressionSequencer.rootMelodyPattern = q.rm;
+    if (q.cf != null) ChordProgressionSequencer.circleFifthsDirection = q.cf;
+    if (q.vlo != null) ChordProgressionSequencer.voiceLeadingOptimization = q.vlo;
+}
+
+export function applySettings(raw) {
+    const s = sanitizeSettings(raw, {
+        pattern: appState.euclidean,
+        chordPattern: appState.chordSequencing.euclidean
+    });
+
+    applyGenerator(s);
+    applyRhythm({ steps: s.st, hits: s.h, rotation: s.rot }, appState.euclidean, {
+        steps: ['stepsSlider', 'stepsValue'],
+        hits: ['hitsSlider', 'hitsValue'],
+        rotation: ['rotationSlider', 'rotationValue']
+    });
+    for (const [field, ...slider] of SLIDER_FIELDS) applySlider(s[field], appState, ...slider);
+    for (const [field, property] of RADIO_FIELDS) {
+        if (s[field] == null) continue;
+        appState[property] = s[field];
+        setRadio(property, s[field]);
     }
 
-    // Timing
-    if (s.bpm != null) { appState.bpm = s.bpm; setVal('bpmSlider', appState.bpm); setSpan('bpmValue', appState.bpm); }
-    if (s.bpc != null) { appState.barsPerChord = s.bpc; setActive('.bars-btn', appState.barsPerChord); }
-    if (s.hum != null) { appState.humanization = s.hum; setVal('humanization', appState.humanization); setSpan('humanizationValue', appState.humanization); }
-    if (s.sw != null) { appState.swing = s.sw; setVal('swing', appState.swing); setSpan('swingValue', appState.swing); }
-
-    // Playback mode
-    if (s.pm === 'arpeggio' || s.pm === 'stab') {
+    if (setVal('noteOrder', s.ano)) appState.arpNoteOrder = s.ano;
+    if (s.fr != null) {
+        appState.freeRunning = s.fr;
+        setChecked('freeRunning', s.fr);
+    }
+    if (s.pm != null) {
         appState.playbackMode = s.pm;
         setChecked('arpeggioModeRadio', s.pm === 'arpeggio');
         setChecked('stabModeRadio', s.pm === 'stab');
     }
+    applyChordChanges(s);
 
-    // Variation
-    if (s.ha != null) { appState.harmonicAdherence = s.ha; setVal('harmonicAdherence', appState.harmonicAdherence); setSpan('harmonicAdherenceValue', appState.harmonicAdherence + '%'); }
-    if (s.hv != null) { appState.harmonicVariation = s.hv; setVal('harmonicVariation', appState.harmonicVariation); setSpan('harmonicValue', appState.harmonicVariation + '%'); }
-    if (s.rv != null) { appState.rhythmicVariation = s.rv; setVal('rhythmicVariation', appState.rhythmicVariation); setSpan('rhythmicValue', appState.rhythmicVariation + '%'); }
-    if (s.vl != null) { appState.voiceLeading = s.vl; setActive('.voice-btn', s.vl); }
-    if (s.com != null) { appState.chordOrderMode = s.com; setActive('.chord-order-btn', s.com); }
-
-    // Stab / strum
-    if (s.ss != null) { appState.strumSpeed = s.ss; setVal('strumSpeed', appState.strumSpeed); setSpan('strumSpeedValue', appState.strumSpeed); }
-    if (s.sd != null) { appState.strumDirection = s.sd; setActive('.strum-btn', s.sd); }
-
-    // Chord sequencing (stab mode)
-    if (s.cse != null) appState.chordSequencing.enabled = !!s.cse;
-    if (s.csl != null) {
-        appState.chordSequencing.stepsLocked = !!s.csl;
-        setChecked('unlockChordSteps', !s.csl);
-        const cont = $('chordStepsSliderContainer');
-        if (cont) cont.style.display = s.csl ? 'none' : 'block';
+    // Velocity / gate (objects) - merge so missing fields keep defaults
+    Object.assign(appState.velocity, s.vel);
+    setVal('velocityMode', appState.velocity.mode);
+    Object.assign(appState.gate, s.gate);
+    setVal('gateMode', appState.gate.mode);
+    if (s.sync != null) {
+        appState.curveSyncRotation = s.sync;
+        setChecked('curveSyncRotation', s.sync);
     }
-    if (s.css != null) {
-        appState.chordSequencing.euclidean.steps = s.css;
-        setVal('chordChangeSteps', appState.chordSequencing.euclidean.steps); setSpan('chordChangeStepsValue', appState.chordSequencing.euclidean.steps);
-        setMax('chordChangePulses', appState.chordSequencing.euclidean.steps);
-        setMax('chordChangeRotation', appState.chordSequencing.euclidean.steps - 1);
-    }
-    if (s.csh != null) { appState.chordSequencing.euclidean.hits = s.csh; setVal('chordChangePulses', appState.chordSequencing.euclidean.hits); setSpan('chordChangePulsesValue', appState.chordSequencing.euclidean.hits); }
-    if (s.csr != null) { appState.chordSequencing.euclidean.rotation = s.csr; setVal('chordChangeRotation', appState.chordSequencing.euclidean.rotation); setSpan('chordChangeRotationValue', appState.chordSequencing.euclidean.rotation); }
-
-    // Velocity / gate (objects) — merge so missing fields keep defaults
-    if (s.vel) { Object.assign(appState.velocity, s.vel); setVal('velocityMode', appState.velocity.mode); }
-    if (s.gate) { Object.assign(appState.gate, s.gate); setVal('gateMode', appState.gate.mode); }
-    if (s.sync != null) { appState.curveSyncRotation = !!s.sync; setChecked('curveSyncRotation', appState.curveSyncRotation); }
 
     // Output + waveform. The selector is restored once MIDI ports are known
     // (restoreOutputSelection); until then state stays on its default, so the
     // two cannot disagree.
     if (s.out != null) savedOutput = s.out;
-    if (s.wave != null && setVal('synthWaveform', s.wave)) Audio.setWaveform(s.wave);
+    if (setVal('synthWaveform', s.wave)) Audio.setWaveform(s.wave);
 
-    // Chord progression sequencer settings
-    if (s.sq) {
-        const q = s.sq;
-        if (q.m != null && setVal('sequenceMethod', q.m)) ChordProgressionSequencer.method = q.m;
-        if (q.pl != null) { ChordProgressionSequencer.patternLength = q.pl; setVal('patternLength', ChordProgressionSequencer.patternLength); setSpan('patternLengthValue', ChordProgressionSequencer.patternLength); }
-        if (q.lk != null) { ChordProgressionSequencer.lockPattern = !!q.lk; setChecked('lockPattern', q.lk); }
-        if (q.rm != null) ChordProgressionSequencer.rootMelodyPattern = q.rm;
-        if (q.cf != null) ChordProgressionSequencer.circleFifthsDirection = q.cf;
-        if (q.vlo != null) ChordProgressionSequencer.voiceLeadingOptimization = q.vlo;
-    }
+    applySequencer(s.sq);
 }
 
 /**

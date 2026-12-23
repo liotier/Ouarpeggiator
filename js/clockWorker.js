@@ -20,7 +20,7 @@ self.onmessage = function(e) {
     const { type, data } = e.data;
 
     switch (type) {
-        case 'start':
+        case 'start': {
             if (isRunning) return;
 
             const { bpm } = data;
@@ -42,6 +42,7 @@ self.onmessage = function(e) {
                 }
             }, 5);  // 5ms = very responsive
             break;
+        }
 
         case 'stop':
             if (intervalId) {
@@ -53,8 +54,7 @@ self.onmessage = function(e) {
             break;
 
         case 'setBPM':
-            const { bpm: newBpm } = data;
-            tickInterval = 60000 / (newBpm * 24);
+            tickInterval = 60000 / (data.bpm * 24);
             break;
     }
 };

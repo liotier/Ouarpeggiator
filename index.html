@@ -71,7 +71,7 @@
                     <button type="button" id="addChordBtn">Add Chord</button>
                     <button type="button" id="clearChordsBtn">Clear All</button>
                 </div>
-                <p class="chord-matcher-message" id="chordMatcherMessage" role="status" aria-live="polite"></p>
+                <output class="chord-matcher-message" id="chordMatcherMessage" aria-live="polite"></output>
                 <div class="selected-chords" id="selectedChords"></div>
                 <div class="key-mode-suggestions" id="keyModeSuggestions" style="display: none;">
                     <div class="suggestion-label">Compatible Keys & Modes:</div>
@@ -300,19 +300,19 @@
                     <div class="variation-subsection">
                         <div class="control-row transport">
                             <button class="primary" id="startBtn">
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
                                     <polygon points="5,3 19,12 5,21"/>
                                 </svg>
                                 Start
                             </button>
                             <button id="stopBtn" disabled>
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
                                     <rect x="4" y="4" width="16" height="16"/>
                                 </svg>
                                 Stop
                             </button>
                             <button id="panicBtn" class="danger" title="Panic: immediately stop all sound and silence any stuck notes (MIDI, browser tone, and Juno-106)">
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
                                     <path d="M12 2 L22 20 L2 20 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
                                     <rect x="11" y="9" width="2" height="6" fill="currentColor"/>
                                     <rect x="11" y="16" width="2" height="2" fill="currentColor"/>
@@ -342,8 +342,8 @@
                             <div class="filter-group">
                                 <span class="field-label" id="chordOrderModeLabel">Chord Order</span>
                                 <div class="button-group" role="radiogroup" aria-labelledby="chordOrderModeLabel">
-                                    <button class="chord-order-btn active" data-value="harmonic" role="radio" aria-checked="true" title="Pick each next chord algorithmically (harmonic score, steered by the Voice Leading control)">Harmonic</button>
-                                    <button class="chord-order-btn" data-value="inOrder" role="radio" aria-checked="false" title="Play the selected progression's chords in written order and loop, instead of wandering the palette">In order</button>
+                                    <label title="Pick each next chord algorithmically (harmonic score, steered by the Voice Leading control)"><input type="radio" name="chordOrderMode" value="harmonic" checked><span>Harmonic</span></label>
+                                    <label title="Play the selected progression's chords in written order and loop, instead of wandering the palette"><input type="radio" name="chordOrderMode" value="inOrder"><span>In order</span></label>
                                 </div>
                             </div>
                         </div>
@@ -364,8 +364,12 @@
                                 <input type="range" id="harmonicVariation" min="0" max="100" value="0" title="Probability of replacing a note with one from the progression pool">
                             </div>
                         </div>
-                        <!-- Chord Stab specific controls (shown only in stab mode) -->
-                        <div class="control-row stab-controls" id="stabControls" style="display: none;">
+                    </div>
+
+                    <!-- Strum (shown only in Chord Stab mode) -->
+                    <div class="variation-subsection" id="stabControls" style="display: none;">
+                        <h3>Strum</h3>
+                        <div class="control-row">
                             <div class="filter-group">
                                 <label for="strumSpeed">Strum Speed: <span id="strumSpeedValue">0</span>ms</label>
                                 <input type="range" id="strumSpeed" min="0" max="100" value="0" title="Time from the first to the last note of a chord stab. 0 = all at once, 100 = spread like a slow strum">
@@ -373,9 +377,9 @@
                             <div class="filter-group">
                                 <span class="field-label" id="strumDirectionLabel">Strum Direction</span>
                                 <div class="button-group" role="radiogroup" aria-labelledby="strumDirectionLabel">
-                                    <button class="strum-btn active" data-value="up" role="radio" aria-checked="true">Up</button>
-                                    <button class="strum-btn" data-value="down" role="radio" aria-checked="false">Down</button>
-                                    <button class="strum-btn" data-value="alternating" role="radio" aria-checked="false">Alt</button>
+                                    <label><input type="radio" name="strumDirection" value="up" checked><span>Up</span></label>
+                                    <label><input type="radio" name="strumDirection" value="down"><span>Down</span></label>
+                                    <label><input type="radio" name="strumDirection" value="alternating"><span>Alt</span></label>
                                 </div>
                             </div>
                         </div>
@@ -388,9 +392,9 @@
                             <div class="filter-group">
                                 <span class="field-label" id="voiceLeadingModeLabel">Mode</span>
                                 <div class="button-group" role="radiogroup" aria-labelledby="voiceLeadingModeLabel">
-                                    <button class="voice-btn active" data-value="smooth" role="radio" aria-checked="true">Smooth</button>
-                                    <button class="voice-btn" data-value="far" role="radio" aria-checked="false">Far</button>
-                                    <button class="voice-btn" data-value="none" role="radio" aria-checked="false">None</button>
+                                    <label><input type="radio" name="voiceLeading" value="smooth" checked><span>Smooth</span></label>
+                                    <label><input type="radio" name="voiceLeading" value="far"><span>Far</span></label>
+                                    <label><input type="radio" name="voiceLeading" value="none"><span>None</span></label>
                                 </div>
                             </div>
                         </div>
@@ -406,10 +410,10 @@
                             <div class="filter-group">
                                 <span class="field-label" id="barsPerChordLabel">Bars per Chord</span>
                                 <div class="button-group" role="radiogroup" aria-labelledby="barsPerChordLabel">
-                                    <button class="bars-btn active" data-value="1" role="radio" aria-checked="true">1</button>
-                                    <button class="bars-btn" data-value="2" role="radio" aria-checked="false">2</button>
-                                    <button class="bars-btn" data-value="4" role="radio" aria-checked="false">4</button>
-                                    <button class="bars-btn" data-value="8" role="radio" aria-checked="false">8</button>
+                                    <label><input type="radio" name="barsPerChord" value="1" checked><span>1</span></label>
+                                    <label><input type="radio" name="barsPerChord" value="2"><span>2</span></label>
+                                    <label><input type="radio" name="barsPerChord" value="4"><span>4</span></label>
+                                    <label><input type="radio" name="barsPerChord" value="8"><span>8</span></label>
                                 </div>
                             </div>
                         </div>
@@ -609,12 +613,14 @@
                 Based on <a href="https://liotier.github.io/AkaiMPC/AkaiMPCChordProgressionGenerator/" target="_blank" rel="noopener">Akai MPC Chord Progression Generator</a>
                 <span id="debugCommit" style="display:none"> | <code style="font-size:0.85em;color:#888" id="commitHash"></code></span>
             </p>
-            <script>
+            <script type="module">
                 if (location.href.includes('liotier.github.io/Ouarpeggiator/preview')) {
-                    fetch('commit-hash.txt').then(r => r.ok ? r.text() : 'unknown').then(hash => {
+                    try {
+                        const response = await fetch('commit-hash.txt');
+                        const hash = response.ok ? await response.text() : 'unknown';
                         document.getElementById('commitHash').textContent = 'commit ' + hash.trim();
                         document.getElementById('debugCommit').style.display = 'inline';
-                    }).catch(() => {});
+                    } catch { /* offline: no hash to show */ }
                 }
             </script>
         </footer>
