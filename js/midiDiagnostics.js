@@ -202,7 +202,7 @@ function updateInputDeviceList() {
     if (devices.length === 0) {
         listElement.innerHTML = '<li class="no-devices">No devices detected</li>';
     } else {
-        listDevices(listElement, devices, MIDI.getSelectedInput()?.id);
+        listDevices(listElement, devices);
 
         log(`📥 Found ${devices.length} input device(s): ${devices.map(d => d.name).join(', ')}`, 'success');
     }
@@ -377,7 +377,7 @@ function log(message, type = 'info') {
 
     // Limit DOM entries
     while (logElement.children.length > MAX_LOG_ENTRIES) {
-        logElement.removeChild(logElement.firstChild);
+        logElement.firstChild.remove();
     }
 }
 
@@ -395,10 +395,6 @@ export function logError(message) {
 
 export function logSuccess(message) {
     log(message, 'success');
-}
-
-export function logWarning(message) {
-    log(message, 'warning');
 }
 
 export { updateAllStatus };

@@ -69,11 +69,10 @@ export function initEuclideanCircle(containerId = 'euclideanCircle') {
 
     // If it's a canvas, replace it with a div
     if (container.tagName === 'CANVAS') {
-        const parent = container.parentNode;
         const newContainer = document.createElement('div');
         newContainer.id = containerId;
         newContainer.className = 'euclidean-circle-svg';
-        parent.replaceChild(newContainer, container);
+        container.replaceWith(newContainer);
         container = newContainer;
     }
 
@@ -150,11 +149,6 @@ export function updateChordPattern(chordSteps, chordHits, chordPattern, chordCur
     render();
 }
 
-export function setChordCurrentStep(step) {
-    circle.chordCurrentStep = step;
-    render();
-}
-
 export function setCurrentStep(step) {
     circle.currentStep = step;
     render();
@@ -171,12 +165,6 @@ export function setPlaying(isPlaying) {
 // ============================================================================
 // Rendering
 // ============================================================================
-
-function clearSVGGroup(group) {
-    while (group.firstChild) {
-        group.removeChild(group.firstChild);
-    }
-}
 
 // Topology = element counts/shapes that require creating or removing DOM
 // nodes (step count, chord-ring presence/step count). Everything else
@@ -199,9 +187,9 @@ function buildStructure() {
     const arrowGroup = circle.arrowGroup;
     const labelGroup = circle.labelGroup;
 
-    clearSVGGroup(dotsGroup);
-    clearSVGGroup(arrowGroup);
-    clearSVGGroup(labelGroup);
+    dotsGroup.replaceChildren();
+    arrowGroup.replaceChildren();
+    labelGroup.replaceChildren();
     circle.dotElements = [];
     circle.chordElements = [];
     circle.arrowEl = null;
@@ -401,25 +389,4 @@ function render() {
     updateArrow();
     updateChordMarkers();
     updateLabels();
-}
-
-// ============================================================================
-// Cleanup
-// ============================================================================
-
-export function destroyEuclideanCircle() {
-    if (circle.container) {
-        circle.container.innerHTML = '';
-    }
-    circle.container = null;
-    circle.svg = null;
-    circle.dotElements = [];
-    circle.chordElements = [];
-    circle.arrowEl = null;
-    circle.label1El = null;
-    circle.label2El = null;
-    circle.labelSingleEl = null;
-    circle.builtSteps = -1;
-    circle.builtChordSteps = -1;
-    circle.builtChordActive = false;
 }

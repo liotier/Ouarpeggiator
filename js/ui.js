@@ -30,19 +30,7 @@ import {
     clearJunoStatus
 } from './transport.js';
 
-/**
- * Activate one button in a radiogroup-style button cluster (strum direction,
- * voice leading, bars-per-chord): toggles .active and keeps aria-checked in
- * sync so screen readers announce the current selection correctly.
- */
-function setActiveRadioButton(groupSelector, activeBtn) {
-    document.querySelectorAll(groupSelector).forEach(b => {
-        const isActive = b === activeBtn;
-        b.classList.toggle('active', isActive);
-        b.setAttribute('aria-checked', String(isActive));
-    });
-}
-
+// ============================================================================
 // UI Bindings
 // ============================================================================
 
@@ -216,10 +204,9 @@ function bindControls() {
         syncWorkerParam({ transposeOctaves: appState.transposeOctaves });
     });
 
-    document.querySelectorAll('.bars-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            setActiveRadioButton('.bars-btn', this);
-            appState.barsPerChord = Number.parseInt(this.dataset.value);
+    document.querySelectorAll('input[name="barsPerChord"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            appState.barsPerChord = Number.parseInt(this.value);
             syncWorkerParam({ barsPerChord: appState.barsPerChord });
         });
     });
@@ -263,10 +250,9 @@ function bindControls() {
     });
 
     // Chord Order — harmonic wander vs play the progression in order
-    document.querySelectorAll('.chord-order-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            setActiveRadioButton('.chord-order-btn', this);
-            setChordOrderMode(this.dataset.value);
+    document.querySelectorAll('input[name="chordOrderMode"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            setChordOrderMode(this.value);
         });
     });
 
@@ -291,10 +277,9 @@ function bindControls() {
         syncWorkerParam({ strumSpeed: appState.strumSpeed });
     });
 
-    document.querySelectorAll('.strum-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            setActiveRadioButton('.strum-btn', this);
-            appState.strumDirection = this.dataset.value;
+    document.querySelectorAll('input[name="strumDirection"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            appState.strumDirection = this.value;
             syncWorkerParam({ strumDirection: appState.strumDirection });
         });
     });
@@ -305,10 +290,9 @@ function bindControls() {
         syncWorkerParam({ rhythmicVariation: appState.rhythmicVariation });
     });
 
-    document.querySelectorAll('.voice-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            setActiveRadioButton('.voice-btn', this);
-            appState.voiceLeading = this.dataset.value;
+    document.querySelectorAll('input[name="voiceLeading"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            appState.voiceLeading = this.value;
             // Now consumed by the bar-based chord advance (sequencerCore) — keep
             // the worker's copy in sync so the Juno-106 path honors it too.
             syncWorkerParam({ voiceLeading: appState.voiceLeading });
@@ -525,97 +509,51 @@ function renderChordChangeCircle() {
     EuclideanCircle.updateChordPattern(steps, hits, pattern, currentStep);
 }
 
-/**
- * Render method-specific controls for selected sequencing method
- */
+/** The setting of each sequencing method that has one, named as in the sequencer. */
+const METHOD_SETTINGS = {
+    'root-melody': {
+        setting: 'rootMelodyPattern', label: 'Pattern',
+        options: { 'ascending': 'Ascending', 'descending': 'Descending', 'up-down': 'Up-Down', 'down-up': 'Down-Up', 'converging': 'Converging', 'diverging': 'Diverging', 'random-walk': 'Random Walk' }
+    },
+    'circle-fifths': {
+        setting: 'circleFifthsDirection', label: 'Direction',
+        options: { 'clockwise': 'Clockwise', 'counter-clockwise': 'Counter-clockwise', 'random': 'Random' }
+    },
+    'voice-leading': {
+        setting: 'voiceLeadingOptimization', label: 'Optimization',
+        options: { 'smooth': 'Smooth (Minimal)', 'interesting': 'Interesting (Moderate)', 'contrasting': 'Contrasting (Maximal)' }
+    }
+};
+
+/** Draw the selected sequencing method's own setting, if it has one. */
 function renderSequenceMethodControls() {
     const container = document.getElementById('sequenceMethodControls');
     if (!container) return;
 
-    const method = ChordProgressionSequencer.method;
-    let html = '<div class="control-row">';
-
-    switch (method) {
-        case 'root-melody':
-            html += `
-                <div class="filter-group">
-                    <label>Pattern</label>
-                    <select id="rootMelodyPattern">
-                        <option value="ascending" ${ChordProgressionSequencer.rootMelodyPattern === 'ascending' ? 'selected' : ''}>Ascending</option>
-                        <option value="descending" ${ChordProgressionSequencer.rootMelodyPattern === 'descending' ? 'selected' : ''}>Descending</option>
-                        <option value="up-down" ${ChordProgressionSequencer.rootMelodyPattern === 'up-down' ? 'selected' : ''}>Up-Down</option>
-                        <option value="down-up" ${ChordProgressionSequencer.rootMelodyPattern === 'down-up' ? 'selected' : ''}>Down-Up</option>
-                        <option value="converging" ${ChordProgressionSequencer.rootMelodyPattern === 'converging' ? 'selected' : ''}>Converging</option>
-                        <option value="diverging" ${ChordProgressionSequencer.rootMelodyPattern === 'diverging' ? 'selected' : ''}>Diverging</option>
-                        <option value="random-walk" ${ChordProgressionSequencer.rootMelodyPattern === 'random-walk' ? 'selected' : ''}>Random Walk</option>
-                    </select>
-                </div>
-            `;
-            break;
-
-        case 'circle-fifths':
-            html += `
-                <div class="filter-group">
-                    <label>Direction</label>
-                    <select id="circleFifthsDirection">
-                        <option value="clockwise" ${ChordProgressionSequencer.circleFifthsDirection === 'clockwise' ? 'selected' : ''}>Clockwise</option>
-                        <option value="counter-clockwise" ${ChordProgressionSequencer.circleFifthsDirection === 'counter-clockwise' ? 'selected' : ''}>Counter-clockwise</option>
-                        <option value="random" ${ChordProgressionSequencer.circleFifthsDirection === 'random' ? 'selected' : ''}>Random</option>
-                    </select>
-                </div>
-            `;
-            break;
-
-        case 'voice-leading':
-            html += `
-                <div class="filter-group">
-                    <label>Optimization</label>
-                    <select id="voiceLeadingOptimization">
-                        <option value="smooth" ${ChordProgressionSequencer.voiceLeadingOptimization === 'smooth' ? 'selected' : ''}>Smooth (Minimal)</option>
-                        <option value="interesting" ${ChordProgressionSequencer.voiceLeadingOptimization === 'interesting' ? 'selected' : ''}>Interesting (Moderate)</option>
-                        <option value="contrasting" ${ChordProgressionSequencer.voiceLeadingOptimization === 'contrasting' ? 'selected' : ''}>Contrasting (Maximal)</option>
-                    </select>
-                </div>
-            `;
-            break;
-
-        case 'random':
-        case 'functional':
-        default:
-            html += '<div class="filter-group"><small style="color: var(--muted);">No additional parameters</small></div>';
-            break;
+    const method = METHOD_SETTINGS[ChordProgressionSequencer.method];
+    if (!method) {
+        container.innerHTML = '<div class="control-row"><div class="filter-group"><small style="color: var(--muted);">No additional parameters</small></div></div>';
+        return;
     }
 
-    html += '</div>';
-    container.innerHTML = html;
-
-    // Bind newly created controls
-    const rootMelodySelect = document.getElementById('rootMelodyPattern');
-    if (rootMelodySelect) {
-        rootMelodySelect.addEventListener('change', function() {
-            ChordProgressionSequencer.rootMelodyPattern = this.value;
-            updateProgressionPreview();
-            syncSequencerSettings();
-        });
-    }
-
-    const circleFifthsSelect = document.getElementById('circleFifthsDirection');
-    if (circleFifthsSelect) {
-        circleFifthsSelect.addEventListener('change', function() {
-            ChordProgressionSequencer.circleFifthsDirection = this.value;
-            updateProgressionPreview();
-            syncSequencerSettings();
-        });
-    }
-
-    const voiceLeadingSelect = document.getElementById('voiceLeadingOptimization');
-    if (voiceLeadingSelect) {
-        voiceLeadingSelect.addEventListener('change', function() {
-            ChordProgressionSequencer.voiceLeadingOptimization = this.value;
-            updateProgressionPreview();
-            syncSequencerSettings();
-        });
-    }
+    const { setting, label, options } = method;
+    container.innerHTML = `
+        <div class="control-row">
+            <div class="filter-group">
+                <label for="${setting}">${label}</label>
+                <select id="${setting}">
+                    ${Object.entries(options).map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}
+                </select>
+            </div>
+        </div>
+    `;
+    const select = document.getElementById(setting);
+    select.value = ChordProgressionSequencer[setting];
+    select.addEventListener('change', () => {
+        ChordProgressionSequencer[setting] = select.value;
+        updateProgressionPreview();
+        syncSequencerSettings();
+    });
 }
 
 /** Generate a new chord pattern, unless the present one is locked, and show it. */
@@ -633,176 +571,94 @@ function showProgressionPreview() {
 }
 
 /**
- * Update UI based on playback mode (arpeggio/stab)
+ * Show the controls that the playback mode uses. A stab plays all of a chord's
+ * notes at once: note order and substitution mean nothing there, while strum
+ * and the chord sequencer do. Octave spread serves both.
  */
 function updatePlaybackModeUI() {
-    const noteVariationSection = document.getElementById('noteVariationSection');
-    const stabControls = document.getElementById('stabControls');
-    const octaveSpreadGroup = document.getElementById('octaveSpreadGroup');
-    const chordProgressionSection = document.getElementById('chordProgressionSection');
-    const chordRhythmControls = document.getElementById('chordRhythmControls');
-    // Note Order arpeggiates a chord's tones one per step — meaningless in stab
-    // mode (which plays all tones at once, ordered by Strum Direction instead).
-    const noteOrderGroup = document.getElementById('noteOrderGroup');
+    const stab = appState.playbackMode === 'stab';
+    document.getElementById('noteVariationSection').classList.toggle('disabled', stab);
+    document.getElementById('noteOrderGroup').style.display = stab ? 'none' : '';
+    for (const id of ['stabControls', 'chordProgressionSection', 'chordRhythmControls']) {
+        document.getElementById(id).style.display = stab ? 'block' : 'none';
+    }
 
-    if (appState.playbackMode === 'stab') {
-        // Chord Stab mode: show strum controls, disable note-level variation, show chord progression
-        noteVariationSection?.classList.add('disabled');
-        if (stabControls) stabControls.style.display = 'flex';
-        if (noteOrderGroup) noteOrderGroup.style.display = 'none';
-        // Octave spread now works in stab mode! (spreads chord across octaves)
-        if (octaveSpreadGroup) octaveSpreadGroup.style.opacity = '1';
-        if (chordProgressionSection) chordProgressionSection.style.display = 'block';
-        // Show chord rhythm controls next to the circle!
-        if (chordRhythmControls) chordRhythmControls.style.display = 'block';
-
-        // Update main circle to show chord rhythm
+    if (stab) {
         renderChordChangeCircle();
     } else {
-        // Arpeggio mode: hide strum controls, enable note-level variation, hide chord progression
-        noteVariationSection?.classList.remove('disabled');
-        if (stabControls) stabControls.style.display = 'none';
-        if (noteOrderGroup) noteOrderGroup.style.display = '';
-        if (octaveSpreadGroup) octaveSpreadGroup.style.opacity = '1';
-        if (chordProgressionSection) chordProgressionSection.style.display = 'none';
-        // Hide chord rhythm controls (not needed in arpeggio mode)
-        if (chordRhythmControls) chordRhythmControls.style.display = 'none';
-
-        // Clear chord rhythm from main circle (arpeggio mode doesn't need it)
+        // No chord rhythm on the main circle
         EuclideanCircle.updateChordPattern(0, 0, [], -1);
     }
 }
 
-function renderVelocityControls() {
-    const container = document.getElementById('velocityControls');
-    if (appState.velocity.mode === 'fixed') {
-        container.innerHTML = `
-            <label>Value: <span id="velFixedValue">${appState.velocity.fixed}</span>
-                <input type="range" id="velFixed" min="1" max="127" value="${appState.velocity.fixed}">
-            </label>
-        `;
-        document.getElementById('velFixed')?.addEventListener('input', function() {
-            appState.velocity.fixed = Number.parseInt(this.value);
-            document.getElementById('velFixedValue').textContent = this.value;
-        });
-    } else if (appState.velocity.mode === 'random') {
-        container.innerHTML = `
-            <label>Min: <span id="velMinValue">${appState.velocity.randomMin}</span> <input type="range" min="1" max="127" value="${appState.velocity.randomMin}" id="velMin"></label>
-            <label>Max: <span id="velMaxValue">${appState.velocity.randomMax}</span> <input type="range" min="1" max="127" value="${appState.velocity.randomMax}" id="velMax"></label>
-        `;
-        document.getElementById('velMin')?.addEventListener('input', function() {
-            appState.velocity.randomMin = Number.parseInt(this.value);
-            document.getElementById('velMinValue').textContent = this.value;
-        });
-        document.getElementById('velMax')?.addEventListener('input', function() {
-            appState.velocity.randomMax = Number.parseInt(this.value);
-            document.getElementById('velMaxValue').textContent = this.value;
-        });
-    } else if (appState.velocity.mode === 'curve') {
-        container.innerHTML = `
-            <label>
-                Curve Type:
-                <select id="velocityCurveType">
-                    <option value="linear-ascending">Linear Ascending</option>
-                    <option value="linear-descending">Linear Descending</option>
-                    <option value="exponential">Exponential</option>
-                    <option value="logarithmic">Logarithmic</option>
-                    <option value="sinusoidal">Sinusoidal</option>
-                    <option value="triangle">Triangle</option>
-                </select>
-            </label>
-            <label>
-                Min: <span id="velocityCurveMinValue">${appState.velocity.curveMin}</span>
-                <input type="range" id="velocityCurveMin" min="1" max="127" value="${appState.velocity.curveMin}">
-            </label>
-            <label>
-                Max: <span id="velocityCurveMaxValue">${appState.velocity.curveMax}</span>
-                <input type="range" id="velocityCurveMax" min="1" max="127" value="${appState.velocity.curveMax}">
-            </label>
-        `;
-        document.getElementById('velocityCurveType').value = appState.velocity.curveType;
-        document.getElementById('velocityCurveType')?.addEventListener('change', function() {
-            appState.velocity.curveType = this.value;
-        });
-        document.getElementById('velocityCurveMin')?.addEventListener('input', function() {
-            appState.velocity.curveMin = Number.parseInt(this.value);
-            document.getElementById('velocityCurveMinValue').textContent = this.value;
-        });
-        document.getElementById('velocityCurveMax')?.addEventListener('input', function() {
-            appState.velocity.curveMax = Number.parseInt(this.value);
-            document.getElementById('velocityCurveMaxValue').textContent = this.value;
+const CURVE_NAMES = {
+    'linear-ascending': 'Linear Ascending', 'linear-descending': 'Linear Descending',
+    'exponential': 'Exponential', 'logarithmic': 'Logarithmic', 'sinusoidal': 'Sinusoidal', 'triangle': 'Triangle'
+};
+
+/** Which sliders each way of varying velocity or gate has: the setting and its label. */
+const MODE_SLIDERS = {
+    fixed: { fixed: 'Value' },
+    random: { randomMin: 'Min', randomMax: 'Max' },
+    curve: { curveMin: 'Min', curveMax: 'Max' }
+};
+
+/**
+ * Draw the controls of a velocity or gate setting for its current mode. Each
+ * writes to the setting; bindControls() passes that on to the worker.
+ * @param {HTMLElement} container
+ * @param {string} prefix - Of the controls' ids: 'velocity' gives 'velocityFixed'
+ * @param {Object} setting - In state: mode, and a value for each control
+ * @param {Object} scale
+ * @param {(mode: string) => string} scale.range - The sliders' attributes
+ * @param {(value: number) => string} scale.format - How a value reads
+ */
+function renderVariationControls(container, prefix, setting, { range, format }) {
+    const idOf = name => prefix + name[0].toUpperCase() + name.slice(1);
+    const sliders = Object.entries(MODE_SLIDERS[setting.mode]);
+
+    const curveType = setting.mode === 'curve' ? `
+        <label>
+            Curve Type:
+            <select id="${idOf('curveType')}">
+                ${Object.entries(CURVE_NAMES).map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}
+            </select>
+        </label>` : '';
+    container.innerHTML = curveType + sliders.map(([name, label]) => `
+        <label>
+            ${label}: <span id="${idOf(name)}Value">${format(setting[name])}</span>
+            <input type="range" id="${idOf(name)}" ${range(setting.mode)} value="${setting[name]}">
+        </label>`).join('');
+
+    for (const [name] of sliders) {
+        document.getElementById(idOf(name)).addEventListener('input', function() {
+            setting[name] = Number.parseFloat(this.value);
+            document.getElementById(`${idOf(name)}Value`).textContent = format(setting[name]);
         });
     }
+    if (curveType) {
+        const select = document.getElementById(idOf('curveType'));
+        select.value = setting.curveType;
+        select.addEventListener('change', () => { setting.curveType = select.value; });
+    }
+}
+
+function renderVelocityControls() {
+    renderVariationControls(document.getElementById('velocityControls'), 'velocity', appState.velocity, {
+        range: () => 'min="1" max="127"',
+        format: String
+    });
 }
 
 function renderGateControls() {
-    const container = document.getElementById('gateControls');
-    const toPercent = v => Math.round(v * 100) + '%';
-
-    if (appState.gate.mode === 'fixed') {
-        container.innerHTML = `
-            <label>Value: <span id="gateFixedValue">${toPercent(appState.gate.fixed)}</span>
-                <input type="range" id="gateFixed" min="0.1" max="1" step="0.05" value="${appState.gate.fixed}">
-            </label>
-        `;
-        document.getElementById('gateFixed')?.addEventListener('input', function() {
-            appState.gate.fixed = Number.parseFloat(this.value);
-            document.getElementById('gateFixedValue').textContent = toPercent(appState.gate.fixed);
-        });
-    } else if (appState.gate.mode === 'random') {
-        container.innerHTML = `
-            <label>Min: <span id="gateMinValue">${toPercent(appState.gate.randomMin)}</span> <input type="range" min="0.1" max="1" step="0.05" value="${appState.gate.randomMin}" id="gateMin"></label>
-            <label>Max: <span id="gateMaxValue">${toPercent(appState.gate.randomMax)}</span> <input type="range" min="0.1" max="1" step="0.05" value="${appState.gate.randomMax}" id="gateMax"></label>
-        `;
-        document.getElementById('gateMin')?.addEventListener('input', function() {
-            appState.gate.randomMin = Number.parseFloat(this.value);
-            document.getElementById('gateMinValue').textContent = toPercent(appState.gate.randomMin);
-        });
-        document.getElementById('gateMax')?.addEventListener('input', function() {
-            appState.gate.randomMax = Number.parseFloat(this.value);
-            document.getElementById('gateMaxValue').textContent = toPercent(appState.gate.randomMax);
-        });
-    } else if (appState.gate.mode === 'curve') {
-        container.innerHTML = `
-            <label>
-                Curve Type:
-                <select id="gateCurveType">
-                    <option value="linear-ascending">Linear Ascending</option>
-                    <option value="linear-descending">Linear Descending</option>
-                    <option value="exponential">Exponential</option>
-                    <option value="logarithmic">Logarithmic</option>
-                    <option value="sinusoidal">Sinusoidal</option>
-                    <option value="triangle">Triangle</option>
-                </select>
-            </label>
-            <label>
-                Min: <span id="gateCurveMinValue">${toPercent(appState.gate.curveMin)}</span>
-                <input type="range" id="gateCurveMin" min="0.05" max="1" step="0.01" value="${appState.gate.curveMin}">
-            </label>
-            <label>
-                Max: <span id="gateCurveMaxValue">${toPercent(appState.gate.curveMax)}</span>
-                <input type="range" id="gateCurveMax" min="0.05" max="1" step="0.01" value="${appState.gate.curveMax}">
-            </label>
-        `;
-        document.getElementById('gateCurveType').value = appState.gate.curveType;
-        document.getElementById('gateCurveType')?.addEventListener('change', function() {
-            appState.gate.curveType = this.value;
-        });
-        document.getElementById('gateCurveMin')?.addEventListener('input', function() {
-            appState.gate.curveMin = Number.parseFloat(this.value);
-            document.getElementById('gateCurveMinValue').textContent = toPercent(appState.gate.curveMin);
-        });
-        document.getElementById('gateCurveMax')?.addEventListener('input', function() {
-            appState.gate.curveMax = Number.parseFloat(this.value);
-            document.getElementById('gateCurveMaxValue').textContent = toPercent(appState.gate.curveMax);
-        });
-    }
+    renderVariationControls(document.getElementById('gateControls'), 'gate', appState.gate, {
+        range: mode => (mode === 'curve' ? 'min="0.05" max="1" step="0.01"' : 'min="0.1" max="1" step="0.05"'),
+        format: value => `${Math.round(value * 100)}%`
+    });
 }
-
 
 export {
     bindControls,
-    bindChordProgressionControls,
     regenerateChordChangePattern,
     renderChordChangeCircle,
     renderSequenceMethodControls,

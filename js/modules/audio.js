@@ -1,11 +1,8 @@
 /**
  * Audio Module
  *
- * Web Audio API implementation for sound output.
- * Provides synthesizer fallback for users without MIDI hardware.
- *
- * This module is designed to be compatible with the AkaiMPC
- * Chord Progression Generator for parallel maintenance.
+ * Web Audio API implementation for sound output: the browser tone, for users
+ * without a MIDI instrument.
  */
 
 // ============================================================================
@@ -65,7 +62,7 @@ export function initAudio() {
  * Required for browsers that suspend audio until user interaction
  */
 export async function resumeAudio() {
-    if (audioContext && audioContext.state === 'suspended') {
+    if (audioContext?.state === 'suspended') {
         await audioContext.resume();
     }
 }
@@ -87,14 +84,6 @@ export function getCurrentTime() {
     return audioContext ? audioContext.currentTime : null;
 }
 
-/**
- * Get current audio context state
- * @returns {string} - 'running', 'suspended', or 'closed'
- */
-export function getAudioState() {
-    return audioContext ? audioContext.state : 'closed';
-}
-
 // ============================================================================
 // Synth Settings
 // ============================================================================
@@ -109,38 +98,6 @@ export function setWaveform(waveform) {
     }
 }
 
-/**
- * Set master volume
- * @param {number} volume - 0 to 1
- */
-export function setMasterVolume(volume) {
-    synthSettings.masterVolume = Math.max(0, Math.min(1, volume));
-    if (masterGain) {
-        masterGain.gain.value = synthSettings.masterVolume;
-    }
-}
-
-/**
- * Set ADSR envelope
- * @param {Object} envelope - { attack, decay, sustain, release }
- */
-export function setEnvelope(envelope) {
-    if (envelope.attack !== undefined) synthSettings.attack = envelope.attack;
-    if (envelope.decay !== undefined) synthSettings.decay = envelope.decay;
-    if (envelope.sustain !== undefined) synthSettings.sustain = envelope.sustain;
-    if (envelope.release !== undefined) synthSettings.release = envelope.release;
-}
-
-/**
- * Set filter parameters
- * @param {number} freq - Cutoff frequency in Hz
- * @param {number} q - Filter Q/resonance
- */
-export function setFilter(freq, q) {
-    synthSettings.filterFreq = freq;
-    synthSettings.filterQ = q;
-}
-
 // ============================================================================
 // MIDI to Frequency Conversion
 // ============================================================================
@@ -150,7 +107,7 @@ export function setFilter(freq, q) {
  * @param {number} midiNote - MIDI note number (0-127)
  * @returns {number} - Frequency in Hz
  */
-export function midiToFrequency(midiNote) {
+function midiToFrequency(midiNote) {
     return 440 * Math.pow(2, (midiNote - 69) / 12);
 }
 
@@ -244,7 +201,7 @@ export function playNote(midiNote, velocity = 100, duration = null) {
  * Stop a note
  * @param {number} midiNote - MIDI note number
  */
-export function stopNote(midiNote) {
+function stopNote(midiNote) {
     const voice = activeVoices.get(midiNote);
     if (!voice || !audioContext) return;
 
@@ -267,12 +224,12 @@ export function stopNote(midiNote) {
  * Stop all notes immediately
  */
 export function stopAllNotes() {
-    activeVoices.forEach((voice, midiNote) => {
+    activeVoices.forEach(voice => {
         if (voice.oscillator) {
             try {
                 voice.gainNode.gain.setValueAtTime(0, audioContext.currentTime);
                 voice.oscillator.stop(audioContext.currentTime + 0.01);
-            } catch (e) {
+            } catch {
                 // Oscillator may already be stopped
             }
         }
@@ -297,134 +254,3 @@ export function playChord(notes, velocity = 100, duration = 500) {
         playNote(note, velocity, duration);
     });
 }
-
-/**
- * Play a chord with arpeggio (staggered notes)
- * @param {number[]} notes - Array of MIDI note numbers
- * @param {number} velocity - Velocity
- * @param {number} noteDuration - Duration of each note
- * @param {number} stagger - Delay between notes in ms
- */
-export function playArpeggio(notes, velocity = 100, noteDuration = 300, stagger = 50) {
-    if (!notes || notes.length === 0) return;
-
-    notes.forEach((note, index) => {
-        setTimeout(() => {
-            playNote(note, velocity, noteDuration);
-        }, index * stagger);
-    });
-}
-
-// ============================================================================
-// Preview Functions
-// ============================================================================
-
-/**
- * Play a quick preview beep
- * @param {number} midiNote - Note to preview
- */
-export function previewNote(midiNote) {
-    playNote(midiNote, 80, 200);
-}
-
-/**
- * Play a chord preview
- * @param {number[]} notes - Chord notes
- */
-export function previewChord(notes) {
-    playChord(notes, 80, 400);
-}
-
-// ============================================================================
-// Metronome
-// ============================================================================
-
-let metronomeInterval = null;
-let metronomeGain = null;
-
-/**
- * Start metronome
- * @param {number} bpm - Beats per minute
- * @param {number} beatsPerBar - Beats per bar (accent on first beat)
- */
-export function startMetronome(bpm, beatsPerBar = 4) {
-    stopMetronome();
-
-    if (!audioContext) {
-        initAudio();
-    }
-
-    let beat = 0;
-    const interval = 60000 / bpm;
-
-    const click = () => {
-        const isAccent = beat % beatsPerBar === 0;
-        const freq = isAccent ? 1000 : 800;
-        const volume = isAccent ? 0.3 : 0.15;
-
-        // Create click sound
-        const osc = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-
-        gain.gain.value = volume;
-        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.05);
-
-        osc.connect(gain);
-        gain.connect(masterGain);
-
-        osc.start(audioContext.currentTime);
-        osc.stop(audioContext.currentTime + 0.05);
-
-        beat++;
-    };
-
-    click(); // First beat immediately
-    metronomeInterval = setInterval(click, interval);
-}
-
-/**
- * Stop metronome
- */
-export function stopMetronome() {
-    if (metronomeInterval) {
-        clearInterval(metronomeInterval);
-        metronomeInterval = null;
-    }
-}
-
-/**
- * Check if metronome is running
- * @returns {boolean}
- */
-export function isMetronomeRunning() {
-    return metronomeInterval !== null;
-}
-
-// ============================================================================
-// Exports
-// ============================================================================
-
-export default {
-    initAudio,
-    resumeAudio,
-    isAudioAvailable,
-    getAudioState,
-    setWaveform,
-    setMasterVolume,
-    setEnvelope,
-    setFilter,
-    midiToFrequency,
-    playNote,
-    stopNote,
-    stopAllNotes,
-    playChord,
-    playArpeggio,
-    previewNote,
-    previewChord,
-    startMetronome,
-    stopMetronome,
-    isMetronomeRunning,
-};

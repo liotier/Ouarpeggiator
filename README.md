@@ -155,7 +155,7 @@ Ouarpeggiator/
 │   ├── noteSchedulerWorker.js    # Off-thread sequencer (Juno-106 path)
 │   ├── pianoRoll.js              # Rolling piano-roll canvas
 │   ├── euclideanCircle.js        # Circular rhythm visualization (SVG)
-│   ├── midi.js                   # WebMIDI with clock handling
+│   ├── midi.js                   # WebMIDI output, clock master
 │   ├── midiSetup.js              # Device enumeration + selector wiring
 │   ├── midiDiagnostics.js        # MIDI troubleshooting UI
 │   └── modules/
@@ -227,7 +227,7 @@ What Ouarpeggiator plays is decided by the [Chord Progression Generator](https:/
 | `js/modules/generation.js` | `modules/generation.js` |
 | `locales/en.json` | `locales/en.json` |
 
-They were last copied from AkaiMPC commit `1c4f095`. Never edit them here: a change goes into the generator, then gets copied over. To sync from a checkout of AkaiMPC beside this one:
+They were last copied from AkaiMPC commit `a7f0111`. Never edit them here: a change goes into the generator, then gets copied over. To sync from a checkout of AkaiMPC beside this one:
 
 ```bash
 CPG=../AkaiMPC/AkaiMPCChordProgressionGenerator

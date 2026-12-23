@@ -42,7 +42,7 @@ export async function initializeMIDI() {
     });
 }
 
-export function populateMIDIDevices() {
+function populateMIDIDevices() {
     const outputSelect = document.getElementById('outputMode');
     if (!outputSelect) return;
 
