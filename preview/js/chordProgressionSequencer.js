@@ -58,27 +58,68 @@ function padsByRoot(chordPalette) {
     return pads;
 }
 
+/**
+ * The shapes of a root melody: which of `count` chords, sorted by root, plays
+ * at step i.
+ */
+const MELODY_SHAPES = {
+    'ascending': (i, count) => i % count,
+    'descending': (i, count) => count - 1 - (i % count),
+    // Triangle wave: up then down
+    'up-down': (i, count) => {
+        const cycle = i % (count * 2);
+        return cycle < count ? cycle : count * 2 - 1 - cycle;
+    },
+    // Inverted triangle: down then up
+    'down-up': (i, count) => {
+        const cycle = i % (count * 2);
+        return cycle < count ? count - 1 - cycle : cycle - count;
+    },
+    // Outside to inside
+    'converging': (i, count) => {
+        const offset = Math.floor(i / 2) % count;
+        return i % 2 === 0 ? offset : count - 1 - offset;
+    },
+    // Inside to outside, from the middle
+    'diverging': (i, count) => {
+        const middle = Math.floor(count / 2);
+        const offset = Math.floor(i / 2);
+        return (i % 2 === 0 ? middle + offset : middle - offset + count) % count;
+    }
+};
+
+/** Positions of a walk from a random start, by one to three steps either way. */
+function randomWalk(count, length) {
+    const positions = [];
+    let position = Math.floor(Math.random() * count);
+    for (let i = 0; i < length; i++) {
+        positions.push(position);
+        const step = Math.floor(Math.random() * 3) + 1;
+        const direction = Math.random() < 0.5 ? 1 : -1;
+        position = (((position + step * direction) % count) + count) % count;
+    }
+    return positions;
+}
+
 // ============================================================================
 // Chord Progression Sequencer Class
 // ============================================================================
 
 export class ChordProgressionSequencer {
-    constructor() {
-        // Sequencing settings
-        this.method = 'root-melody';  // 'random' | 'circle-fifths' | 'functional' | 'root-melody' | 'voice-leading'
-        this.patternLength = 4;
-        this.lockPattern = false;
+    // Sequencing settings
+    method = 'root-melody';  // 'random' | 'circle-fifths' | 'functional' | 'root-melody' | 'voice-leading'
+    patternLength = 4;
+    lockPattern = false;
 
-        // Method-specific settings
-        this.rootMelodyPattern = 'ascending';  // 'ascending' | 'descending' | 'up-down' | 'down-up' | 'converging' | 'diverging' | 'random-walk'
-        this.circleFifthsDirection = 'clockwise';  // 'clockwise' | 'counter-clockwise' | 'random'
-        this.voiceLeadingOptimization = 'smooth';  // 'smooth' | 'interesting' | 'contrasting'
+    // Method-specific settings
+    rootMelodyPattern = 'ascending';  // 'ascending' | 'descending' | 'up-down' | 'down-up' | 'converging' | 'diverging' | 'random-walk'
+    circleFifthsDirection = 'clockwise';  // 'clockwise' | 'counter-clockwise' | 'random'
+    voiceLeadingOptimization = 'smooth';  // 'smooth' | 'interesting' | 'contrasting'
 
-        // State
-        this.sequence = [];  // Array of chord indices
-        this.sequencePosition = 0;
-        this.lastChordIndex = null;
-    }
+    // State
+    sequence = [];  // Array of chord indices
+    sequencePosition = 0;
+    lastChordIndex = null;
 
     /**
      * Generate a new chord sequence from the palette
@@ -87,15 +128,13 @@ export class ChordProgressionSequencer {
      * @returns {Array} - Array of chord indices
      */
     generateSequence(chordPalette, length = this.patternLength) {
-        if (!chordPalette || chordPalette.length === 0) {
+        if (!chordPalette?.length) {
             return [];
         }
 
         const len = Math.min(length, chordPalette.length * 2); // Allow repeats
 
         switch (this.method) {
-            case 'random':
-                return this.generateRandomSequence(chordPalette, len);
             case 'circle-fifths':
                 return this.generateCircleFifthsSequence(chordPalette, len);
             case 'functional':
@@ -104,6 +143,7 @@ export class ChordProgressionSequencer {
                 return this.generateRootMelodySequence(chordPalette, len);
             case 'voice-leading':
                 return this.generateVoiceLeadingSequence(chordPalette, len);
+            case 'random':
             default:
                 return this.generateRandomSequence(chordPalette, len);
         }
@@ -185,7 +225,7 @@ export class ChordProgressionSequencer {
 
         for (let i = 0; i < length; i++) {
             // Weighted random: avoid immediate repeats
-            const last = sequence.length > 0 ? identities[sequence[sequence.length - 1]] : null;
+            const last = sequence.length > 0 ? identities[sequence.at(-1)] : null;
             const weights = identities.map(identity => (identity === last ? 0.1 : 1));
 
             const selected = this.weightedRandom(availableIndices, weights);
@@ -371,87 +411,11 @@ export class ChordProgressionSequencer {
         const height = pad => (pad.root - origin + 12) % 12;
         const indexed = padsByRoot(chordPalette).sort((a, b) => height(a) - height(b));
 
-        const sequence = [];
-
-        switch (this.rootMelodyPattern) {
-            case 'ascending':
-                for (let i = 0; i < length; i++) {
-                    sequence.push(indexed[i % indexed.length].idx);
-                }
-                break;
-
-            case 'descending':
-                for (let i = 0; i < length; i++) {
-                    const pos = indexed.length - 1 - (i % indexed.length);
-                    sequence.push(indexed[pos].idx);
-                }
-                break;
-
-            case 'up-down':
-                // Triangle wave: up then down
-                for (let i = 0; i < length; i++) {
-                    const cycle = i % (indexed.length * 2);
-                    const pos = cycle < indexed.length
-                        ? cycle
-                        : (indexed.length * 2 - 1 - cycle);
-                    sequence.push(indexed[pos].idx);
-                }
-                break;
-
-            case 'down-up':
-                // Inverted triangle: down then up
-                for (let i = 0; i < length; i++) {
-                    const cycle = i % (indexed.length * 2);
-                    const pos = cycle < indexed.length
-                        ? (indexed.length - 1 - cycle)
-                        : (cycle - indexed.length);
-                    sequence.push(indexed[pos].idx);
-                }
-                break;
-
-            case 'converging':
-                // Outside to inside
-                for (let i = 0; i < length; i++) {
-                    const pos = i % 2 === 0
-                        ? Math.floor(i / 2) % indexed.length
-                        : indexed.length - 1 - Math.floor(i / 2) % indexed.length;
-                    sequence.push(indexed[pos].idx);
-                }
-                break;
-
-            case 'diverging': {
-                // Inside to outside (start from middle)
-                const mid = Math.floor(indexed.length / 2);
-                for (let i = 0; i < length; i++) {
-                    const offset = Math.floor(i / 2);
-                    const pos = i % 2 === 0
-                        ? (mid + offset) % indexed.length
-                        : (mid - offset + indexed.length) % indexed.length;
-                    sequence.push(indexed[pos].idx);
-                }
-                break;
-            }
-
-            case 'random-walk': {
-                // Start from random position, walk ±1-3 steps
-                let currentPos = Math.floor(Math.random() * indexed.length);
-                for (let i = 0; i < length; i++) {
-                    sequence.push(indexed[currentPos].idx);
-                    const step = Math.floor(Math.random() * 3) + 1; // 1-3 steps
-                    const direction = Math.random() < 0.5 ? 1 : -1;
-                    currentPos = (currentPos + step * direction + indexed.length) % indexed.length;
-                }
-                break;
-            }
-
-            default:
-                // Default to ascending
-                for (let i = 0; i < length; i++) {
-                    sequence.push(indexed[i % indexed.length].idx);
-                }
-        }
-
-        return sequence;
+        const shape = MELODY_SHAPES[this.rootMelodyPattern] ?? MELODY_SHAPES.ascending;
+        const positions = this.rootMelodyPattern === 'random-walk'
+            ? randomWalk(indexed.length, length)
+            : Array.from({ length }, (_, i) => shape(i, indexed.length));
+        return positions.map(position => indexed[position].idx);
     }
 
     // ========================================================================
@@ -497,37 +461,41 @@ export class ChordProgressionSequencer {
                 continue;
             }
 
-            // Select based on optimization goal
-            let selected;
-            switch (this.voiceLeadingOptimization) {
-                case 'smooth':
-                    // Minimize distance (smoothest possible)
-                    scores.sort((a, b) => a.distance - b.distance);
-                    selected = scores[0].idx;
-                    break;
-
-                case 'interesting':
-                    // Not smoothest, but within threshold (variety with coherence)
-                    scores.sort((a, b) => a.distance - b.distance);
-                    const threshold = Math.max(1, Math.min(3, Math.floor(scores.length / 3)));
-                    selected = scores[Math.floor(Math.random() * threshold)].idx;
-                    break;
-
-                case 'contrasting':
-                    // Maximize distance (dramatic leaps)
-                    scores.sort((a, b) => b.distance - a.distance);
-                    selected = scores[0].idx;
-                    break;
-
-                default:
-                    selected = scores[0].idx;
-            }
-
+            const selected = this.selectByDistance(scores);
             sequence.push(selected);
             currentIdx = selected;
         }
 
         return sequence;
+    }
+
+    /**
+     * The candidate that suits the optimization goal
+     * @param {Array<{idx: number, distance: number}>} candidates - At least one
+     * @returns {number} Its index in the palette
+     */
+    selectByDistance(candidates) {
+        switch (this.voiceLeadingOptimization) {
+            case 'smooth':
+                // Minimize distance (smoothest possible)
+                candidates.sort((a, b) => a.distance - b.distance);
+                return candidates[0].idx;
+
+            case 'interesting': {
+                // Not smoothest, but within threshold (variety with coherence)
+                candidates.sort((a, b) => a.distance - b.distance);
+                const threshold = Math.max(1, Math.min(3, Math.floor(candidates.length / 3)));
+                return candidates[Math.floor(Math.random() * threshold)].idx;
+            }
+
+            case 'contrasting':
+                // Maximize distance (dramatic leaps)
+                candidates.sort((a, b) => b.distance - a.distance);
+                return candidates[0].idx;
+
+            default:
+                return candidates[0].idx;
+        }
     }
 
     /**
@@ -571,7 +539,7 @@ export class ChordProgressionSequencer {
             }
         }
 
-        return items[items.length - 1];
+        return items.at(-1);
     }
 
     /**
@@ -580,7 +548,7 @@ export class ChordProgressionSequencer {
      * @returns {string} - Preview string
      */
     getPreviewString(chordPalette) {
-        if (!this.sequence || this.sequence.length === 0) {
+        if (!this.sequence?.length) {
             return 'No sequence';
         }
 

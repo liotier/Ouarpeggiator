@@ -208,7 +208,7 @@ h1 {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
     min-height: auto;
     min-width: auto;
 }
@@ -283,6 +283,7 @@ button.suggestion-item.current {
 }
 
 .chord-matcher-message {
+    display: block;
     min-height: 1.2em;
     margin: 6px 0 0;
     font-size: 13px;
@@ -524,7 +525,7 @@ select, input[type="text"], button {
     border-radius: var(--radius);
     font-size: 14px;
     background: white;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 select:focus, input:focus {
@@ -611,15 +612,54 @@ button:disabled {
     gap: 4px;
 }
 
-.button-group button {
+/* Radio buttons drawn as a row of buttons: the input covers its label, unseen */
+.button-group label {
+    position: relative;
     flex: 1;
-    padding: 6px 10px;
+    display: flex;
 }
 
-.button-group button.active {
+.button-group input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.button-group span {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    color: var(--fg);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: normal;
+    letter-spacing: normal;
+    text-transform: none;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.button-group input:hover + span {
+    background: var(--pad-hover);
+}
+
+.button-group input:checked + span {
     background: var(--accent);
     color: white;
     border-color: var(--accent);
+}
+
+.button-group input:focus-visible + span {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
 }
 
 /* ============================================================================
@@ -711,7 +751,7 @@ button:disabled {
     border-radius: var(--radius);
     padding: 5px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     position: relative;
     overflow: hidden;
     min-height: 100px;
@@ -788,7 +828,7 @@ button:disabled {
     font-size: 16px;
     font-weight: 700;
     color: var(--fg);
-    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
 .chord-quality {
@@ -1305,28 +1345,6 @@ button:disabled {
     border: 2px solid var(--border);
 }
 
-/* Strum controls in Chord Stab mode */
-.stab-controls {
-    border-top: 1px solid var(--border);
-    padding-top: 16px;
-    margin-top: 8px;
-}
-
-.strum-btn {
-    padding: 6px 12px;
-    border: 1px solid var(--border);
-    background: var(--pad-bg);
-    border-radius: var(--radius);
-    cursor: pointer;
-    font-size: 13px;
-}
-
-.strum-btn.active {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
-}
-
 /* Note Variation disabled state (for Chord Stab mode) */
 #noteVariationSection.disabled {
     opacity: 0.5;
@@ -1555,7 +1573,8 @@ footer a:hover {
     button,
     select,
     input[type="checkbox"],
-    input[type="text"] {
+    input[type="text"],
+    .button-group span {
         min-height: 48px;
         min-width: 48px;
         padding: 12px;
@@ -1615,4 +1634,15 @@ button.primary.sparkle::before {
     );
     animation: rainbowScan 0.6s ease-out;
     pointer-events: none;
+}
+
+/* For those who ask their system for less movement */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
