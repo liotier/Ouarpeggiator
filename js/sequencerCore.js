@@ -514,7 +514,7 @@ export function computeStepNotes(state) {
     // Rest if: no playable chord, this step isn't a hit, or rhythmic variation
     // randomly drops it. (Short-circuit preserves the original evaluation order.)
     const isRest =
-        !chord || !chord.notes || chord.empty ||
+        !chord?.notes || chord.empty ||
         !pattern[state.euclideanStepIndex] ||
         (state.rhythmicVariation > 0 && Math.random() * 100 < state.rhythmicVariation);
 
